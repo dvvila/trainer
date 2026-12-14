@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Operación Invierno — Lab de Rendimiento</title>
+  <style>
+    :root {
+      --bg-base: #090d14;
+      --bg-panel: #101722;
+      --bg-card: #161f2e;
+      --bg-card-hover: #1c273a;
+      --border: #243249;
+      --text-main: #edf2f7;
+      --text-muted: #8a9bb5;
+      --accent-cyan: #00e5ff;
+      --accent-green: #00e676;
+      --accent-amber: #ffab00;
+      --accent-red: #ff5252;
+      --accent-purple: #b388ff;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: "SF Mono", "Fira Code", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      padding-bottom: 76px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 13, 20, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .pulse-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 10px var(--accent-green);
+    }
+    .brand h1 { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    .brand span { display: block; font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono); }
+
+    .mode-switch {
+      display: flex; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 3px;
+    }
+    .mode-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      font-size: 0.72rem; font-weight: 700; padding: 5px 10px; border-radius: 16px;
+      cursor: pointer; transition: all 0.2s; font-family: var(--font-mono);
+    }
+    .mode-btn.active { background: var(--accent-cyan); color: #05080d; }
+
+    main { max-width: 960px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+
+    .tab-view { display: none; gap: 14px; }
+    .tab-view.active { display: grid; }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; gap: 8px;
+    }
+    .card-title {
+      font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--accent-cyan); font-weight: 700; font-family: var(--font-mono);
+    }
+    .badge {
+      font-size: 0.7rem; font-family: var(--font-mono); padding: 3px 8px;
+      border-radius: 6px; background: rgba(0, 229, 255, 0.12); color: var(--accent-cyan);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+    }
+    .badge.green { background: rgba(0, 230, 118, 0.12); color: var(--accent-green); border-color: rgba(0, 230, 118, 0.3); }
+    .badge.amber { background: rgba(255, 171, 0, 0.12); color: var(--accent-amber); border-color: rgba(255, 171, 0, 0.3); }
+    .badge.red { background: rgba(255, 82, 82, 0.12); color: var(--accent-red); border-color: rgba(255, 82, 82, 0.3); }
+
+    /* RPG Rank Card */
+    .rpg-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 680px) { .rpg-grid { grid-template-columns: 1.2fr 1fr; } }
+
+    .rank-box {
+      background: linear-gradient(135deg, #131c2b 0%, #0d131f 100%);
+      border: 1px solid #2b3d59; border-radius: 12px; padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .rank-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .rank-label { font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); text-transform: uppercase; }
+    .rank-name { font-size: 1.35rem; font-weight: 800; color: var(--accent-cyan); letter-spacing: 0.03em; }
+    .xp-pill {
+      font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700;
+      background: rgba(0, 230, 118, 0.14); color: var(--accent-green);
+      padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(0, 230, 118, 0.35);
+    }
+    .xp-bar-bg { width: 100%; height: 10px; background: #090d14; border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+    .xp-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green)); transition: width 0.5s ease; }
+    .pillars-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
+    .pillar-item { background: rgba(9, 13, 20, 0.65); padding: 8px; border-radius: 8px; border: 1px solid var(--border); text-align: center; }
+    .pillar-item span { display: block; font-size: 0.68rem; color: var(--text-muted); }
+    .pillar-item strong { font-family: var(--font-mono); font-size: 0.92rem; color: var(--text-main); }
+
+    /* KPIs */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 600px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 11px; }
+    .kpi-label { font-size: 0.72rem; color: var(--text-muted); }
+    .kpi-val { font-size: 1.25rem; font-weight: 800; font-family: var(--font-mono); margin: 3px 0; }
+    .kpi-sub { font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); }
+
+    /* Charts */
+    .charts-two { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 720px) { .charts-two { grid-template-columns: 1fr 1fr; } }
+    svg.chart-svg { width: 100%; height: auto; display: block; }
+
+    /* Discipline Bars */
+    .disc-list { display: grid; gap: 12px; }
+    .disc-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .disc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+    .disc-name { font-weight: 700; font-size: 0.9rem; }
+    .disc-val { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-cyan); font-weight: 700; }
+
+    .bar-wrap { position: relative; height: 14px; background: #090d14; border-radius: 99px; border: 1px solid var(--border); margin: 14px 0 8px; }
+    .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #0091ea, var(--accent-cyan)); transition: width 0.45s ease; }
+    .bar-fill.good { background: linear-gradient(90deg, #00b0ff, var(--accent-green)); }
+    .bar-fill.elite { background: linear-gradient(90deg, var(--accent-green), var(--accent-purple)); }
+
+    .marker {
+      position: absolute; top: -6px; bottom: -6px; width: 2px; background: rgba(255,255,255,0.45);
+    }
+    .marker-tag {
+      position: absolute; top: -15px; transform: translateX(-50%);
+      font-size: 0.58rem; font-family: var(--font-mono); color: var(--text-muted); white-space: nowrap;
+    }
+    .disc-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 0.73rem; color: var(--text-muted); }
+
+    /* Campaigns / Challenges */
+    .checkpoint-list { display: grid; gap: 10px; }
+    .cp-item {
+      background: var(--bg-card); border-left: 4px solid var(--border); border-radius: 10px;
+      padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .cp-item.active { border-left-color: var(--accent-cyan); background: #192436; }
+    .cp-item.done { border-left-color: var(--accent-green); }
+    .cp-title { font-weight: 700; font-size: 0.88rem; }
+    .cp-desc { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Forms, Buttons & Timers */
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 600px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
+    label { display: block; font-size: 0.74rem; color: var(--text-muted); margin-bottom: 4px; font-family: var(--font-mono); }
+    input, select {
+      width: 100%; background: #090d14; border: 1px solid var(--border); color: var(--text-main);
+      padding: 9px 11px; border-radius: 8px; font-size: 0.88rem; font-family: var(--font-mono);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent-cyan); }
+    .btn {
+      background: var(--accent-cyan); color: #05080d; border: none; border-radius: 8px;
+      padding: 10px 14px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+      font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    .btn.secondary { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); }
+    .btn.green { background: var(--accent-green); color: #05080d; }
+
+    .timer-box {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      background: #090d14; border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    }
+    .timer-display { font-family: var(--font-mono); font-size: 1.8rem; font-weight: 800; color: var(--accent-cyan); }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(16, 23, 34, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+    }
+    .nav-item {
+      border: none; background: transparent; color: var(--text-muted);
+      padding: 10px 4px; font-size: 0.72rem; font-weight: 600; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .nav-item.active { color: var(--accent-cyan); }
+    .nav-icon { font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="pulse-dot" id="statusDot"></div>
+    <div>
+      <h1>Lab de Rendimiento</h1>
+      <span id="headerSub">MODO: DATOS REALES · 14/12/2026</span>
+    </div>
+  </div>
+  <div class="mode-switch">
+    <button class="mode-btn active" id="btnReal" onclick="setMode('real')">REAL</button>
+    <button class="mode-btn" id="btnSim" onclick="setMode('sim')">EJEMPLO</button>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: RESUMEN & RADAR -->
+  <section id="tab-resumen" class="tab-view active">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Ficha de Atleta RPG &amp; Telemetría</span>
+        <span class="badge" id="archetypeBadge">CALIBRANDO LÍNEA BASE</span>
+      </div>
+      <div class="rpg-grid">
+        <div class="rank-box">
+          <div class="rank-top">
+            <div>
+              <div class="rank-label">Rango Actual del Sistema</div>
+              <div class="rank-name" id="rankName">RECLUTA II</div>
+            </div>
+            <div class="xp-pill" id="xpValue">28 / 100 XP</div>
+          </div>
+          <div>
+            <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBar" style="width: 28%;"></div></div>
+            <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); font-family:var(--font-mono); margin-top:4px;">
+              <span>RECLUTA</span><span>OPERATIVO (45)</span><span>COMBATIENTE (70)</span><span>ÉLITE (88)</span>
+            </div>
+          </div>
+          <div class="pillars-mini">
+            <div class="pillar-item"><span>FUERZA (40%)</span><strong id="pFuerza">--</strong></div>
+            <div class="pillar-item"><span>MOTOR (40%)</span><strong id="pMotor">--</strong></div>
+            <div class="pillar-item"><span>COMPOSICIÓN (20%)</span><strong id="pComp">42%</strong></div>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr);">
+          <div class="kpi">
+            <div class="kpi-label">PESO ACTUAL</div>
+            <div class="kpi-val" id="kpiPeso">82.5 kg</div>
+            <div class="kpi-sub" id="kpiPesoSub">+2.7 kg vs 27/11</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">CINTURA OFICIAL</div>
+            <div class="kpi-val" id="kpiCintura">95.0 cm</div>
+            <div class="kpi-sub">Meta bloque: ≤ 90 cm</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">PERÍMETROS TREN SUP/INF</div>
+            <div class="kpi-val" style="font-size:1rem;" id="kpiPerim">P:101 · B:37 · M:56</div>
+            <div class="kpi-sub">Línea Base 14/12/2026</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">OBJETIVO NAVIDAD / CIERRE</div>
+            <div class="kpi-val" style="font-size:1rem; color:var(--accent-green);">80.0 → 77.0 kg</div>
+            <div class="kpi-sub">Regreso 10/01 · Cierre 20/01</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="charts-two">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Radar de Capacidades (6 Ejes)</span>
+          <span class="badge">BASE vs ACTUAL</span>
+        </div>
+        <svg id="radarSvg" class="chart-svg" viewBox="0 0 340 290"></svg>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Trayectoria Operación Invierno</span>
+          <span class="badge green">META 77.0 KG</span>
+        </div>
+        <svg id="weightSvg" class="chart-svg" viewBox="0 0 340 290"></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DISCIPLINAS & BAREMOS -->
+  <section id="tab-disciplinas" class="tab-view">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Baremos de Rendimiento (AVG · Buena Forma · Élite)</span>
+        <span class="badge">CUARTETO OFICIAL + POLAR</span>
+      </div>
+      <div class="disc-list" id="disciplinesContainer"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CAMPAÑAS & CHALLENGES -->
+  <section id="tab-campanas" class="tab-view">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Campaña Activa: CH-01 Operación Invierno</span>
+        <span class="badge green">EN PROGRESO</span>
+      </div>
+      <div class="checkpoint-list" id="campaignList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Crear Nuevo Challenge / Bloque</span>
+        <span class="badge">HISTORIAL</span>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Nombre del Challenge</label>
+          <input type="text" id="newChName" placeholder="Ej: CH-02 Lean Bulk Invernal" />
+        </div>
+        <div>
+          <label>Objetivo Principal</label>
+          <input type="text" id="newChGoal" placeholder="Ej: Subir a 79.5 kg limpios (+0.25/sem)" />
+        </div>
+        <div>
+          <label>Fecha Inicio</label>
+          <input type="date" id="newChStart" value="2027-01-21" />
+        </div>
+        <div>
+          <label>Fecha Fin</label>
+          <input type="date" id="newChEnd" value="2027-04-15" />
+        </div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn" onclick="addChallenge()">Añadir a la Campaña</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: LAB & SYNC + CRONÓMETRO -->
+  <section id="tab-lab" class="tab-view">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">HUD Gimnasio — Cronómetro de Descanso</span>
+        <span class="badge">DÍA DE CONTROL</span>
+      </div>
+      <div class="timer-box">
+        <div>
+          <div style="font-size:0.72rem; color:var(--text-muted); font-family:var(--font-mono);" id="timerLabel">LISTO PARA SERIE</div>
+          <div class="timer-display" id="timerDisplay">03:00</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn secondary" onclick="startTimer(60, 'DESCANSO ASALTO / HRR 60S')">60s Box/HRR</button>
+          <button class="btn secondary" onclick="startTimer(90, 'ENTRE PIERNAS (BÚLGARAS)')">90s Piernas</button>
+          <button class="btn" onclick="startTimer(180, 'DESCANSO FUERZA RIR 1')">3:00 Fuerza</button>
+          <button class="btn secondary" onclick="stopTimer()">Parar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Calculadora de Fuerza (Epley RIR) &amp; Índice Boxeo</span>
+        <span class="badge">TELEMETRÍA</span>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Ejercicio de Control</label>
+          <select id="calcEx">
+            <option value="bulgarian">1. Bulgarian Split Squats (total ambas manos)</option>
+            <option value="bench">2. Press Pecho Banco Plano (total ambas manos)</option>
+            <option value="pulldown">3. Jalón al Pecho (Lat Pulldown)</option>
+            <option value="ohp">4. Press Hombro Sentado (total ambas manos)</option>
+          </select>
+        </div>
+        <div>
+          <label>Carga Total (kg) y Reps Limpias (RIR 1)</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <input type="number" id="calcKg" placeholder="Kg (ej. 40)" step="0.5" oninput="runCalc()" />
+            <input type="number" id="calcReps" placeholder="Reps (ej. 10)" oninput="runCalc()" />
+          </div>
+        </div>
+        <div>
+          <label>Boxeo: FC Pico A3 (bpm) y FC tras 60 s (bpm)</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <input type="number" id="boxPeak" placeholder="Pico (ej. 180)" oninput="runBoxCalc()" />
+            <input type="number" id="boxPost" placeholder="60s (ej. 154)" oninput="runBoxCalc()" />
+          </div>
+        </div>
+        <div>
+          <label>Resultado Calculado en Vivo</label>
+          <div id="calcOutput" style="background:#090d14; border:1px solid var(--border); border-radius:8px; padding:9px 11px; font-family:var(--font-mono); font-size:0.8rem; color:var(--accent-green);">
+            Introduce kilos/reps o pulsaciones Polar...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Sincronización Google Sheets (David-Laboratorio-Datos)</span>
+        <span class="badge" id="syncStatus">CONECTADO</span>
+      </div>
+      <label>ID de Hoja de Cálculo en Drive</label>
+      <input type="text" id="sheetIdInput" value="1DeJ1IMu87GXyeE3u2Hy6gBxxT0lmXMf794eMkwEISiw" />
+      <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn green" onclick="syncFromGoogleSheets()">Sincronizar Datos Reales Ahora</button>
+      </div>
+      <p style="font-size:0.74rem; color:var(--text-muted); margin-top:8px;">
+        Lee automáticamente las pestañas <code>Peso_Medidas</code>, <code>Cardio_Boxeo</code>, <code>Fuerza_Control</code> y <code>Challenges</code>.
+      </p>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="switchTab('resumen', this)"><span class="nav-icon">◈</span>Resumen</button>
+  <button class="nav-item" onclick="switchTab('disciplinas', this)"><span class="nav-icon">⚡</span>Niveles</button>
+  <button class="nav-item" onclick="switchTab('campanas', this)"><span class="nav-icon">⚑</span>Campañas</button>
+  <button class="nav-item" onclick="switchTab('lab', this)"><span class="nav-icon">⚙</span>Lab &amp; HUD</button>
+</nav>
+
+<script>
+  const SHEET_ID_DEFAULT = "1DeJ1IMu87GXyeE3u2Hy6gBxxT0lmXMf794eMkwEISiw";
+  let currentMode = "real";
+  let timerInterval = null;
+
+  // Datos reales confirmados de David (actualizados 14/12/2026)
+  const realState = {
+    weightHistory: [
+      { date: "06/11", w: 81.8, label: "Inicio" },
+      { date: "27/11", w: 79.8, label: "Bloque" },
+      { date: "14/12", w: 82.5, label: "Base" },
+      { date: "10/01", w: 80.0, target: true, label: "España" },
+      { date: "20/01", w: 77.0, target: true, label: "Meta" }
+    ],
+    body: { weight: 82.5, waist: 95.0, chest: 101.0, arm: 37.0, thigh: 56.0 },
+    metrics: {
+      bulgarian1RM: null, // pendiente martes/miércoles
+      bulgarianLeft: null,
+      bulgarianRight: null,
+      bench1RM: null,
+      pulldown1RM: null,
+      ohp1RM: null,
+      driftPct: null, // pendiente hoy 20:00
+      watts45m: null,
+      hrr60s: null,
+      boxPeak: null,
+      boxPost: null
+    },
+    campaigns: [
+      { title: "Checkpoint 1: Línea Base Completa", desc: "14–16 Dic · Peso (82.5 kg) + Perímetros cerrados · Pendiente Polar hoy 20:00 y Fuerza mañana", status: "active" },
+      { title: "Tramo 2: Navidades en España (Meta ≤ 80.0 kg)", desc: "18 Dic – 10 Ene · 3 sesiones fuerza/sem, 10k pasos y regla de plato limpio", status: "pending" },
+      { title: "Checkpoint 3: Evaluación Final Operación Invierno", desc: "15–20 Ene · Meta ~77.0 kg y batir marcas de diciembre en todas las pruebas", status: "pending" }
+    ]
+  };
+
+  // Datos de simulación para visualizar el potencial del panel
+  const simState = {
+    weightHistory: [
+      { date: "06/11", w: 81.8, label: "Inicio" },
+      { date: "27/11", w: 79.8, label: "Bloque" },
+      { date: "14/12", w: 82.5, label: "Base" },
+      { date: "10/01", w: 79.6, label: "Regreso" },
+      { date: "20/01", w: 77.2, label: "Cierre" }
+    ],
+    body: { weight: 77.2, waist: 88.5, chest: 101.5, arm: 37.5, thigh: 56.5 },
+    metrics: {
+      bulgarian1RM: 46.0,
+      bulgarianLeft: 11,
+      bulgarianRight: 12,
+      bench1RM: 68.0,
+      pulldown1RM: 78.0,
+      ohp1RM: 48.0,
+      driftPct: 3.6,
+      watts45m: 182,
+      hrr60s: 26,
+      boxPeak: 184,
+      boxPost: 156
+    },
+    campaigns: realState.campaigns
+  };
+
+  function calcBoxingScore(peak, post, maxHr = 190) {
+    if (!peak || !post) return null;
+    const drop = peak - post;
+    const effectiveMax = Math.max(maxHr, peak);
+    const intensity = peak / effectiveMax;
+    return +(drop * Math.pow(intensity, 1.5)).toFixed(1);
+  }
+
+  function setMode(mode) {
+    currentMode = mode;
+    document.getElementById("btnReal").classList.toggle("active", mode === "real");
+    document.getElementById("btnSim").classList.toggle("active", mode === "sim");
+    document.getElementById("headerSub").textContent =
+      mode === "real" ? "MODO: DATOS REALES · 14/12/2026" : "MODO: SIMULACIÓN DE PROGRESO";
+    renderAll();
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll(".tab-view").forEach(el => el.classList.remove("active"));
+    document.getElementById("tab-" + tabId).classList.add("active");
+    document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  function getActiveData() {
+    return currentMode === "real" ? realState : simState;
+  }
+
+  function normScore(val, min, max, invert = false) {
+    if (val === null || val === undefined || isNaN(val)) return 0;
+    let ratio = invert ? (max - val) / (max - min) : (val - min) / (max - min);
+    return Math.max(5, Math.min(100, Math.round(ratio * 100)));
+  }
+
+  function renderAll() {
+    const data = getActiveData();
+    const m = data.metrics;
+    const bw = data.body.weight || 82.5;
+
+    // KPIs
+    document.getElementById("kpiPeso").textContent = `${bw.toFixed(1)} kg`;
+    const diff = (bw - 79.8).toFixed(1);
+    document.getElementById("kpiPesoSub").textContent = `${diff >= 0 ? "+" + diff : diff} kg vs 27/11 (79.8)`;
+    document.getElementById("kpiCintura").textContent = `${data.body.waist.toFixed(1)} cm`;
+    document.getElementById("kpiPerim").textContent = `P:${data.body.chest} · B:${data.body.arm} · M:${data.body.thigh}`;
+
+    // Scores por disciplina (0 - 100)
+    const sBulg = normScore(m.bulgarian1RM ? m.bulgarian1RM / bw : null, 0.25, 0.70);
+    const sBench = normScore(m.bench1RM ? m.bench1RM / bw : null, 0.45, 1.00);
+    const sPull = normScore(m.pulldown1RM ? m.pulldown1RM / bw : null, 0.60, 1.15);
+    const sOhp = normScore(m.ohp1RM ? m.ohp1RM / bw : null, 0.35, 0.75);
+    const sDrift = normScore(m.driftPct, 2.0, 9.0, true);
+    const sHrr = normScore(m.hrr60s, 10, 32);
+    const boxIdx = calcBoxingScore(m.boxPeak, m.boxPost);
+    const sBox = normScore(boxIdx, 12, 30);
+
+    const strengthArr = [sBulg, sBench, sPull, sOhp].filter(v => v > 0);
+    const motorArr = [sDrift, sHrr, sBox].filter(v => v > 0);
+
+    const avgStrength = strengthArr.length ? Math.round(strengthArr.reduce((a, b) => a + b, 0) / strengthArr.length) : 0;
+    const avgMotor = motorArr.length ? Math.round(motorArr.reduce((a, b) => a + b, 0) / motorArr.length) : 0;
+    const compScore = normScore(data.body.waist, 84, 98, true);
+
+    const totalXp = Math.round(avgStrength * 0.4 + avgMotor * 0.4 + compScore * 0.2);
+
+    document.getElementById("pFuerza").textContent = strengthArr.length ? `${avgStrength}%` : "PEND.";
+    document.getElementById("pMotor").textContent = motorArr.length ? `${avgMotor}%` : "PEND.";
+    document.getElementById("pComp").textContent = `${compScore}%`;
+    document.getElementById("xpValue").textContent = `${totalXp} / 100 XP`;
+    document.getElementById("xpBar").style.width = `${totalXp}%`;
+
+    let rank = "RECLUTA I";
+    if (totalXp >= 88) rank = "ÉLITE AMATEUR";
+    else if (totalXp >= 70) rank = "COMBATIENTE";
+    else if (totalXp >= 45) rank = "OPERATIVO";
+    else if (totalXp >= 20) rank = "RECLUTA II";
+    document.getElementById("rankName").textContent = rank;
+
+    document.getElementById("archetypeBadge").textContent =
+      currentMode === "real" && !strengthArr.length && !motorArr.length
+        ? "ESPERANDO TESTS POLAR Y FUERZA"
+        : avgMotor > avgStrength ? "PERFIL: MOTOR DIÉSEL / RESISTENCIA" : "PERFIL: PEGADOR / POTENCIA";
+
+    renderDisciplines(data, bw, boxIdx);
+    renderRadar([sBulg, sBench, sPull, sOhp, sDrift, sBox]);
+    renderWeightChart(data.weightHistory);
+    renderCampaigns(data.campaigns);
+  }
+
+  function renderDisciplines(data, bw, boxIdx) {
+    const m = data.metrics;
+    const asymPct = (m.bulgarianLeft && m.bulgarianRight)
+      ? Math.round((Math.abs(m.bulgarianLeft - m.bulgarianRight) / Math.max(m.bulgarianLeft, m.bulgarianRight)) * 100)
+      : null;
+
+    const items = [
+      {
+        name: "1. Bulgarian Split Squats (1RM est. total)",
+        valText: m.bulgarian1RM ? `${m.bulgarian1RM.toFixed(1)} kg (${(m.bulgarian1RM / bw).toFixed(2)}× PC)` : "Pendiente martes/miércoles",
+        pct: normScore(m.bulgarian1RM ? m.bulgarian1RM / bw : null, 0.20, 0.72),
+        avgMark: 28, goodMark: 58, eliteMark: 86,
+        note: asymPct !== null ? `Simetría Izq/Der: ${asymPct}% de diferencia (${asymPct <= 10 ? "Equilibrado" : "Revisar cadera"})` : "Descanso 90 s entre piernas · RIR 1"
+      },
+      {
+        name: "2. Press de Pecho Banco Plano (1RM est. total)",
+        valText: m.bench1RM ? `${m.bench1RM.toFixed(1)} kg (${(m.bench1RM / bw).toFixed(2)}× PC)` : "Pendiente martes/miércoles",
+        pct: normScore(m.bench1RM ? m.bench1RM / bw : null, 0.40, 1.05),
+        avgMark: 30, goodMark: 62, eliteMark: 88,
+        note: "Recorrido completo en banco plano · Costillas fijas"
+      },
+      {
+        name: "3. Jalón al Pecho / Lat Pulldown (1RM est.)",
+        valText: m.pulldown1RM ? `${m.pulldown1RM.toFixed(1)} kg (${(m.pulldown1RM / bw).toFixed(2)}× PC)` : "Pendiente martes/miércoles",
+        pct: normScore(m.pulldown1RM ? m.pulldown1RM / bw : null, 0.55, 1.20),
+        avgMark: 30, goodMark: 62, eliteMark: 88,
+        note: "Tracción vertical · Referencia de dominada estricta"
+      },
+      {
+        name: "4. Press de Hombro Sentado Mancuernas (1RM est.)",
+        valText: m.ohp1RM ? `${m.ohp1RM.toFixed(1)} kg (${(m.ohp1RM / bw).toFixed(2)}× PC)` : "Pendiente martes/miércoles",
+        pct: normScore(m.ohp1RM ? m.ohp1RM / bw : null, 0.30, 0.80),
+        avgMark: 30, goodMark: 62, eliteMark: 88,
+        note: "Respaldo a 80–85° · Resistencia de guardia"
+      },
+      {
+        name: "5. Deriva Cardíaca 45 min (~135–140 bpm Polar)",
+        valText: m.driftPct !== null ? `${m.driftPct.toFixed(1)}% deriva${m.watts45m ? ` · ${m.watts45m} W` : ""}` : "Pendiente hoy 20:00",
+        pct: normScore(m.driftPct, 1.5, 9.5, true),
+        avgMark: 32, goodMark: 64, eliteMark: 85,
+        note: "Objetivo Buena Forma: < 5.0% de deriva entre 1.ª y 2.ª mitad"
+      },
+      {
+        name: "6. Recuperación Cardíaca (HRR 60 s)",
+        valText: m.hrr60s !== null ? `-${m.hrr60s} latidos en 60 s` : "Pendiente hoy 20:00",
+        pct: normScore(m.hrr60s, 8, 34),
+        avgMark: 28, goodMark: 58, eliteMark: 86,
+        note: "1 minuto completamente quieto al acabar los 45 min"
+      },
+      {
+        name: "7. Índice Ponderado de Boxeo (3×2 min)",
+        valText: boxIdx !== null ? `${boxIdx} pts (${m.boxPeak} → ${m.boxPost} bpm)` : "Pendiente hoy 20:00",
+        pct: normScore(boxIdx, 10, 31),
+        avgMark: 30, goodMark: 62, eliteMark: 88,
+        note: "Ecuación: (FC_pico - FC_60s) × (FC_pico / 190)^1.5"
+      }
+    ];
+
+    const container = document.getElementById("disciplinesContainer");
+    container.innerHTML = items.map(it => {
+      const cls = it.pct >= it.eliteMark ? "elite" : it.pct >= it.goodMark ? "good" : "";
+      return `
+        <div class="disc-item">
+          <div class="disc-top">
+            <span class="disc-name">${it.name}</span>
+            <span class="disc-val">${it.valText}</span>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-fill ${cls}" style="width:${it.pct}%;"></div>
+            <div class="marker" style="left:${it.avgMark}%;"><span class="marker-tag">AVG</span></div>
+            <div class="marker" style="left:${it.goodMark}%;"><span class="marker-tag">BUENA</span></div>
+            <div class="marker" style="left:${it.eliteMark}%;"><span class="marker-tag">ÉLITE</span></div>
+          </div>
+          <div class="disc-meta"><span>${it.note}</span><span>Nivel: ${it.pct}%</span></div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderRadar(values) {
+    const svg = document.getElementById("radarSvg");
+    const cx = 170, cy = 148, r = 95;
+    const labels = ["Pierna", "Pecho", "Tracción", "Hombro", "Motor 45m", "Boxeo"];
+    const baseSim = [42, 48, 45, 44, 40, 46];
+
+    let grid = "";
+    [0.33, 0.66, 1].forEach(lvl => {
+      const pts = labels.map((_, i) => {
+        const ang = (Math.PI * 2 * i) / labels.length - Math.PI / 2;
+        return `${cx + r * lvl * Math.cos(ang)},${cy + r * lvl * Math.sin(ang)}`;
+      }).join(" ");
+      grid += `<polygon points="${pts}" fill="none" stroke="#243249" stroke-width="1"/>`;
+    });
+
+    let axes = "";
+    labels.forEach((lbl, i) => {
+      const ang = (Math.PI * 2 * i) / labels.length - Math.PI / 2;
+      const x2 = cx + r * Math.cos(ang);
+      const y2 = cy + r * Math.sin(ang);
+      const lx = cx + (r + 22) * Math.cos(ang);
+      const ly = cy + (r + 16) * Math.sin(ang);
+      axes += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#243249" stroke-width="1"/>`;
+      axes += `<text x="${lx}" y="${ly}" fill="#8a9bb5" font-size="10" font-family="monospace" text-anchor="middle" dominant-baseline="middle">${lbl}</text>`;
+    });
+
+    const toPoly = arr => arr.map((v, i) => {
+      const ang = (Math.PI * 2 * i) / labels.length - Math.PI / 2;
+      const dist = r * (Math.max(8, v) / 100);
+      return `${cx + dist * Math.cos(ang)},${cy + dist * Math.sin(ang)}`;
+    }).join(" ");
+
+    const refPoly = currentMode === "sim"
+      ? `<polygon points="${toPoly(baseSim)}" fill="rgba(138,155,181,0.18)" stroke="#8a9bb5" stroke-dasharray="4 3" stroke-width="1.5"/>`
+      : "";
+
+    const activePoly = `<polygon points="${toPoly(values)}" fill="rgba(0,229,255,0.22)" stroke="#00e5ff" stroke-width="2"/>`;
+    svg.innerHTML = grid + axes + refPoly + activePoly;
+  }
+
+  function renderWeightChart(history) {
+    const svg = document.getElementById("weightSvg");
+    const padL = 38, padR = 20, padT = 26, padB = 36;
+    const w = 340 - padL - padR, h = 290 - padT - padB;
+    const minW = 75.5, maxW = 84.0;
+
+    let grid = "";
+    [76, 78, 80, 82, 84].forEach(val => {
+      const y = padT + h - ((val - minW) / (maxW - minW)) * h;
+      grid += `<line x1="${padL}" y1="${y}" x2="${340 - padR}" y2="${y}" stroke="#243249" stroke-width="1"/>`;
+      grid += `<text x="${padL - 6}" y="${y + 3}" fill="#8a9bb5" font-size="9" font-family="monospace" text-anchor="end">${val}</text>`;
+    });
+
+    const coords = history.map((pt, idx) => {
+      const x = padL + (idx / (history.length - 1)) * w;
+      const y = padT + h - ((pt.w - minW) / (maxW - minW)) * h;
+      return { ...pt, x, y };
+    });
+
+    let lines = "";
+    for (let i = 0; i < coords.length - 1; i++) {
+      const a = coords[i], b = coords[i + 1];
+      const isTarget = b.target;
+      lines += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${isTarget ? "#00e676" : "#00e5ff"}" stroke-width="2.2" ${isTarget ? 'stroke-dasharray="5 4"' : ""}/>`;
+    }
+
+    let dots = coords.map(c => `
+      <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="${c.target ? "#090d14" : "#00e5ff"}" stroke="${c.target ? "#00e676" : "#00e5ff"}" stroke-width="2"/>
+      <text x="${c.x}" y="${c.y - 9}" fill="#edf2f7" font-size="9.5" font-weight="bold" font-family="monospace" text-anchor="middle">${c.w}</text>
+      <text x="${c.x}" y="${290 - 12}" fill="#8a9bb5" font-size="9" font-family="monospace" text-anchor="middle">${c.date}</text>
+    `).join("");
+
+    svg.innerHTML = grid + lines + dots;
+  }
+
+  function renderCampaigns(list) {
+    document.getElementById("campaignList").innerHTML = list.map(c => `
+      <div class="cp-item ${c.status}">
+        <div>
+          <div class="cp-title">${c.title}</div>
+          <div class="cp-desc">${c.desc}</div>
+        </div>
+        <span class="badge ${c.status === "done" ? "green" : c.status === "active" ? "" : "amber"}">
+          ${c.status === "done" ? "COMPLETADO" : c.status === "active" ? "ACTIVO" : "PENDIENTE"}
+        </span>
+      </div>
+    `).join("");
+  }
+
+  function addChallenge() {
+    const name = document.getElementById("newChName").value.trim();
+    const goal = document.getElementById("newChGoal").value.trim();
+    const s = document.getElementById("newChStart").value;
+    const e = document.getElementById("newChEnd").value;
+    if (!name || !goal) return;
+    realState.campaigns.push({ title: name, desc: `${s} → ${e} · ${goal}`, status: "pending" });
+    document.getElementById("newChName").value = "";
+    document.getElementById("newChGoal").value = "";
+    renderCampaigns(realState.campaigns);
+  }
+
+  // Cronómetro
+  function startTimer(seconds, label) {
+    clearInterval(timerInterval);
+    let rem = seconds;
+    document.getElementById("timerLabel").textContent = label;
+    updateTimerText(rem);
+    timerInterval = setInterval(() => {
+      rem--;
+      updateTimerText(rem);
+      if (rem <= 0) {
+        clearInterval(timerInterval);
+        document.getElementById("timerLabel").textContent = "¡TIEMPO CUMPLIDO!";
+      }
+    }, 1000);
+  }
+
+  function stopTimer() {
+    clearInterval(timerInterval);
+    document.getElementById("timerLabel").textContent = "PAUSADO";
+  }
+
+  function updateTimerText(sec) {
+    const m = String(Math.floor(Math.max(0, sec) / 60)).padStart(2, "0");
+    const s = String(Math.max(0, sec) % 60).padStart(2, "0");
+    document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+  }
+
+  // Calculadoras rápidas
+  function runCalc() {
+    const kg = parseFloat(document.getElementById("calcKg").value);
+    const reps = parseInt(document.getElementById("calcReps").value, 10);
+    if (!kg || !reps) return;
+    const est1RM = kg * (1 + (reps + 1) / 30);
+    const ratio = est1RM / (realState.body.weight || 82.5);
+    document.getElementById("calcOutput").textContent =
+      `1RM est. (RIR 1): ${est1RM.toFixed(1)} kg · Ratio: ${ratio.toFixed(2)}× PC`;
+  }
+
+  function runBoxCalc() {
+    const peak = parseInt(document.getElementById("boxPeak").value, 10);
+    const post = parseInt(document.getElementById("boxPost").value, 10);
+    if (!peak || !post || peak <= post) return;
+    const score = calcBoxingScore(peak, post);
+    const drop = peak - post;
+    document.getElementById("calcOutput").textContent =
+      `Índice Boxeo: ${score} pts · Caída: -${drop} lat (${Math.round((peak/190)*100)}% techo)`;
+  }
+
+  // Sincronización Google Sheets (GViz JSONP / CSV)
+  async function syncFromGoogleSheets() {
+    const sheetId = document.getElementById("sheetIdInput").value.trim() || SHEET_ID_DEFAULT;
+    const statusEl = document.getElementById("syncStatus");
+    statusEl.textContent = "SINCRONIZANDO...";
+    try {
+      const fetchTab = async tab => {
+        const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tab)}`;
+        const res = await fetch(url);
+        const txt = await res.text();
+        const json = JSON.parse(txt.substring(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
+        return json.table.rows.map(r => r.c.map(cell => (cell ? cell.v : null)));
+      };
+
+      const pesoRows = await fetchTab("Peso_Medidas");
+      const validWeights = pesoRows.filter(r => r[0] && typeof r[2] === "number");
+      if (validWeights.length) {
+        const last = validWeights[validWeights.length - 1];
+        realState.body.weight = last[2];
+        if (last[5]) realState.body.waist = last[5];
+        if (last[6]) realState.body.chest = last[6];
+        if (last[7]) realState.body.arm = last[7];
+        if (last[8]) realState.body.thigh = last[8];
+      }
+
+      const cardioRows = await fetchTab("Cardio_Boxeo");
+      cardioRows.forEach(r => {
+        if (r[2] && String(r[2]).includes("45 min") && typeof r[7] === "number") {
+          realState.metrics.driftPct = r[7];
+          if (typeof r[4] === "number") realState.metrics.watts45m = r[4];
+          if (typeof r[8] === "number") realState.metrics.hrr60s = r[8];
+        }
+        if (r[2] && String(r[2]).includes("Boxeo") && r[9]) {
+          const peaks = String(r[9]).split("/").map(Number);
+          const recs = String(r[10] || "").split("/").map(Number);
+          if (peaks[2] && recs[2]) {
+            realState.metrics.boxPeak = peaks[2];
+            realState.metrics.boxPost = recs[2];
+          }
+        }
+      });
+
+      const fuerzaRows = await fetchTab("Fuerza_Control");
+      fuerzaRows.forEach(r => {
+        const ex = String(r[3] || "");
+        const est = typeof r[8] === "number" ? r[8] : null;
+        if (!est) return;
+        if (ex.includes("Bulgarian")) realState.metrics.bulgarian1RM = est;
+        if (ex.includes("pecho")) realState.metrics.bench1RM = est;
+        if (ex.includes("Jalón")) realState.metrics.pulldown1RM = est;
+        if (ex.includes("hombro")) realState.metrics.ohp1RM = est;
+      });
+
+      statusEl.textContent = "SINCRONIZADO OK";
+      statusEl.className = "badge green";
+      setMode("real");
+    } catch (err) {
+      statusEl.textContent = "ERROR DE RED / PERMISOS";
+      statusEl.className = "badge red";
+    }
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
