@@ -52,6 +52,8 @@
       background: var(--accent-green);
       box-shadow: 0 0 10px var(--accent-green);
     }
+    .pulse-dot.syncing { background: var(--accent-amber); box-shadow: 0 0 10px var(--accent-amber); }
+    .pulse-dot.error { background: var(--accent-red); box-shadow: 0 0 10px var(--accent-red); }
     .brand h1 { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
     .brand span { display: block; font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono); }
 
@@ -79,7 +81,7 @@
     }
     .card-header {
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 12px; gap: 8px;
+      margin-bottom: 12px; gap: 8px; flex-wrap: wrap;
     }
     .card-title {
       font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em;
@@ -93,6 +95,8 @@
     .badge.green { background: rgba(0, 230, 118, 0.12); color: var(--accent-green); border-color: rgba(0, 230, 118, 0.3); }
     .badge.amber { background: rgba(255, 171, 0, 0.12); color: var(--accent-amber); border-color: rgba(255, 171, 0, 0.3); }
     .badge.red { background: rgba(255, 82, 82, 0.12); color: var(--accent-red); border-color: rgba(255, 82, 82, 0.3); }
+    .badge.clickable { cursor: pointer; user-select: none; }
+    .badge.clickable:hover { filter: brightness(1.2); }
 
     /* RPG Rank Card */
     .rpg-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
@@ -166,6 +170,8 @@
     /* Forms, Buttons & Timers */
     .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
     @media (min-width: 600px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 600px) { .form-grid-3 { grid-template-columns: repeat(3, 1fr); } }
     label { display: block; font-size: 0.74rem; color: var(--text-muted); margin-bottom: 4px; font-family: var(--font-mono); }
     input, select {
       width: 100%; background: #090d14; border: 1px solid var(--border); color: var(--text-main);
@@ -177,14 +183,39 @@
       padding: 10px 14px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
       font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.03em;
     }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn.secondary { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); }
     .btn.green { background: var(--accent-green); color: #05080d; }
+    .btn.sm { padding: 7px 11px; font-size: 0.74rem; }
+
+    .divider { height: 1px; background: var(--border); margin: 14px 0; }
+    .hint { font-size: 0.74rem; color: var(--text-muted); margin-top: 6px; }
+    details.setup-guide {
+      margin-top: 12px; background: #090d14; border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.76rem; color: var(--text-muted);
+    }
+    details.setup-guide summary {
+      cursor: pointer; color: var(--accent-cyan); font-family: var(--font-mono); font-weight: 700;
+    }
+    details.setup-guide ol { margin: 8px 0 0 18px; display: grid; gap: 4px; }
 
     .timer-box {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
       background: #090d14; border: 1px solid var(--border); border-radius: 12px; padding: 12px;
     }
     .timer-display { font-family: var(--font-mono); font-size: 1.8rem; font-weight: 800; color: var(--accent-cyan); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #162235; border: 1px solid var(--accent-cyan); color: var(--text-main);
+      padding: 9px 16px; border-radius: 10px; font-family: var(--font-mono); font-size: 0.78rem;
+      opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 80;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.err { border-color: var(--accent-red); color: #ffb3b3; }
+    .toast.ok { border-color: var(--accent-green); color: #b9f6ca; }
 
     /* Bottom Nav */
     nav.bottom-nav {
@@ -209,7 +240,7 @@
     <div class="pulse-dot" id="statusDot"></div>
     <div>
       <h1>Lab de Rendimiento</h1>
-      <span id="headerSub">MODO: DATOS REALES · 14/12/2026</span>
+      <span id="headerSub">MODO: DATOS REALES · LOCAL</span>
     </div>
   </div>
   <div class="mode-switch">
@@ -262,7 +293,7 @@
           <div class="kpi">
             <div class="kpi-label">PERÍMETROS TREN SUP/INF</div>
             <div class="kpi-val" style="font-size:1rem;" id="kpiPerim">P:101 · B:37 · M:56</div>
-            <div class="kpi-sub">Línea Base 14/12/2026</div>
+            <div class="kpi-sub" id="kpiPerimSub">Línea Base 14/12/2026</div>
           </div>
           <div class="kpi">
             <div class="kpi-label">OBJETIVO NAVIDAD / CIERRE</div>
@@ -308,7 +339,7 @@
     <div class="card">
       <div class="card-header">
         <span class="card-title">Campaña Activa: CH-01 Operación Invierno</span>
-        <span class="badge green">EN PROGRESO</span>
+        <span class="badge green">TOCA ESTADO PARA CAMBIAR</span>
       </div>
       <div class="checkpoint-list" id="campaignList"></div>
     </div>
@@ -316,7 +347,7 @@
     <div class="card">
       <div class="card-header">
         <span class="card-title">Crear Nuevo Challenge / Bloque</span>
-        <span class="badge">HISTORIAL</span>
+        <span class="badge">ESCRIBE EN SHEETS</span>
       </div>
       <div class="form-grid">
         <div>
@@ -337,7 +368,7 @@
         </div>
       </div>
       <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn" onclick="addChallenge()">Añadir a la Campaña</button>
+        <button class="btn" onclick="addChallenge()">Añadir y Guardar en Sheets</button>
       </div>
     </div>
   </section>
@@ -363,19 +394,57 @@
       </div>
     </div>
 
+    <!-- Registrar Peso y Medidas -->
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Calculadora de Fuerza (Epley RIR) &amp; Índice Boxeo</span>
+        <span class="card-title">Registrar Peso y Medidas</span>
+        <span class="badge green">PESO_MEDIDAS</span>
+      </div>
+      <div class="form-grid-3">
+        <div>
+          <label>Peso (kg) *</label>
+          <input type="number" id="logWeight" step="0.1" placeholder="Ej. 81.4" />
+        </div>
+        <div>
+          <label>Cintura (cm)</label>
+          <input type="number" id="logWaist" step="0.1" placeholder="Ej. 93.5" />
+        </div>
+        <div>
+          <label>Pecho (cm)</label>
+          <input type="number" id="logChest" step="0.1" placeholder="Ej. 101" />
+        </div>
+        <div>
+          <label>Brazo (cm)</label>
+          <input type="number" id="logArm" step="0.1" placeholder="Ej. 37" />
+        </div>
+        <div>
+          <label>Muslo (cm)</label>
+          <input type="number" id="logThigh" step="0.1" placeholder="Ej. 56" />
+        </div>
+        <div>
+          <label>Nota / Bloque</label>
+          <input type="text" id="logWeightNote" placeholder="Ej. Control lunes" />
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <button class="btn green" onclick="logWeightEntry()">Guardar Peso en Sheets</button>
+      </div>
+    </div>
+
+    <!-- Calculadoras & Registro Fuerza / Cardio / Boxeo -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Calculadora y Registro — Fuerza, Cardio y Boxeo</span>
         <span class="badge">TELEMETRÍA</span>
       </div>
       <div class="form-grid">
         <div>
           <label>Ejercicio de Control</label>
-          <select id="calcEx">
-            <option value="bulgarian">1. Bulgarian Split Squats (total ambas manos)</option>
-            <option value="bench">2. Press Pecho Banco Plano (total ambas manos)</option>
-            <option value="pulldown">3. Jalón al Pecho (Lat Pulldown)</option>
-            <option value="ohp">4. Press Hombro Sentado (total ambas manos)</option>
+          <select id="calcEx" onchange="toggleBulgarianFields()">
+            <option value="Bulgarian Split Squats">1. Bulgarian Split Squats (total ambas manos)</option>
+            <option value="Press de pecho banco plano">2. Press Pecho Banco Plano (total ambas manos)</option>
+            <option value="Jalón al pecho">3. Jalón al Pecho (Lat Pulldown)</option>
+            <option value="Press de hombro sentado">4. Press Hombro Sentado (total ambas manos)</option>
           </select>
         </div>
         <div>
@@ -385,11 +454,11 @@
             <input type="number" id="calcReps" placeholder="Reps (ej. 10)" oninput="runCalc()" />
           </div>
         </div>
-        <div>
-          <label>Boxeo: FC Pico A3 (bpm) y FC tras 60 s (bpm)</label>
+        <div id="bulgarianSymWrap">
+          <label>Simetría Búlgaras (opcional): Reps Izq / Der</label>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <input type="number" id="boxPeak" placeholder="Pico (ej. 180)" oninput="runBoxCalc()" />
-            <input type="number" id="boxPost" placeholder="60s (ej. 154)" oninput="runBoxCalc()" />
+            <input type="number" id="calcLeftReps" placeholder="Izq (ej. 10)" />
+            <input type="number" id="calcRightReps" placeholder="Der (ej. 11)" />
           </div>
         </div>
         <div>
@@ -399,24 +468,80 @@
           </div>
         </div>
       </div>
+      <div style="margin-top:10px;">
+        <button class="btn sm" onclick="logStrengthEntry()">Guardar en Fuerza_Control</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="form-grid">
+        <div>
+          <label>Boxeo 3×2 min: FC Pico A3 y FC tras 60 s (bpm)</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <input type="number" id="boxPeak" placeholder="Pico (ej. 180)" oninput="runBoxCalc()" />
+            <input type="number" id="boxPost" placeholder="60s (ej. 154)" oninput="runBoxCalc()" />
+          </div>
+          <div style="margin-top:8px;">
+            <button class="btn sm secondary" onclick="logBoxingEntry()">Guardar Boxeo en Cardio_Boxeo</button>
+          </div>
+        </div>
+        <div>
+          <label>Cardio 45 min Polar: Deriva (%), Watts, HRR 60s</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+            <input type="number" id="cardioDrift" step="0.1" placeholder="Deriva %" />
+            <input type="number" id="cardioWatts" placeholder="Watts" />
+            <input type="number" id="cardioHrr" placeholder="HRR 60s" />
+          </div>
+          <div style="margin-top:8px;">
+            <button class="btn sm secondary" onclick="logCardio45Entry()">Guardar Cardio 45m</button>
+          </div>
+        </div>
+      </div>
     </div>
 
+    <!-- Sincronización Google Sheets -->
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Sincronización Google Sheets (David-Laboratorio-Datos)</span>
-        <span class="badge" id="syncStatus">CONECTADO</span>
+        <span class="card-title">Sincronización 2-Vías Google Sheets (David-Laboratorio-Datos)</span>
+        <span class="badge" id="syncStatus">NO CONFIGURADO</span>
       </div>
-      <label>ID de Hoja de Cálculo en Drive</label>
-      <input type="text" id="sheetIdInput" value="1DeJ1IMu87GXyeE3u2Hy6gBxxT0lmXMf794eMkwEISiw" />
-      <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn green" onclick="syncFromGoogleSheets()">Sincronizar Datos Reales Ahora</button>
+      <div class="form-grid">
+        <div style="grid-column: 1 / -1;">
+          <label>URL de Google Apps Script Web App (Lectura + Escritura, Hoja Privada)</label>
+          <input type="url" id="appsScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div>
+          <label>Token Secreto (opcional, solo si definiste SECRET_TOKEN)</label>
+          <input type="password" id="apiTokenInput" placeholder="Dejar vacío si no usas token" />
+        </div>
+        <div>
+          <label>ID de Hoja (Fallback solo lectura si no hay Apps Script)</label>
+          <input type="text" id="sheetIdInput" value="1DeJ1IMu87GXyeE3u2Hy6gBxxT0lmXMf794eMkwEISiw" />
+        </div>
       </div>
-      <p style="font-size:0.74rem; color:var(--text-muted); margin-top:8px;">
-        Lee automáticamente las pestañas <code>Peso_Medidas</code>, <code>Cardio_Boxeo</code>, <code>Fuerza_Control</code> y <code>Challenges</code>.
+      <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn green" onclick="saveSyncConfigAndSync()">Guardar Config y Sincronizar</button>
+        <button class="btn secondary" onclick="syncFromGoogleSheets()">Sincronizar Ahora</button>
+      </div>
+      <p class="hint" id="lastSyncInfo">
+        Sincroniza automáticamente al abrir la app cuando configures la URL de Apps Script.
       </p>
+
+      <details class="setup-guide">
+        <summary>Cómo conectar tu Google Sheet en 2 minutos (2-vías)</summary>
+        <ol>
+          <li>Abre tu hoja <strong>David-Laboratorio-Datos</strong> en Google Sheets.</li>
+          <li>Ve a <strong>Extensiones → Apps Script</strong> y pega el contenido de <code>apps-script/Code.gs</code> del repositorio.</li>
+          <li>Pulsa <strong>Implementar → Nueva implementación → Aplicación web</strong>.</li>
+          <li>Selecciona <em>Ejecutar como: Yo</em> y <em>Quién tiene acceso: Cualquier persona</em>.</li>
+          <li>Copia la URL <code>https://script.google.com/macros/s/.../exec</code> y pégala arriba.</li>
+        </ol>
+      </details>
     </div>
   </section>
 </main>
+
+<div id="toast" class="toast"></div>
 
 <nav class="bottom-nav">
   <button class="nav-item active" onclick="switchTab('resumen', this)"><span class="nav-icon">◈</span>Resumen</button>
@@ -427,27 +552,39 @@
 
 <script>
   const SHEET_ID_DEFAULT = "1DeJ1IMu87GXyeE3u2Hy6gBxxT0lmXMf794eMkwEISiw";
+  const STORAGE_KEYS = {
+    scriptUrl: "lab_apps_script_url",
+    token: "lab_api_token",
+    sheetId: "lab_sheet_id",
+    cache: "lab_real_state_cache",
+    lastSync: "lab_last_sync"
+  };
+
   let currentMode = "real";
   let timerInterval = null;
 
-  // Datos reales confirmados de David (actualizados 14/12/2026)
+  const DEFAULT_TARGETS = [
+    { date: "10/01", w: 80.0, target: true, label: "España" },
+    { date: "20/01", w: 77.0, target: true, label: "Meta" }
+  ];
+
+  // Datos reales iniciales (respaldo local si aún no se ha sincronizado)
   const realState = {
     weightHistory: [
       { date: "06/11", w: 81.8, label: "Inicio" },
       { date: "27/11", w: 79.8, label: "Bloque" },
       { date: "14/12", w: 82.5, label: "Base" },
-      { date: "10/01", w: 80.0, target: true, label: "España" },
-      { date: "20/01", w: 77.0, target: true, label: "Meta" }
+      ...DEFAULT_TARGETS
     ],
-    body: { weight: 82.5, waist: 95.0, chest: 101.0, arm: 37.0, thigh: 56.0 },
+    body: { weight: 82.5, waist: 95.0, chest: 101.0, arm: 37.0, thigh: 56.0, lastDate: "14/12/2026" },
     metrics: {
-      bulgarian1RM: null, // pendiente martes/miércoles
+      bulgarian1RM: null,
       bulgarianLeft: null,
       bulgarianRight: null,
       bench1RM: null,
       pulldown1RM: null,
       ohp1RM: null,
-      driftPct: null, // pendiente hoy 20:00
+      driftPct: null,
       watts45m: null,
       hrr60s: null,
       boxPeak: null,
@@ -469,7 +606,7 @@
       { date: "10/01", w: 79.6, label: "Regreso" },
       { date: "20/01", w: 77.2, label: "Cierre" }
     ],
-    body: { weight: 77.2, waist: 88.5, chest: 101.5, arm: 37.5, thigh: 56.5 },
+    body: { weight: 77.2, waist: 88.5, chest: 101.5, arm: 37.5, thigh: 56.5, lastDate: "20/01/2027" },
     metrics: {
       bulgarian1RM: 46.0,
       bulgarianLeft: 11,
@@ -486,6 +623,39 @@
     campaigns: realState.campaigns
   };
 
+  function showToast(msg, type = "") {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.className = `toast show ${type}`;
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 3200);
+  }
+
+  function toNum(v) {
+    if (v === null || v === undefined || v === "") return null;
+    const n = Number(String(v).replace(",", "."));
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function shortDate(val) {
+    if (!val) return "";
+    const s = String(val).trim();
+    // Handle GViz Date(yyyy,m,d)
+    const gviz = s.match(/^Date\((\d+),(\d+),(\d+)\)/);
+    if (gviz) {
+      const d = String(gviz[3]).padStart(2, "0");
+      const m = String(Number(gviz[2]) + 1).padStart(2, "0");
+      return `${d}/${m}`;
+    }
+    // Handle dd/mm/yyyy
+    const dmy = s.match(/^(\d{1,2})\/(\d{1,2})/);
+    if (dmy) return `${dmy[1].padStart(2, "0")}/${dmy[2].padStart(2, "0")}`;
+    // Handle yyyy-mm-dd
+    const ymd = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (ymd) return `${ymd[3]}/${ymd[2]}`;
+    return s.slice(0, 5);
+  }
+
   function calcBoxingScore(peak, post, maxHr = 190) {
     if (!peak || !post) return null;
     const drop = peak - post;
@@ -498,9 +668,19 @@
     currentMode = mode;
     document.getElementById("btnReal").classList.toggle("active", mode === "real");
     document.getElementById("btnSim").classList.toggle("active", mode === "sim");
-    document.getElementById("headerSub").textContent =
-      mode === "real" ? "MODO: DATOS REALES · 14/12/2026" : "MODO: SIMULACIÓN DE PROGRESO";
+    updateHeaderSub();
     renderAll();
+  }
+
+  function updateHeaderSub() {
+    const lastSync = localStorage.getItem(STORAGE_KEYS.lastSync);
+    if (currentMode === "sim") {
+      document.getElementById("headerSub").textContent = "MODO: SIMULACIÓN DE PROGRESO";
+    } else if (lastSync) {
+      document.getElementById("headerSub").textContent = `MODO: DATOS REALES · SYNC ${lastSync}`;
+    } else {
+      document.getElementById("headerSub").textContent = `MODO: DATOS REALES · ${realState.body.lastDate || "LOCAL"}`;
+    }
   }
 
   function switchTab(tabId, btn) {
@@ -520,6 +700,28 @@
     return Math.max(5, Math.min(100, Math.round(ratio * 100)));
   }
 
+  function saveCache() {
+    try {
+      localStorage.setItem(STORAGE_KEYS.cache, JSON.stringify(realState));
+    } catch (_) {}
+  }
+
+  function loadCache() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.cache);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed.body) Object.assign(realState.body, parsed.body);
+      if (parsed.metrics) Object.assign(realState.metrics, parsed.metrics);
+      if (Array.isArray(parsed.weightHistory) && parsed.weightHistory.length) {
+        realState.weightHistory = parsed.weightHistory;
+      }
+      if (Array.isArray(parsed.campaigns) && parsed.campaigns.length) {
+        realState.campaigns = parsed.campaigns;
+      }
+    } catch (_) {}
+  }
+
   function renderAll() {
     const data = getActiveData();
     const m = data.metrics;
@@ -529,8 +731,9 @@
     document.getElementById("kpiPeso").textContent = `${bw.toFixed(1)} kg`;
     const diff = (bw - 79.8).toFixed(1);
     document.getElementById("kpiPesoSub").textContent = `${diff >= 0 ? "+" + diff : diff} kg vs 27/11 (79.8)`;
-    document.getElementById("kpiCintura").textContent = `${data.body.waist.toFixed(1)} cm`;
+    document.getElementById("kpiCintura").textContent = `${(data.body.waist || 95).toFixed(1)} cm`;
     document.getElementById("kpiPerim").textContent = `P:${data.body.chest} · B:${data.body.arm} · M:${data.body.thigh}`;
+    document.getElementById("kpiPerimSub").textContent = `Último registro: ${data.body.lastDate || "14/12/2026"}`;
 
     // Scores por disciplina (0 - 100)
     const sBulg = normScore(m.bulgarian1RM ? m.bulgarian1RM / bw : null, 0.25, 0.70);
@@ -696,19 +899,25 @@
 
   function renderWeightChart(history) {
     const svg = document.getElementById("weightSvg");
+    if (!history || !history.length) return;
     const padL = 38, padR = 20, padT = 26, padB = 36;
     const w = 340 - padL - padR, h = 290 - padT - padB;
-    const minW = 75.5, maxW = 84.0;
+
+    const weights = history.map(p => p.w);
+    const minW = Math.floor(Math.min(...weights, 76) - 1);
+    const maxW = Math.ceil(Math.max(...weights, 83) + 1);
+    const step = Math.max(1, Math.round((maxW - minW) / 4));
 
     let grid = "";
-    [76, 78, 80, 82, 84].forEach(val => {
+    for (let val = minW; val <= maxW; val += step) {
       const y = padT + h - ((val - minW) / (maxW - minW)) * h;
       grid += `<line x1="${padL}" y1="${y}" x2="${340 - padR}" y2="${y}" stroke="#243249" stroke-width="1"/>`;
       grid += `<text x="${padL - 6}" y="${y + 3}" fill="#8a9bb5" font-size="9" font-family="monospace" text-anchor="end">${val}</text>`;
-    });
+    }
 
+    const denom = Math.max(1, history.length - 1);
     const coords = history.map((pt, idx) => {
-      const x = padL + (idx / (history.length - 1)) * w;
+      const x = padL + (idx / denom) * w;
       const y = padT + h - ((pt.w - minW) / (maxW - minW)) * h;
       return { ...pt, x, y };
     });
@@ -730,29 +939,57 @@
   }
 
   function renderCampaigns(list) {
-    document.getElementById("campaignList").innerHTML = list.map(c => `
+    document.getElementById("campaignList").innerHTML = list.map((c, idx) => `
       <div class="cp-item ${c.status}">
         <div>
           <div class="cp-title">${c.title}</div>
           <div class="cp-desc">${c.desc}</div>
         </div>
-        <span class="badge ${c.status === "done" ? "green" : c.status === "active" ? "" : "amber"}">
+        <span class="badge clickable ${c.status === "done" ? "green" : c.status === "active" ? "" : "amber"}"
+              onclick="cycleChallengeStatus(${idx})" title="Toca para cambiar estado">
           ${c.status === "done" ? "COMPLETADO" : c.status === "active" ? "ACTIVO" : "PENDIENTE"}
         </span>
       </div>
     `).join("");
   }
 
-  function addChallenge() {
+  async function cycleChallengeStatus(idx) {
+    const ch = realState.campaigns[idx];
+    if (!ch) return;
+    const order = ["pending", "active", "done"];
+    ch.status = order[(order.indexOf(ch.status) + 1) % order.length];
+    saveCache();
+    renderCampaigns(realState.campaigns);
+
+    const url = getScriptUrl();
+    if (url) {
+      const ok = await postToAppsScript("updateChallengeStatus", { title: ch.title, status: ch.status });
+      if (ok) showToast(`Estado actualizado en Sheets (${ch.status})`, "ok");
+    }
+  }
+
+  async function addChallenge() {
     const name = document.getElementById("newChName").value.trim();
     const goal = document.getElementById("newChGoal").value.trim();
     const s = document.getElementById("newChStart").value;
     const e = document.getElementById("newChEnd").value;
-    if (!name || !goal) return;
-    realState.campaigns.push({ title: name, desc: `${s} → ${e} · ${goal}`, status: "pending" });
+    if (!name || !goal) {
+      showToast("Completa nombre y objetivo", "err");
+      return;
+    }
+    const item = { title: name, desc: `${s} → ${e} · ${goal}`, status: "pending" };
+    realState.campaigns.push(item);
+    saveCache();
     document.getElementById("newChName").value = "";
     document.getElementById("newChGoal").value = "";
     renderCampaigns(realState.campaigns);
+
+    if (getScriptUrl()) {
+      const ok = await postToAppsScript("addChallenge", { title: name, goal, start: s, end: e, status: "pending" });
+      if (ok) showToast("Challenge guardado en Google Sheets ✓", "ok");
+    } else {
+      showToast("Añadido localmente (configura Apps Script para guardar en Sheets)");
+    }
   }
 
   // Cronómetro
@@ -783,6 +1020,11 @@
   }
 
   // Calculadoras rápidas
+  function toggleBulgarianFields() {
+    const ex = document.getElementById("calcEx").value;
+    document.getElementById("bulgarianSymWrap").style.display = ex.includes("Bulgarian") ? "block" : "none";
+  }
+
   function runCalc() {
     const kg = parseFloat(document.getElementById("calcKg").value);
     const reps = parseInt(document.getElementById("calcReps").value, 10);
@@ -803,69 +1045,304 @@
       `Índice Boxeo: ${score} pts · Caída: -${drop} lat (${Math.round((peak/190)*100)}% techo)`;
   }
 
-  // Sincronización Google Sheets (GViz JSONP / CSV)
-  async function syncFromGoogleSheets() {
-    const sheetId = document.getElementById("sheetIdInput").value.trim() || SHEET_ID_DEFAULT;
-    const statusEl = document.getElementById("syncStatus");
-    statusEl.textContent = "SINCRONIZANDO...";
-    try {
-      const fetchTab = async tab => {
-        const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tab)}`;
-        const res = await fetch(url);
-        const txt = await res.text();
-        const json = JSON.parse(txt.substring(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
-        return json.table.rows.map(r => r.c.map(cell => (cell ? cell.v : null)));
-      };
+  // Escritura directa a Google Sheets (2-vías)
+  async function logWeightEntry() {
+    const weight = toNum(document.getElementById("logWeight").value);
+    if (!weight) { showToast("Introduce el peso en kg", "err"); return; }
+    const waist = toNum(document.getElementById("logWaist").value);
+    const chest = toNum(document.getElementById("logChest").value);
+    const arm = toNum(document.getElementById("logArm").value);
+    const thigh = toNum(document.getElementById("logThigh").value);
+    const note = document.getElementById("logWeightNote").value.trim();
 
-      const pesoRows = await fetchTab("Peso_Medidas");
-      const validWeights = pesoRows.filter(r => r[0] && typeof r[2] === "number");
-      if (validWeights.length) {
-        const last = validWeights[validWeights.length - 1];
-        realState.body.weight = last[2];
-        if (last[5]) realState.body.waist = last[5];
-        if (last[6]) realState.body.chest = last[6];
-        if (last[7]) realState.body.arm = last[7];
-        if (last[8]) realState.body.thigh = last[8];
+    const todayShort = new Date().toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit" });
+    const todayFull = new Date().toLocaleDateString("es-ES");
+
+    realState.body.weight = weight;
+    realState.body.lastDate = todayFull;
+    if (waist) realState.body.waist = waist;
+    if (chest) realState.body.chest = chest;
+    if (arm) realState.body.arm = arm;
+    if (thigh) realState.body.thigh = thigh;
+
+    const nonTargets = realState.weightHistory.filter(p => !p.target);
+    nonTargets.push({ date: todayShort, w: weight, label: note || "Hoy" });
+    realState.weightHistory = [...nonTargets, ...DEFAULT_TARGETS];
+    saveCache();
+    setMode("real");
+
+    if (getScriptUrl()) {
+      const ok = await postToAppsScript("addWeight", { weight, waist, chest, arm, thigh, note });
+      if (ok) {
+        showToast("Peso y medidas guardados en Google Sheets ✓", "ok");
+        ["logWeight", "logWaist", "logChest", "logArm", "logThigh", "logWeightNote"].forEach(id => {
+          document.getElementById(id).value = "";
+        });
       }
-
-      const cardioRows = await fetchTab("Cardio_Boxeo");
-      cardioRows.forEach(r => {
-        if (r[2] && String(r[2]).includes("45 min") && typeof r[7] === "number") {
-          realState.metrics.driftPct = r[7];
-          if (typeof r[4] === "number") realState.metrics.watts45m = r[4];
-          if (typeof r[8] === "number") realState.metrics.hrr60s = r[8];
-        }
-        if (r[2] && String(r[2]).includes("Boxeo") && r[9]) {
-          const peaks = String(r[9]).split("/").map(Number);
-          const recs = String(r[10] || "").split("/").map(Number);
-          if (peaks[2] && recs[2]) {
-            realState.metrics.boxPeak = peaks[2];
-            realState.metrics.boxPost = recs[2];
-          }
-        }
-      });
-
-      const fuerzaRows = await fetchTab("Fuerza_Control");
-      fuerzaRows.forEach(r => {
-        const ex = String(r[3] || "");
-        const est = typeof r[8] === "number" ? r[8] : null;
-        if (!est) return;
-        if (ex.includes("Bulgarian")) realState.metrics.bulgarian1RM = est;
-        if (ex.includes("pecho")) realState.metrics.bench1RM = est;
-        if (ex.includes("Jalón")) realState.metrics.pulldown1RM = est;
-        if (ex.includes("hombro")) realState.metrics.ohp1RM = est;
-      });
-
-      statusEl.textContent = "SINCRONIZADO OK";
-      statusEl.className = "badge green";
-      setMode("real");
-    } catch (err) {
-      statusEl.textContent = "ERROR DE RED / PERMISOS";
-      statusEl.className = "badge red";
+    } else {
+      showToast("Guardado en caché local (pega URL Apps Script para enviar a Sheets)");
     }
   }
 
+  async function logStrengthEntry() {
+    const exercise = document.getElementById("calcEx").value;
+    const kg = toNum(document.getElementById("calcKg").value);
+    const reps = toNum(document.getElementById("calcReps").value);
+    if (!kg || !reps) { showToast("Introduce carga (kg) y reps", "err"); return; }
+    const leftReps = toNum(document.getElementById("calcLeftReps").value);
+    const rightReps = toNum(document.getElementById("calcRightReps").value);
+    const est1RM = Number((kg * (1 + (reps + 1) / 30)).toFixed(1));
+
+    if (exercise.includes("Bulgarian")) {
+      realState.metrics.bulgarian1RM = est1RM;
+      if (leftReps) realState.metrics.bulgarianLeft = leftReps;
+      if (rightReps) realState.metrics.bulgarianRight = rightReps;
+    } else if (exercise.toLowerCase().includes("pecho")) {
+      realState.metrics.bench1RM = est1RM;
+    } else if (exercise.includes("Jalón")) {
+      realState.metrics.pulldown1RM = est1RM;
+    } else if (exercise.toLowerCase().includes("hombro")) {
+      realState.metrics.ohp1RM = est1RM;
+    }
+    saveCache();
+    setMode("real");
+
+    if (getScriptUrl()) {
+      const ok = await postToAppsScript("addStrength", {
+        exercise, kg, reps, leftReps, rightReps, est1RM, bodyweight: realState.body.weight
+      });
+      if (ok) showToast(`${exercise} guardado en Sheets (${est1RM} kg 1RM) ✓`, "ok");
+    } else {
+      showToast("Guardado localmente (configura Apps Script para Sheets)");
+    }
+  }
+
+  async function logBoxingEntry() {
+    const boxPeak = toNum(document.getElementById("boxPeak").value);
+    const boxPost = toNum(document.getElementById("boxPost").value);
+    if (!boxPeak || !boxPost || boxPeak <= boxPost) {
+      showToast("Introduce FC pico y FC tras 60 s válidas", "err");
+      return;
+    }
+    realState.metrics.boxPeak = boxPeak;
+    realState.metrics.boxPost = boxPost;
+    saveCache();
+    setMode("real");
+
+    if (getScriptUrl()) {
+      const ok = await postToAppsScript("addCardio", { type: "boxeo", boxPeak, boxPost });
+      if (ok) showToast("Boxeo guardado en Cardio_Boxeo ✓", "ok");
+    } else {
+      showToast("Guardado localmente (configura Apps Script para Sheets)");
+    }
+  }
+
+  async function logCardio45Entry() {
+    const driftPct = toNum(document.getElementById("cardioDrift").value);
+    const watts = toNum(document.getElementById("cardioWatts").value);
+    const hrr60s = toNum(document.getElementById("cardioHrr").value);
+    if (driftPct === null && hrr60s === null) {
+      showToast("Introduce al menos Deriva % o HRR 60s", "err");
+      return;
+    }
+    if (driftPct !== null) realState.metrics.driftPct = driftPct;
+    if (watts !== null) realState.metrics.watts45m = watts;
+    if (hrr60s !== null) realState.metrics.hrr60s = hrr60s;
+    saveCache();
+    setMode("real");
+
+    if (getScriptUrl()) {
+      const ok = await postToAppsScript("addCardio", { type: "45min", driftPct, watts, hrr60s });
+      if (ok) showToast("Cardio 45 min guardado en Cardio_Boxeo ✓", "ok");
+    } else {
+      showToast("Guardado localmente (configura Apps Script para Sheets)");
+    }
+  }
+
+  // Helpers de configuración & red
+  function getScriptUrl() {
+    return (document.getElementById("appsScriptUrlInput").value || "").trim();
+  }
+  function getApiToken() {
+    return (document.getElementById("apiTokenInput").value || "").trim();
+  }
+
+  function loadSyncConfig() {
+    const savedUrl = localStorage.getItem(STORAGE_KEYS.scriptUrl) || "";
+    const savedToken = localStorage.getItem(STORAGE_KEYS.token) || "";
+    const savedSheetId = localStorage.getItem(STORAGE_KEYS.sheetId) || SHEET_ID_DEFAULT;
+    document.getElementById("appsScriptUrlInput").value = savedUrl;
+    document.getElementById("apiTokenInput").value = savedToken;
+    document.getElementById("sheetIdInput").value = savedSheetId;
+
+    const lastSync = localStorage.getItem(STORAGE_KEYS.lastSync);
+    if (savedUrl) {
+      document.getElementById("syncStatus").textContent = lastSync ? `CONECTADO · ${lastSync}` : "LISTO";
+      document.getElementById("syncStatus").className = "badge green";
+    }
+  }
+
+  function saveSyncConfigAndSync() {
+    localStorage.setItem(STORAGE_KEYS.scriptUrl, getScriptUrl());
+    localStorage.setItem(STORAGE_KEYS.token, getApiToken());
+    localStorage.setItem(STORAGE_KEYS.sheetId, document.getElementById("sheetIdInput").value.trim() || SHEET_ID_DEFAULT);
+    syncFromGoogleSheets();
+  }
+
+  async function postToAppsScript(action, data) {
+    const url = getScriptUrl();
+    if (!url) return false;
+    const dot = document.getElementById("statusDot");
+    dot.className = "pulse-dot syncing";
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, data, token: getApiToken() })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Error en Apps Script");
+      dot.className = "pulse-dot";
+      return true;
+    } catch (err) {
+      dot.className = "pulse-dot error";
+      showToast("Error al guardar en Sheets: " + err.message, "err");
+      return false;
+    }
+  }
+
+  function applySheetTabs(tabs) {
+    const pesoRows = tabs.Peso_Medidas || [];
+    const validWeights = pesoRows.filter(r => r[0] && toNum(r[2]) !== null);
+    if (validWeights.length) {
+      const last = validWeights[validWeights.length - 1];
+      realState.body.weight = toNum(last[2]);
+      realState.body.lastDate = String(last[0]);
+      if (toNum(last[5]) !== null) realState.body.waist = toNum(last[5]);
+      if (toNum(last[6]) !== null) realState.body.chest = toNum(last[6]);
+      if (toNum(last[7]) !== null) realState.body.arm = toNum(last[7]);
+      if (toNum(last[8]) !== null) realState.body.thigh = toNum(last[8]);
+
+      const historyPts = validWeights.map(r => ({
+        date: shortDate(r[0]),
+        w: toNum(r[2]),
+        label: r[1] ? String(r[1]) : ""
+      }));
+      realState.weightHistory = [...historyPts, ...DEFAULT_TARGETS];
+    }
+
+    const cardioRows = tabs.Cardio_Boxeo || [];
+    cardioRows.forEach(r => {
+      const tipo = String(r[2] || "");
+      if (tipo.includes("45 min") && toNum(r[7]) !== null) {
+        realState.metrics.driftPct = toNum(r[7]);
+        if (toNum(r[4]) !== null) realState.metrics.watts45m = toNum(r[4]);
+        if (toNum(r[8]) !== null) realState.metrics.hrr60s = toNum(r[8]);
+      }
+      if (tipo.includes("Boxeo") && r[9]) {
+        const peaks = String(r[9]).split("/").map(toNum);
+        const recs = String(r[10] || "").split("/").map(toNum);
+        const pk = peaks[2] || peaks.filter(Boolean).pop();
+        const rc = recs[2] || recs.filter(Boolean).pop();
+        if (pk && rc) {
+          realState.metrics.boxPeak = pk;
+          realState.metrics.boxPost = rc;
+        }
+      }
+    });
+
+    const fuerzaRows = tabs.Fuerza_Control || [];
+    fuerzaRows.forEach(r => {
+      const ex = String(r[3] || "");
+      const est = toNum(r[8]);
+      if (est === null) return;
+      if (ex.includes("Bulgarian")) {
+        realState.metrics.bulgarian1RM = est;
+        if (toNum(r[6]) !== null) realState.metrics.bulgarianLeft = toNum(r[6]);
+        if (toNum(r[7]) !== null) realState.metrics.bulgarianRight = toNum(r[7]);
+      }
+      if (ex.toLowerCase().includes("pecho")) realState.metrics.bench1RM = est;
+      if (ex.includes("Jalón")) realState.metrics.pulldown1RM = est;
+      if (ex.toLowerCase().includes("hombro")) realState.metrics.ohp1RM = est;
+    });
+
+    const chRows = (tabs.Challenges || []).filter(r => r[0]);
+    if (chRows.length) {
+      realState.campaigns = chRows.map(r => {
+        const dates = [r[2], r[3]].filter(Boolean).join(" → ");
+        const desc = dates ? `${dates} · ${r[1] || ""}` : String(r[1] || "");
+        const st = ["active", "done", "pending"].includes(String(r[4] || "").toLowerCase())
+          ? String(r[4]).toLowerCase()
+          : "pending";
+        return { title: String(r[0]), desc, status: st };
+      });
+    }
+  }
+
+  async function syncFromGoogleSheets(silent = false) {
+    const scriptUrl = getScriptUrl();
+    const sheetId = document.getElementById("sheetIdInput").value.trim() || SHEET_ID_DEFAULT;
+    const statusEl = document.getElementById("syncStatus");
+    const dot = document.getElementById("statusDot");
+
+    statusEl.textContent = "SINCRONIZANDO...";
+    statusEl.className = "badge amber";
+    dot.className = "pulse-dot syncing";
+
+    try {
+      if (scriptUrl) {
+        const token = getApiToken();
+        const url = token ? `${scriptUrl}${scriptUrl.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}` : scriptUrl;
+        const res = await fetch(url);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Respuesta inválida");
+        applySheetTabs(json.tabs || {});
+      } else {
+        const fetchTab = async tab => {
+          const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tab)}`;
+          const res = await fetch(url);
+          const txt = await res.text();
+          const json = JSON.parse(txt.substring(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
+          return json.table.rows.map(r => r.c.map(cell => (cell ? cell.v : null)));
+        };
+
+        const [Peso_Medidas, Cardio_Boxeo, Fuerza_Control] = await Promise.all([
+          fetchTab("Peso_Medidas"),
+          fetchTab("Cardio_Boxeo"),
+          fetchTab("Fuerza_Control")
+        ]);
+        let Challenges = [];
+        try { Challenges = await fetchTab("Challenges"); } catch (_) {}
+        applySheetTabs({ Peso_Medidas, Cardio_Boxeo, Fuerza_Control, Challenges });
+      }
+
+      const nowStr = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+      localStorage.setItem(STORAGE_KEYS.lastSync, nowStr);
+      saveCache();
+
+      statusEl.textContent = scriptUrl ? `2-VÍAS OK · ${nowStr}` : `LECTURA OK · ${nowStr}`;
+      statusEl.className = "badge green";
+      dot.className = "pulse-dot";
+      document.getElementById("lastSyncInfo").textContent = `Última sincronización correcta hoy a las ${nowStr}.`;
+      setMode("real");
+      if (!silent) showToast("Datos sincronizados con Google Sheets ✓", "ok");
+    } catch (err) {
+      statusEl.textContent = "ERROR DE RED / PERMISOS";
+      statusEl.className = "badge red";
+      dot.className = "pulse-dot error";
+      if (!silent) showToast("No se pudo sincronizar: " + err.message, "err");
+    }
+  }
+
+  // Inicialización
+  loadCache();
+  loadSyncConfig();
+  toggleBulgarianFields();
+  updateHeaderSub();
   renderAll();
+  if (getScriptUrl()) {
+    syncFromGoogleSheets(true);
+  }
 </script>
 </body>
 </html>
