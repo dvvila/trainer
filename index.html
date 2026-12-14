@@ -288,7 +288,7 @@
           <div class="kpi">
             <div class="kpi-label">CINTURA OFICIAL</div>
             <div class="kpi-val" id="kpiCintura">95.0 cm</div>
-            <div class="kpi-sub">Meta bloque: ≤ 90 cm</div>
+            <div class="kpi-sub" id="kpiCinturaSub">Meta bloque: ≤ 90 cm</div>
           </div>
           <div class="kpi">
             <div class="kpi-label">PERÍMETROS TREN SUP/INF</div>
@@ -296,9 +296,9 @@
             <div class="kpi-sub" id="kpiPerimSub">Línea Base 14/12/2026</div>
           </div>
           <div class="kpi">
-            <div class="kpi-label">OBJETIVO NAVIDAD / CIERRE</div>
-            <div class="kpi-val" style="font-size:1rem; color:var(--accent-green);">80.0 → 77.0 kg</div>
-            <div class="kpi-sub">Regreso 10/01 · Cierre 20/01</div>
+            <div class="kpi-label" id="kpiTargetLabel">OBJETIVO CAMPAÑA</div>
+            <div class="kpi-val" style="font-size:1rem; color:var(--accent-green);" id="kpiTargetVal">80.0 → 77.0 kg</div>
+            <div class="kpi-sub" id="kpiTargetSub">10/01 · 20/01</div>
           </div>
         </div>
       </div>
@@ -315,8 +315,8 @@
 
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Trayectoria Operación Invierno</span>
-          <span class="badge green">META 77.0 KG</span>
+          <span class="card-title" id="weightChartTitle">Trayectoria de Peso</span>
+          <span class="badge green" id="weightChartBadge">META 77.0 KG</span>
         </div>
         <svg id="weightSvg" class="chart-svg" viewBox="0 0 340 290"></svg>
       </div>
@@ -338,7 +338,7 @@
   <section id="tab-campanas" class="tab-view">
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Campaña Activa: CH-01 Operación Invierno</span>
+        <span class="card-title" id="activeCampaignTitle">Campaña Activa</span>
         <span class="badge green">TOCA ESTADO PARA CAMBIAR</span>
       </div>
       <div class="checkpoint-list" id="campaignList"></div>
@@ -351,20 +351,32 @@
       </div>
       <div class="form-grid">
         <div>
-          <label>Nombre del Challenge</label>
-          <input type="text" id="newChName" placeholder="Ej: CH-02 Lean Bulk Invernal" />
+          <label>Campaña / Bloque</label>
+          <input type="text" id="newChCampaign" placeholder="Ej: CH-02 Lean Bulk Invernal" />
         </div>
         <div>
-          <label>Objetivo Principal</label>
+          <label>Nombre del Challenge / Hito *</label>
+          <input type="text" id="newChName" placeholder="Ej: Checkpoint 1: Base Marzo" />
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <label>Objetivo Principal *</label>
           <input type="text" id="newChGoal" placeholder="Ej: Subir a 79.5 kg limpios (+0.25/sem)" />
         </div>
         <div>
           <label>Fecha Inicio</label>
-          <input type="date" id="newChStart" value="2027-01-21" />
+          <input type="date" id="newChStart" />
         </div>
         <div>
-          <label>Fecha Fin</label>
-          <input type="date" id="newChEnd" value="2027-04-15" />
+          <label>Fecha Fin (Hito en Gráfica)</label>
+          <input type="date" id="newChEnd" />
+        </div>
+        <div>
+          <label>Meta Peso (kg, opcional)</label>
+          <input type="number" id="newChTargetWeight" step="0.1" placeholder="Ej: 79.5" />
+        </div>
+        <div>
+          <label>Meta Cintura (cm, opcional)</label>
+          <input type="number" id="newChTargetWaist" step="0.5" placeholder="Ej: 88" />
         </div>
       </div>
       <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
@@ -530,10 +542,10 @@
       <details class="setup-guide">
         <summary>Cómo conectar tu Google Sheet en 2 minutos (2-vías)</summary>
         <ol>
-          <li>Abre tu hoja <strong>David-Laboratorio-Datos</strong> en Google Sheets.</li>
+          <li>Abre tu hoja <strong>David-Laboratorio-Datos</strong> (o una hoja vacía) en Google Sheets.</li>
           <li>Ve a <strong>Extensiones → Apps Script</strong> y pega el contenido de <code>apps-script/Code.gs</code> del repositorio.</li>
-          <li>Pulsa <strong>Implementar → Nueva implementación → Aplicación web</strong>.</li>
-          <li>Selecciona <em>Ejecutar como: Yo</em> y <em>Quién tiene acceso: Cualquier persona</em>.</li>
+          <li>Selecciona <code>setupDefaults</code> arriba y pulsa <strong>Ejecutar</strong> (crea las 5 pestañas y cabeceras sin sobrescribir tus datos).</li>
+          <li>Pulsa <strong>Implementar → Nueva implementación → Aplicación web</strong> (<em>Ejecutar como: Yo</em>, <em>Acceso: Cualquier persona</em>).</li>
           <li>Copia la URL <code>https://script.google.com/macros/s/.../exec</code> y pégala arriba.</li>
         </ol>
       </details>
@@ -563,18 +575,18 @@
   let currentMode = "real";
   let timerInterval = null;
 
-  const DEFAULT_TARGETS = [
-    { date: "10/01", w: 80.0, target: true, label: "España" },
-    { date: "20/01", w: 77.0, target: true, label: "Meta" }
-  ];
-
   // Datos reales iniciales (respaldo local si aún no se ha sincronizado)
   const realState = {
+    config: {
+      maxHr: 190,
+      refWeight: 79.8,
+      refWeightDate: "27/11",
+      defaultWaistTarget: 90
+    },
     weightHistory: [
       { date: "06/11", w: 81.8, label: "Inicio" },
       { date: "27/11", w: 79.8, label: "Bloque" },
-      { date: "14/12", w: 82.5, label: "Base" },
-      ...DEFAULT_TARGETS
+      { date: "14/12", w: 82.5, label: "Base" }
     ],
     body: { weight: 82.5, waist: 95.0, chest: 101.0, arm: 37.0, thigh: 56.0, lastDate: "14/12/2026" },
     metrics: {
@@ -591,14 +603,15 @@
       boxPost: null
     },
     campaigns: [
-      { title: "Checkpoint 1: Línea Base Completa", desc: "14–16 Dic · Peso (82.5 kg) + Perímetros cerrados · Pendiente Polar hoy 20:00 y Fuerza mañana", status: "active" },
-      { title: "Tramo 2: Navidades en España (Meta ≤ 80.0 kg)", desc: "18 Dic – 10 Ene · 3 sesiones fuerza/sem, 10k pasos y regla de plato limpio", status: "pending" },
-      { title: "Checkpoint 3: Evaluación Final Operación Invierno", desc: "15–20 Ene · Meta ~77.0 kg y batir marcas de diciembre en todas las pruebas", status: "pending" }
+      { campaign: "CH-01 Operación Invierno", title: "Checkpoint 1: Línea Base Completa", goal: "Peso + Perímetros + Polar + Fuerza", start: "14/12", end: "16/12", desc: "14/12 → 16/12 · Peso + Perímetros + Polar + Fuerza", status: "active", targetWeight: null, targetWaist: null },
+      { campaign: "CH-01 Operación Invierno", title: "Tramo 2: Navidades en España", goal: "3 sesiones fuerza/sem, 10k pasos y plato limpio", start: "18/12", end: "10/01", desc: "18/12 → 10/01 · 3 sesiones fuerza/sem, 10k pasos y plato limpio", status: "pending", targetWeight: 80.0, targetWaist: null },
+      { campaign: "CH-01 Operación Invierno", title: "Checkpoint 3: Evaluación Final", goal: "Batir marcas de diciembre en todas las pruebas", start: "15/01", end: "20/01", desc: "15/01 → 20/01 · Batir marcas de diciembre en todas las pruebas", status: "pending", targetWeight: 77.0, targetWaist: 90 }
     ]
   };
 
   // Datos de simulación para visualizar el potencial del panel
   const simState = {
+    config: { maxHr: 190, refWeight: 79.8, refWeightDate: "27/11", defaultWaistTarget: 90 },
     weightHistory: [
       { date: "06/11", w: 81.8, label: "Inicio" },
       { date: "27/11", w: 79.8, label: "Bloque" },
@@ -640,17 +653,14 @@
   function shortDate(val) {
     if (!val) return "";
     const s = String(val).trim();
-    // Handle GViz Date(yyyy,m,d)
     const gviz = s.match(/^Date\((\d+),(\d+),(\d+)\)/);
     if (gviz) {
       const d = String(gviz[3]).padStart(2, "0");
       const m = String(Number(gviz[2]) + 1).padStart(2, "0");
       return `${d}/${m}`;
     }
-    // Handle dd/mm/yyyy
     const dmy = s.match(/^(\d{1,2})\/(\d{1,2})/);
     if (dmy) return `${dmy[1].padStart(2, "0")}/${dmy[2].padStart(2, "0")}`;
-    // Handle yyyy-mm-dd
     const ymd = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
     if (ymd) return `${ymd[3]}/${ymd[2]}`;
     return s.slice(0, 5);
@@ -662,6 +672,31 @@
     const effectiveMax = Math.max(maxHr, peak);
     const intensity = peak / effectiveMax;
     return +(drop * Math.pow(intensity, 1.5)).toFixed(1);
+  }
+
+  function getActiveCampaignContext(data) {
+    const cfg = data.config || realState.config;
+    const list = data.campaigns || [];
+    const activeItem = list.find(c => c.status === "active") || list.find(c => c.status === "pending") || list[list.length - 1];
+    const campaignName = (activeItem && activeItem.campaign) ? activeItem.campaign : "Sin campaña activa";
+
+    const openInCampaign = list.filter(c =>
+      c.status !== "done" && (!activeItem || !activeItem.campaign || c.campaign === activeItem.campaign)
+    );
+    const weightMilestones = openInCampaign
+      .filter(c => toNum(c.targetWeight) !== null)
+      .map(c => ({
+        date: shortDate(c.end) || shortDate(c.start) || "Meta",
+        w: toNum(c.targetWeight),
+        target: true,
+        label: c.title
+      }));
+
+    const waistItem = [...openInCampaign].reverse().find(c => toNum(c.targetWaist) !== null);
+    const waistTarget = waistItem ? toNum(waistItem.targetWaist) : (toNum(cfg.defaultWaistTarget) || 90);
+    const finalWeightTarget = weightMilestones.length ? weightMilestones[weightMilestones.length - 1].w : null;
+
+    return { campaignName, weightMilestones, waistTarget, finalWeightTarget };
   }
 
   function setMode(mode) {
@@ -711,10 +746,11 @@
       const raw = localStorage.getItem(STORAGE_KEYS.cache);
       if (!raw) return;
       const parsed = JSON.parse(raw);
+      if (parsed.config) Object.assign(realState.config, parsed.config);
       if (parsed.body) Object.assign(realState.body, parsed.body);
       if (parsed.metrics) Object.assign(realState.metrics, parsed.metrics);
       if (Array.isArray(parsed.weightHistory) && parsed.weightHistory.length) {
-        realState.weightHistory = parsed.weightHistory;
+        realState.weightHistory = parsed.weightHistory.filter(p => !p.target);
       }
       if (Array.isArray(parsed.campaigns) && parsed.campaigns.length) {
         realState.campaigns = parsed.campaigns;
@@ -724,25 +760,50 @@
 
   function renderAll() {
     const data = getActiveData();
+    const cfg = data.config || realState.config;
     const m = data.metrics;
     const bw = data.body.weight || 82.5;
+    const maxHr = toNum(cfg.maxHr) || 190;
+    const ctx = getActiveCampaignContext(data);
 
-    // KPIs
+    // KPIs dinámicos desde Config + Challenges
     document.getElementById("kpiPeso").textContent = `${bw.toFixed(1)} kg`;
-    const diff = (bw - 79.8).toFixed(1);
-    document.getElementById("kpiPesoSub").textContent = `${diff >= 0 ? "+" + diff : diff} kg vs 27/11 (79.8)`;
-    document.getElementById("kpiCintura").textContent = `${(data.body.waist || 95).toFixed(1)} cm`;
-    document.getElementById("kpiPerim").textContent = `P:${data.body.chest} · B:${data.body.arm} · M:${data.body.thigh}`;
-    document.getElementById("kpiPerimSub").textContent = `Último registro: ${data.body.lastDate || "14/12/2026"}`;
+    const firstLogged = data.weightHistory.find(p => !p.target);
+    const refW = toNum(cfg.refWeight) ?? (firstLogged ? firstLogged.w : bw);
+    const refDate = cfg.refWeightDate || (firstLogged ? firstLogged.date : "base");
+    const diff = (bw - refW).toFixed(1);
+    document.getElementById("kpiPesoSub").textContent = `${diff >= 0 ? "+" + diff : diff} kg vs ${refDate} (${refW.toFixed(1)})`;
 
-    // Scores por disciplina (0 - 100)
+    document.getElementById("kpiCintura").textContent = `${(data.body.waist || 95).toFixed(1)} cm`;
+    document.getElementById("kpiCinturaSub").textContent = `Meta bloque: ≤ ${ctx.waistTarget} cm`;
+    document.getElementById("kpiPerim").textContent = `P:${data.body.chest} · B:${data.body.arm} · M:${data.body.thigh}`;
+    document.getElementById("kpiPerimSub").textContent = `Último registro: ${data.body.lastDate || "—"}`;
+
+    // Objetivo dinámico desde Challenges activos/pendientes
+    document.getElementById("kpiTargetLabel").textContent = `OBJETIVO · ${ctx.campaignName.split(" ")[0]}`;
+    if (ctx.weightMilestones.length) {
+      document.getElementById("kpiTargetVal").textContent =
+        ctx.weightMilestones.map(t => t.w.toFixed(1)).join(" → ") + " kg";
+      document.getElementById("kpiTargetSub").textContent =
+        ctx.weightMilestones.map(t => t.date).join(" · ");
+    } else {
+      document.getElementById("kpiTargetVal").textContent = "Sin meta peso";
+      document.getElementById("kpiTargetSub").textContent = "Añade Meta_Peso_kg en Challenges";
+    }
+
+    document.getElementById("weightChartTitle").textContent = `Trayectoria · ${ctx.campaignName}`;
+    document.getElementById("weightChartBadge").textContent =
+      ctx.finalWeightTarget !== null ? `META ${ctx.finalWeightTarget.toFixed(1)} KG` : "HISTÓRICO";
+    document.getElementById("activeCampaignTitle").textContent = `Campaña Activa: ${ctx.campaignName}`;
+
+    // Scores por disciplina (0 - 100) — baremos fijos
     const sBulg = normScore(m.bulgarian1RM ? m.bulgarian1RM / bw : null, 0.25, 0.70);
     const sBench = normScore(m.bench1RM ? m.bench1RM / bw : null, 0.45, 1.00);
     const sPull = normScore(m.pulldown1RM ? m.pulldown1RM / bw : null, 0.60, 1.15);
     const sOhp = normScore(m.ohp1RM ? m.ohp1RM / bw : null, 0.35, 0.75);
     const sDrift = normScore(m.driftPct, 2.0, 9.0, true);
     const sHrr = normScore(m.hrr60s, 10, 32);
-    const boxIdx = calcBoxingScore(m.boxPeak, m.boxPost);
+    const boxIdx = calcBoxingScore(m.boxPeak, m.boxPost, maxHr);
     const sBox = normScore(boxIdx, 12, 30);
 
     const strengthArr = [sBulg, sBench, sPull, sOhp].filter(v => v > 0);
@@ -772,13 +833,17 @@
         ? "ESPERANDO TESTS POLAR Y FUERZA"
         : avgMotor > avgStrength ? "PERFIL: MOTOR DIÉSEL / RESISTENCIA" : "PERFIL: PEGADOR / POTENCIA";
 
-    renderDisciplines(data, bw, boxIdx);
+    const chartPoints = currentMode === "sim"
+      ? data.weightHistory
+      : [...data.weightHistory.filter(p => !p.target), ...ctx.weightMilestones];
+
+    renderDisciplines(data, bw, boxIdx, maxHr);
     renderRadar([sBulg, sBench, sPull, sOhp, sDrift, sBox]);
-    renderWeightChart(data.weightHistory);
+    renderWeightChart(chartPoints);
     renderCampaigns(data.campaigns);
   }
 
-  function renderDisciplines(data, bw, boxIdx) {
+  function renderDisciplines(data, bw, boxIdx, maxHr = 190) {
     const m = data.metrics;
     const asymPct = (m.bulgarianLeft && m.bulgarianRight)
       ? Math.round((Math.abs(m.bulgarianLeft - m.bulgarianRight) / Math.max(m.bulgarianLeft, m.bulgarianRight)) * 100)
@@ -832,7 +897,7 @@
         valText: boxIdx !== null ? `${boxIdx} pts (${m.boxPeak} → ${m.boxPost} bpm)` : "Pendiente hoy 20:00",
         pct: normScore(boxIdx, 10, 31),
         avgMark: 30, goodMark: 62, eliteMark: 88,
-        note: "Ecuación: (FC_pico - FC_60s) × (FC_pico / 190)^1.5"
+        note: `Ecuación: (FC_pico - FC_60s) × (FC_pico / ${maxHr})^1.5`
       }
     ];
 
@@ -939,18 +1004,26 @@
   }
 
   function renderCampaigns(list) {
-    document.getElementById("campaignList").innerHTML = list.map((c, idx) => `
-      <div class="cp-item ${c.status}">
-        <div>
-          <div class="cp-title">${c.title}</div>
-          <div class="cp-desc">${c.desc}</div>
+    document.getElementById("campaignList").innerHTML = list.map((c, idx) => {
+      const metaTags = [];
+      if (c.campaign) metaTags.push(c.campaign);
+      if (toNum(c.targetWeight) !== null) metaTags.push(`Meta ${toNum(c.targetWeight).toFixed(1)} kg`);
+      if (toNum(c.targetWaist) !== null) metaTags.push(`≤ ${toNum(c.targetWaist)} cm`);
+      const subLine = metaTags.length ? `<div style="font-size:0.68rem; color:var(--accent-cyan); font-family:var(--font-mono); margin-bottom:2px;">${metaTags.join(" · ")}</div>` : "";
+      return `
+        <div class="cp-item ${c.status}">
+          <div>
+            ${subLine}
+            <div class="cp-title">${c.title}</div>
+            <div class="cp-desc">${c.desc}</div>
+          </div>
+          <span class="badge clickable ${c.status === "done" ? "green" : c.status === "active" ? "" : "amber"}"
+                onclick="cycleChallengeStatus(${idx})" title="Toca para cambiar estado">
+            ${c.status === "done" ? "COMPLETADO" : c.status === "active" ? "ACTIVO" : "PENDIENTE"}
+          </span>
         </div>
-        <span class="badge clickable ${c.status === "done" ? "green" : c.status === "active" ? "" : "amber"}"
-              onclick="cycleChallengeStatus(${idx})" title="Toca para cambiar estado">
-          ${c.status === "done" ? "COMPLETADO" : c.status === "active" ? "ACTIVO" : "PENDIENTE"}
-        </span>
-      </div>
-    `).join("");
+      `;
+    }).join("");
   }
 
   async function cycleChallengeStatus(idx) {
@@ -959,7 +1032,7 @@
     const order = ["pending", "active", "done"];
     ch.status = order[(order.indexOf(ch.status) + 1) % order.length];
     saveCache();
-    renderCampaigns(realState.campaigns);
+    renderAll();
 
     const url = getScriptUrl();
     if (url) {
@@ -969,23 +1042,42 @@
   }
 
   async function addChallenge() {
+    const campaign = document.getElementById("newChCampaign").value.trim() || getActiveCampaignContext(realState).campaignName;
     const name = document.getElementById("newChName").value.trim();
     const goal = document.getElementById("newChGoal").value.trim();
     const s = document.getElementById("newChStart").value;
     const e = document.getElementById("newChEnd").value;
+    const targetWeight = toNum(document.getElementById("newChTargetWeight").value);
+    const targetWaist = toNum(document.getElementById("newChTargetWaist").value);
+
     if (!name || !goal) {
       showToast("Completa nombre y objetivo", "err");
       return;
     }
-    const item = { title: name, desc: `${s} → ${e} · ${goal}`, status: "pending" };
+    const dates = [shortDate(s), shortDate(e)].filter(Boolean).join(" → ");
+    const desc = dates ? `${dates} · ${goal}` : goal;
+    const item = {
+      campaign,
+      title: name,
+      goal,
+      start: s,
+      end: e,
+      desc,
+      status: "pending",
+      targetWeight,
+      targetWaist
+    };
     realState.campaigns.push(item);
     saveCache();
-    document.getElementById("newChName").value = "";
-    document.getElementById("newChGoal").value = "";
-    renderCampaigns(realState.campaigns);
+    ["newChName", "newChGoal", "newChTargetWeight", "newChTargetWaist"].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    renderAll();
 
     if (getScriptUrl()) {
-      const ok = await postToAppsScript("addChallenge", { title: name, goal, start: s, end: e, status: "pending" });
+      const ok = await postToAppsScript("addChallenge", {
+        campaign, title: name, goal, start: s, end: e, status: "pending", targetWeight, targetWaist
+      });
       if (ok) showToast("Challenge guardado en Google Sheets ✓", "ok");
     } else {
       showToast("Añadido localmente (configura Apps Script para guardar en Sheets)");
@@ -1039,10 +1131,11 @@
     const peak = parseInt(document.getElementById("boxPeak").value, 10);
     const post = parseInt(document.getElementById("boxPost").value, 10);
     if (!peak || !post || peak <= post) return;
-    const score = calcBoxingScore(peak, post);
+    const maxHr = toNum(realState.config.maxHr) || 190;
+    const score = calcBoxingScore(peak, post, maxHr);
     const drop = peak - post;
     document.getElementById("calcOutput").textContent =
-      `Índice Boxeo: ${score} pts · Caída: -${drop} lat (${Math.round((peak/190)*100)}% techo)`;
+      `Índice Boxeo: ${score} pts · Caída: -${drop} lat (${Math.round((peak / maxHr) * 100)}% techo)`;
   }
 
   // Escritura directa a Google Sheets (2-vías)
@@ -1067,7 +1160,7 @@
 
     const nonTargets = realState.weightHistory.filter(p => !p.target);
     nonTargets.push({ date: todayShort, w: weight, label: note || "Hoy" });
-    realState.weightHistory = [...nonTargets, ...DEFAULT_TARGETS];
+    realState.weightHistory = nonTargets;
     saveCache();
     setMode("real");
 
@@ -1212,6 +1305,18 @@
   }
 
   function applySheetTabs(tabs) {
+    // 1. Config (Key / Value)
+    const cfgRows = (tabs.Config || []).filter(r => r[0]);
+    if (cfgRows.length) {
+      const map = {};
+      cfgRows.forEach(r => { map[String(r[0]).trim().toLowerCase()] = r[1]; });
+      if (toNum(map.max_hr_bpm) !== null) realState.config.maxHr = toNum(map.max_hr_bpm);
+      if ("ref_weight_kg" in map) realState.config.refWeight = toNum(map.ref_weight_kg);
+      if ("ref_weight_date" in map) realState.config.refWeightDate = map.ref_weight_date ? String(map.ref_weight_date) : "";
+      if (toNum(map.default_waist_target_cm) !== null) realState.config.defaultWaistTarget = toNum(map.default_waist_target_cm);
+    }
+
+    // 2. Peso_Medidas
     const pesoRows = tabs.Peso_Medidas || [];
     const validWeights = pesoRows.filter(r => r[0] && toNum(r[2]) !== null);
     if (validWeights.length) {
@@ -1223,14 +1328,14 @@
       if (toNum(last[7]) !== null) realState.body.arm = toNum(last[7]);
       if (toNum(last[8]) !== null) realState.body.thigh = toNum(last[8]);
 
-      const historyPts = validWeights.map(r => ({
+      realState.weightHistory = validWeights.map(r => ({
         date: shortDate(r[0]),
         w: toNum(r[2]),
         label: r[1] ? String(r[1]) : ""
       }));
-      realState.weightHistory = [...historyPts, ...DEFAULT_TARGETS];
     }
 
+    // 3. Cardio_Boxeo
     const cardioRows = tabs.Cardio_Boxeo || [];
     cardioRows.forEach(r => {
       const tipo = String(r[2] || "");
@@ -1251,6 +1356,7 @@
       }
     });
 
+    // 4. Fuerza_Control
     const fuerzaRows = tabs.Fuerza_Control || [];
     fuerzaRows.forEach(r => {
       const ex = String(r[3] || "");
@@ -1266,15 +1372,30 @@
       if (ex.toLowerCase().includes("hombro")) realState.metrics.ohp1RM = est;
     });
 
-    const chRows = (tabs.Challenges || []).filter(r => r[0]);
+    // 5. Challenges (supports 8-col schema [Campaña, Nombre, Objetivo, Inicio, Fin, Estado, Meta_Peso_kg, Meta_Cintura_cm] and legacy 5-col schema)
+    const chRows = (tabs.Challenges || []).filter(r => r[0] || r[1]);
     if (chRows.length) {
+      const isNewSchema = chRows.some(r => r.length >= 6);
       realState.campaigns = chRows.map(r => {
-        const dates = [r[2], r[3]].filter(Boolean).join(" → ");
+        if (isNewSchema) {
+          const campaign = r[0] ? String(r[0]) : "";
+          const title = r[1] ? String(r[1]) : campaign;
+          const goal = r[2] ? String(r[2]) : "";
+          const start = r[3] ? String(r[3]) : "";
+          const end = r[4] ? String(r[4]) : "";
+          const rawSt = String(r[5] || "").toLowerCase();
+          const status = ["active", "done", "pending"].includes(rawSt) ? rawSt : "pending";
+          const targetWeight = toNum(r[6]);
+          const targetWaist = toNum(r[7]);
+          const dates = [shortDate(start), shortDate(end)].filter(Boolean).join(" → ");
+          const desc = dates ? `${dates} · ${goal}` : goal;
+          return { campaign, title, goal, start, end, desc, status, targetWeight, targetWaist };
+        }
+        const dates = [shortDate(r[2]), shortDate(r[3])].filter(Boolean).join(" → ");
         const desc = dates ? `${dates} · ${r[1] || ""}` : String(r[1] || "");
-        const st = ["active", "done", "pending"].includes(String(r[4] || "").toLowerCase())
-          ? String(r[4]).toLowerCase()
-          : "pending";
-        return { title: String(r[0]), desc, status: st };
+        const rawSt = String(r[4] || "").toLowerCase();
+        const status = ["active", "done", "pending"].includes(rawSt) ? rawSt : "pending";
+        return { campaign: "", title: String(r[0]), goal: String(r[1] || ""), start: r[2] || "", end: r[3] || "", desc, status, targetWeight: null, targetWaist: null };
       });
     }
   }
@@ -1311,9 +1432,10 @@
           fetchTab("Cardio_Boxeo"),
           fetchTab("Fuerza_Control")
         ]);
-        let Challenges = [];
+        let Challenges = [], Config = [];
         try { Challenges = await fetchTab("Challenges"); } catch (_) {}
-        applySheetTabs({ Peso_Medidas, Cardio_Boxeo, Fuerza_Control, Challenges });
+        try { Config = await fetchTab("Config"); } catch (_) {}
+        applySheetTabs({ Config, Peso_Medidas, Cardio_Boxeo, Fuerza_Control, Challenges });
       }
 
       const nowStr = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
