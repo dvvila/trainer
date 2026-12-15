@@ -1,66 +1,65 @@
 /**
- * Operación Invierno — Lab de Rendimiento
- * Google Apps Script 2-way Web App for "David-Laboratorio-Datos"
+ * Athletic Evaluation Engine (V2) — Performance Lab
+ * Google Apps Script 2-way Web App
  *
  * Tabs managed:
- *  - Config         : [Key, Value, Nota]
- *  - Challenges     : [Campaña, Nombre, Objetivo, Inicio, Fin, Estado, Meta_Peso_kg, Meta_Cintura_cm]
- *  - Peso_Medidas   : [Fecha, Nota, Peso_kg, Delta, Pct, Cintura_cm, Pecho_cm, Brazo_cm, Muslo_cm]
- *  - Cardio_Boxeo   : [Fecha, Nota, Tipo, Duracion, Watts, FC_1M, FC_2M, Deriva_pct, HRR_60s, Boxeo_Picos, Boxeo_Post60s]
- *  - Fuerza_Control : [Fecha, Nota, Peso_Corp, Ejercicio, Carga_kg, Reps_RIR1, Reps_Izq, Reps_Der, Est_1RM]
+ *  - Config          : [Key, Value, Note]
+ *  - Challenges      : [Campaign, Name, Goal, Start, End, Status, Target_Weight_kg, Target_Waist_cm]
+ *  - Peso_Medidas    : [Date, Note, Bodyweight_kg, Delta, Pct, Waist_cm, Chest_cm, Arm_cm, Thigh_cm]
+ *  - Fuerza_Control  : [Date, Note, Bodyweight_kg, Lift, Load_kg, Clean_Reps, Reps_Left, Reps_Right, e1RM_kg, Meta_JSON]
+ *  - Conditioning    : [Date, Note, Protocol, Model, Watts_1, Watts_2, Watts_3, Avg_HR, HR_First_Half, HR_Second_Half, Peak_HR_R3, HR_After_60s]
  *
  * Setup:
  *  1. Open your Google Sheet -> Extensions -> Apps Script
  *  2. Paste this file into Code.gs and save
- *  3. Select "setupDefaults" in the function dropdown and click Run (creates any missing tabs & headers safely)
- *  4. Click Deploy -> New deployment -> Web app
- *     - Execute as: Me
- *     - Who has access: Anyone
+ *  3. Select "setupDefaults" in the function dropdown and click Run
+ *  4. Click Deploy -> New deployment -> Web app (Execute as: Me, Access: Anyone)
  *  5. Copy the Web App URL and paste it in the website's "Lab & HUD" tab.
  */
 
-// Optional: set a passphrase here if you want to require a token from the web app.
-// Leave empty ("") for no token check.
 const SECRET_TOKEN = "";
 
 const SCHEMAS = {
   Config: {
-    headers: ["Key", "Value", "Nota"],
+    headers: ["Key", "Value", "Note"],
     seedRows: [
-      ["max_hr_bpm", 190, "FC máxima estimada para índice de boxeo"],
-      ["ref_weight_kg", 79.8, "Peso de referencia para delta KPI (vacío = primer registro)"],
-      ["ref_weight_date", "27/11", "Etiqueta fecha del peso de referencia"],
-      ["default_waist_target_cm", 90, "Meta de cintura por defecto (cm)"]
+      ["age", 32, "Athlete age (years) for Tanaka HR_max"],
+      ["height_cm", 174, "Height in cm for Waist-to-Height Ratio (WHtR)"],
+      ["resting_hr", 58, "Resting heart rate (bpm) for HRR normalization"],
+      ["sustained_5s_peak_hr", "", "Optional Polar H10 peak HR sustained >= 5s (overrides Tanaka if higher)"],
+      ["ref_weight_kg", 79.8, "Reference bodyweight for KPI delta (blank = first entry)"],
+      ["ref_weight_date", "27/11", "Reference weight date label"],
+      ["default_waist_target_cm", 87, "Default waist target (cm) if not overridden by active challenge"]
     ]
   },
   Challenges: {
-    headers: ["Campaña", "Nombre", "Objetivo", "Inicio", "Fin", "Estado", "Meta_Peso_kg", "Meta_Cintura_cm"],
+    headers: ["Campaign", "Name", "Goal", "Start", "End", "Status", "Target_Weight_kg", "Target_Waist_cm"],
     seedRows: [
-      ["CH-01 Operación Invierno", "Checkpoint 1: Línea Base Completa", "Peso + Perímetros + Polar + Fuerza", "14/12/2026", "16/12/2026", "active", "", ""],
-      ["CH-01 Operación Invierno", "Tramo 2: Navidades en España", "3 sesiones fuerza/sem, 10k pasos y plato limpio", "18/12/2026", "10/01/2027", "pending", 80.0, ""],
-      ["CH-01 Operación Invierno", "Checkpoint 3: Evaluación Final", "Batir marcas de diciembre en todas las pruebas", "15/01/2027", "20/01/2027", "pending", 77.0, 90]
+      ["CH-01 Winter Block", "Checkpoint 1: V2 Baseline", "Fasted weight/waist + Strength 5–10 rep test + BikeErg/AirBike", "14/12/2026", "16/12/2026", "active", "", ""],
+      ["CH-01 Winter Block", "Phase 2: Holiday Maintenance", "3 strength sessions/wk + aerobic maintenance", "18/12/2026", "10/01/2027", "pending", 80.0, ""],
+      ["CH-01 Winter Block", "Checkpoint 3: Block Re-Test", "Improve W/kg, e1RM/BW, and WHtR across all 3 pillars", "15/01/2027", "20/01/2027", "pending", 77.0, 87]
     ]
   },
   Peso_Medidas: {
-    headers: ["Fecha", "Nota", "Peso_kg", "Delta", "Pct", "Cintura_cm", "Pecho_cm", "Brazo_cm", "Muslo_cm"],
+    headers: ["Date", "Note", "Bodyweight_kg", "Delta", "Pct", "Waist_cm", "Chest_cm", "Arm_cm", "Thigh_cm"],
     seedRows: [
-      ["06/11/2026", "Inicio", 81.8, "", "", "", "", "", ""],
-      ["27/11/2026", "Bloque", 79.8, "", "", "", "", "", ""],
-      ["14/12/2026", "Línea Base", 82.5, "", "", 95.0, 101.0, 37.0, 56.0]
+      ["06/11/2026", "Start", 81.8, "", "", "", "", "", ""],
+      ["27/11/2026", "Block", 79.8, "", "", "", "", "", ""],
+      ["14/12/2026", "Fasted Baseline", 82.5, "", "", 95.0, 101.0, 37.0, 56.0]
     ]
   },
-  Cardio_Boxeo: {
-    headers: ["Fecha", "Nota", "Tipo", "Duracion", "Watts", "FC_1M", "FC_2M", "Deriva_pct", "HRR_60s", "Boxeo_Picos", "Boxeo_Post60s"],
+  Fuerza_Control: {
+    headers: ["Date", "Note", "Bodyweight_kg", "Lift", "Load_kg", "Clean_Reps", "Reps_Left", "Reps_Right", "e1RM_kg", "Meta_JSON"],
     seedRows: []
   },
-  Fuerza_Control: {
-    headers: ["Fecha", "Nota", "Peso_Corp", "Ejercicio", "Carga_kg", "Reps_RIR1", "Reps_Izq", "Reps_Der", "Est_1RM"],
+  Conditioning: {
+    headers: ["Date", "Note", "Protocol", "Model", "Watts_1", "Watts_2", "Watts_3", "Avg_HR", "HR_First_Half", "HR_Second_Half", "Peak_HR_R3", "HR_After_60s"],
     seedRows: []
   }
 };
 
 /**
- * Run once from Apps Script editor to create all 5 tabs with headers and initial rows.
+ * Run once from Apps Script editor to create all 5 tabs with headers and default rows.
  * Safe to re-run: never overwrites existing data in any tab.
  */
 function setupDefaults() {
@@ -126,7 +125,7 @@ function readTabRows(ss, name) {
 }
 
 /**
- * GET: returns all 5 tabs as JSON
+ * GET: returns all 5 V2 tabs as JSON
  */
 function doGet(e) {
   try {
@@ -142,8 +141,8 @@ function doGet(e) {
       tabs: {
         Config: readTabRows(ss, "Config"),
         Peso_Medidas: readTabRows(ss, "Peso_Medidas"),
-        Cardio_Boxeo: readTabRows(ss, "Cardio_Boxeo"),
         Fuerza_Control: readTabRows(ss, "Fuerza_Control"),
+        Conditioning: readTabRows(ss, "Conditioning"),
         Challenges: readTabRows(ss, "Challenges")
       }
     });
@@ -174,7 +173,7 @@ function doPost(e) {
       const sheet = getOrCreateSheet(ss, "Peso_Medidas");
       sheet.appendRow([
         today,
-        d.note || "Registro Web",
+        d.note || "Fasted Entry",
         d.weight !== null && d.weight !== undefined ? Number(d.weight) : "",
         "",
         "",
@@ -188,63 +187,44 @@ function doPost(e) {
 
     if (action === "addStrength") {
       const sheet = getOrCreateSheet(ss, "Fuerza_Control");
-      const kg = Number(d.kg);
-      const reps = Number(d.reps);
-      const est1RM = d.est1RM ? Number(d.est1RM) : Number((kg * (1 + (reps + 1) / 30)).toFixed(1));
       sheet.appendRow([
         today,
-        d.note || "Control Web",
+        d.note || "V2 Strength Test",
         d.bodyweight ? Number(d.bodyweight) : "",
-        d.exercise || "",
-        kg,
-        reps,
-        d.leftReps ? Number(d.leftReps) : "",
-        d.rightReps ? Number(d.rightReps) : "",
-        est1RM
+        d.lift || "",
+        d.totalLoadKg !== null && d.totalLoadKg !== undefined ? Number(d.totalLoadKg) : "",
+        d.cleanReps !== null && d.cleanReps !== undefined ? Number(d.cleanReps) : "",
+        d.repsLeft !== null && d.repsLeft !== undefined ? Number(d.repsLeft) : "",
+        d.repsRight !== null && d.repsRight !== undefined ? Number(d.repsRight) : "",
+        d.e1RM !== null && d.e1RM !== undefined ? Number(d.e1RM) : "",
+        d.meta ? JSON.stringify(d.meta) : ""
       ]);
-      return jsonResponse({ ok: true, action: action, est1RM: est1RM });
+      return jsonResponse({ ok: true, action: action });
     }
 
-    if (action === "addCardio") {
-      const sheet = getOrCreateSheet(ss, "Cardio_Boxeo");
-      if (d.type === "boxeo") {
-        const peaksStr = d.peaksStr || `--/--/${d.boxPeak}`;
-        const postStr = d.postStr || `--/--/${d.boxPost}`;
-        sheet.appendRow([
-          today,
-          d.note || "Control Web",
-          "Boxeo 3x2 min",
-          "3x2 min",
-          "",
-          "",
-          "",
-          "",
-          "",
-          peaksStr,
-          postStr
-        ]);
-      } else {
-        sheet.appendRow([
-          today,
-          d.note || "Control Web",
-          "Cardio 45 min Polar",
-          "45 min",
-          d.watts ? Number(d.watts) : "",
-          "",
-          "",
-          d.driftPct !== null && d.driftPct !== undefined ? Number(d.driftPct) : "",
-          d.hrr60s !== null && d.hrr60s !== undefined ? Number(d.hrr60s) : "",
-          "",
-          ""
-        ]);
-      }
+    if (action === "addConditioning") {
+      const sheet = getOrCreateSheet(ss, "Conditioning");
+      sheet.appendRow([
+        today,
+        d.note || "V2 Conditioning Test",
+        d.protocol || "",
+        d.model || "",
+        d.watts1 !== null && d.watts1 !== undefined ? Number(d.watts1) : "",
+        d.watts2 !== null && d.watts2 !== undefined ? Number(d.watts2) : "",
+        d.watts3 !== null && d.watts3 !== undefined ? Number(d.watts3) : "",
+        d.avgHr !== null && d.avgHr !== undefined ? Number(d.avgHr) : "",
+        d.hrFirstHalf !== null && d.hrFirstHalf !== undefined ? Number(d.hrFirstHalf) : "",
+        d.hrSecondHalf !== null && d.hrSecondHalf !== undefined ? Number(d.hrSecondHalf) : "",
+        d.peakHrR3 !== null && d.peakHrR3 !== undefined ? Number(d.peakHrR3) : "",
+        d.hrAfter60s !== null && d.hrAfter60s !== undefined ? Number(d.hrAfter60s) : ""
+      ]);
       return jsonResponse({ ok: true, action: action });
     }
 
     if (action === "addChallenge") {
       const sheet = getOrCreateSheet(ss, "Challenges");
       sheet.appendRow([
-        d.campaign || "Campaña General",
+        d.campaign || "General",
         d.title || "",
         d.goal || "",
         d.start || "",
@@ -262,10 +242,11 @@ function doPost(e) {
       const lastRow = sheet.getLastRow();
       if (lastRow < 2) return jsonResponse({ ok: false, error: "No challenges in sheet" });
 
-      // Support both 8-col schema (Col B=Nombre, Col F=Estado) and legacy 5-col schema (Col A=Nombre, Col E=Estado)
       const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(h => String(h).toLowerCase());
-      const titleCol = headers.indexOf("nombre") >= 0 ? headers.indexOf("nombre") + 1 : 2;
-      const statusCol = headers.indexOf("estado") >= 0 ? headers.indexOf("estado") + 1 : 6;
+      const titleCol = headers.indexOf("name") >= 0 ? headers.indexOf("name") + 1
+        : (headers.indexOf("nombre") >= 0 ? headers.indexOf("nombre") + 1 : 2);
+      const statusCol = headers.indexOf("status") >= 0 ? headers.indexOf("status") + 1
+        : (headers.indexOf("estado") >= 0 ? headers.indexOf("estado") + 1 : 6);
 
       const titles = sheet.getRange(2, titleCol, lastRow - 1, 1).getValues();
       for (let i = 0; i < titles.length; i++) {
@@ -279,17 +260,25 @@ function doPost(e) {
 
     if (action === "updateConfig") {
       const sheet = getOrCreateSheet(ss, "Config");
-      const lastRow = sheet.getLastRow();
-      if (lastRow >= 2) {
-        const keys = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
-        for (let i = 0; i < keys.length; i++) {
-          if (String(keys[i][0]).trim() === String(d.key).trim()) {
-            sheet.getRange(i + 2, 2).setValue(d.value);
-            return jsonResponse({ ok: true, action: action });
+      const updates = Array.isArray(d.entries) ? d.entries : [{ key: d.key, value: d.value, note: d.note }];
+      updates.forEach(item => {
+        if (!item || !item.key) return;
+        const lastRow = sheet.getLastRow();
+        let updated = false;
+        if (lastRow >= 2) {
+          const keys = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+          for (let i = 0; i < keys.length; i++) {
+            if (String(keys[i][0]).trim().toLowerCase() === String(item.key).trim().toLowerCase()) {
+              sheet.getRange(i + 2, 2).setValue(item.value === null || item.value === undefined ? "" : item.value);
+              updated = true;
+              break;
+            }
           }
         }
-      }
-      sheet.appendRow([d.key, d.value, d.note || ""]);
+        if (!updated) {
+          sheet.appendRow([item.key, item.value === null || item.value === undefined ? "" : item.value, item.note || ""]);
+        }
+      });
       return jsonResponse({ ok: true, action: action });
     }
 
