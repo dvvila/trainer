@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Operación Invierno — Lab de Rendimiento</title>
+  <title>Operation Winter — Performance Lab</title>
   <style>
     :root {
       --bg-base: #090d14;
@@ -239,64 +239,64 @@
   <div class="brand">
     <div class="pulse-dot" id="statusDot"></div>
     <div>
-      <h1>Lab de Rendimiento</h1>
-      <span id="headerSub">MODO: DATOS REALES · LOCAL</span>
+      <h1>Performance Lab</h1>
+      <span id="headerSub">MODE: LIVE DATA · LOCAL</span>
     </div>
   </div>
   <div class="mode-switch">
-    <button class="mode-btn active" id="btnReal" onclick="setMode('real')">REAL</button>
-    <button class="mode-btn" id="btnSim" onclick="setMode('sim')">EJEMPLO</button>
+    <button class="mode-btn active" id="btnReal" onclick="setMode('real')">LIVE</button>
+    <button class="mode-btn" id="btnSim" onclick="setMode('sim')">DEMO</button>
   </div>
 </header>
 
 <main>
-  <!-- TAB 1: RESUMEN & RADAR -->
+  <!-- TAB 1: OVERVIEW & RADAR -->
   <section id="tab-resumen" class="tab-view active">
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Ficha de Atleta RPG &amp; Telemetría</span>
-        <span class="badge" id="archetypeBadge">CALIBRANDO LÍNEA BASE</span>
+        <span class="card-title">RPG Athlete Sheet &amp; Telemetry</span>
+        <span class="badge" id="archetypeBadge">CALIBRATING BASELINE</span>
       </div>
       <div class="rpg-grid">
         <div class="rank-box">
           <div class="rank-top">
             <div>
-              <div class="rank-label">Rango Actual del Sistema</div>
-              <div class="rank-name" id="rankName">RECLUTA II</div>
+              <div class="rank-label">Current System Rank</div>
+              <div class="rank-name" id="rankName">RECRUIT II</div>
             </div>
             <div class="xp-pill" id="xpValue">28 / 100 XP</div>
           </div>
           <div>
             <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBar" style="width: 28%;"></div></div>
             <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); font-family:var(--font-mono); margin-top:4px;">
-              <span>RECLUTA</span><span>OPERATIVO (45)</span><span>COMBATIENTE (70)</span><span>ÉLITE (88)</span>
+              <span>RECRUIT</span><span>OPERATIVE (45)</span><span>COMBATANT (70)</span><span>ELITE (88)</span>
             </div>
           </div>
           <div class="pillars-mini">
-            <div class="pillar-item"><span>FUERZA (40%)</span><strong id="pFuerza">--</strong></div>
-            <div class="pillar-item"><span>MOTOR (40%)</span><strong id="pMotor">--</strong></div>
-            <div class="pillar-item"><span>COMPOSICIÓN (20%)</span><strong id="pComp">42%</strong></div>
+            <div class="pillar-item"><span>STRENGTH (40%)</span><strong id="pFuerza">--</strong></div>
+            <div class="pillar-item"><span>ENGINE (40%)</span><strong id="pMotor">--</strong></div>
+            <div class="pillar-item"><span>COMPOSITION (20%)</span><strong id="pComp">42%</strong></div>
           </div>
         </div>
 
         <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr);">
           <div class="kpi">
-            <div class="kpi-label">PESO ACTUAL</div>
+            <div class="kpi-label">CURRENT WEIGHT</div>
             <div class="kpi-val" id="kpiPeso">82.5 kg</div>
             <div class="kpi-sub" id="kpiPesoSub">+2.7 kg vs 27/11</div>
           </div>
           <div class="kpi">
-            <div class="kpi-label">CINTURA OFICIAL</div>
+            <div class="kpi-label">OFFICIAL WAIST</div>
             <div class="kpi-val" id="kpiCintura">95.0 cm</div>
-            <div class="kpi-sub" id="kpiCinturaSub">Meta bloque: ≤ 90 cm</div>
+            <div class="kpi-sub" id="kpiCinturaSub">Block goal: ≤ 90 cm</div>
           </div>
           <div class="kpi">
-            <div class="kpi-label">PERÍMETROS TREN SUP/INF</div>
-            <div class="kpi-val" style="font-size:1rem;" id="kpiPerim">P:101 · B:37 · M:56</div>
-            <div class="kpi-sub" id="kpiPerimSub">Línea Base 14/12/2026</div>
+            <div class="kpi-label">UPPER / LOWER MEASUREMENTS</div>
+            <div class="kpi-val" style="font-size:1rem;" id="kpiPerim">C:101 · A:37 · T:56</div>
+            <div class="kpi-sub" id="kpiPerimSub">Baseline 14/12/2026</div>
           </div>
           <div class="kpi">
-            <div class="kpi-label" id="kpiTargetLabel">OBJETIVO CAMPAÑA</div>
+            <div class="kpi-label" id="kpiTargetLabel">CAMPAIGN TARGET</div>
             <div class="kpi-val" style="font-size:1rem; color:var(--accent-green);" id="kpiTargetVal">80.0 → 77.0 kg</div>
             <div class="kpi-sub" id="kpiTargetSub">10/01 · 20/01</div>
           </div>
@@ -307,246 +307,246 @@
     <div class="charts-two">
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Radar de Capacidades (6 Ejes)</span>
-          <span class="badge">BASE vs ACTUAL</span>
+          <span class="card-title">Capability Radar (6 Axes)</span>
+          <span class="badge">BASE vs CURRENT</span>
         </div>
         <svg id="radarSvg" class="chart-svg" viewBox="0 0 340 290"></svg>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <span class="card-title" id="weightChartTitle">Trayectoria de Peso</span>
-          <span class="badge green" id="weightChartBadge">META 77.0 KG</span>
+          <span class="card-title" id="weightChartTitle">Weight Trajectory</span>
+          <span class="badge green" id="weightChartBadge">GOAL 77.0 KG</span>
         </div>
         <svg id="weightSvg" class="chart-svg" viewBox="0 0 340 290"></svg>
       </div>
     </div>
   </section>
 
-  <!-- TAB 2: DISCIPLINAS & BAREMOS -->
+  <!-- TAB 2: DISCIPLINES & BENCHMARKS -->
   <section id="tab-disciplinas" class="tab-view">
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Baremos de Rendimiento (AVG · Buena Forma · Élite)</span>
-        <span class="badge">CUARTETO OFICIAL + POLAR</span>
+        <span class="card-title">Performance Benchmarks (AVG · Good · Elite)</span>
+        <span class="badge">OFFICIAL QUARTET + POLAR</span>
       </div>
       <div class="disc-list" id="disciplinesContainer"></div>
     </div>
   </section>
 
-  <!-- TAB 3: CAMPAÑAS & CHALLENGES -->
+  <!-- TAB 3: CAMPAIGNS & CHALLENGES -->
   <section id="tab-campanas" class="tab-view">
     <div class="card">
       <div class="card-header">
-        <span class="card-title" id="activeCampaignTitle">Campaña Activa</span>
-        <span class="badge green">TOCA ESTADO PARA CAMBIAR</span>
+        <span class="card-title" id="activeCampaignTitle">Active Campaign</span>
+        <span class="badge green">TAP STATUS TO CYCLE</span>
       </div>
       <div class="checkpoint-list" id="campaignList"></div>
     </div>
 
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Crear Nuevo Challenge / Bloque</span>
-        <span class="badge">ESCRIBE EN SHEETS</span>
+        <span class="card-title">Create New Challenge / Block</span>
+        <span class="badge">WRITES TO SHEETS</span>
       </div>
       <div class="form-grid">
         <div>
-          <label>Campaña / Bloque</label>
-          <input type="text" id="newChCampaign" placeholder="Ej: CH-02 Lean Bulk Invernal" />
+          <label>Campaign / Block</label>
+          <input type="text" id="newChCampaign" placeholder="e.g. CH-02 Winter Lean Bulk" />
         </div>
         <div>
-          <label>Nombre del Challenge / Hito *</label>
-          <input type="text" id="newChName" placeholder="Ej: Checkpoint 1: Base Marzo" />
+          <label>Challenge / Milestone Name *</label>
+          <input type="text" id="newChName" placeholder="e.g. Checkpoint 1: March Baseline" />
         </div>
         <div style="grid-column: 1 / -1;">
-          <label>Objetivo Principal *</label>
-          <input type="text" id="newChGoal" placeholder="Ej: Subir a 79.5 kg limpios (+0.25/sem)" />
+          <label>Primary Goal *</label>
+          <input type="text" id="newChGoal" placeholder="e.g. Lean gain to 79.5 kg (+0.25/wk)" />
         </div>
         <div>
-          <label>Fecha Inicio</label>
+          <label>Start Date</label>
           <input type="date" id="newChStart" />
         </div>
         <div>
-          <label>Fecha Fin (Hito en Gráfica)</label>
+          <label>End Date (Chart Milestone)</label>
           <input type="date" id="newChEnd" />
         </div>
         <div>
-          <label>Meta Peso (kg, opcional)</label>
-          <input type="number" id="newChTargetWeight" step="0.1" placeholder="Ej: 79.5" />
+          <label>Target Weight (kg, optional)</label>
+          <input type="number" id="newChTargetWeight" step="0.1" placeholder="e.g. 79.5" />
         </div>
         <div>
-          <label>Meta Cintura (cm, opcional)</label>
-          <input type="number" id="newChTargetWaist" step="0.5" placeholder="Ej: 88" />
+          <label>Target Waist (cm, optional)</label>
+          <input type="number" id="newChTargetWaist" step="0.5" placeholder="e.g. 88" />
         </div>
       </div>
       <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn" onclick="addChallenge()">Añadir y Guardar en Sheets</button>
+        <button class="btn" onclick="addChallenge()">Add &amp; Save to Sheets</button>
       </div>
     </div>
   </section>
 
-  <!-- TAB 4: LAB & SYNC + CRONÓMETRO -->
+  <!-- TAB 4: LAB & SYNC + REST TIMER -->
   <section id="tab-lab" class="tab-view">
     <div class="card">
       <div class="card-header">
-        <span class="card-title">HUD Gimnasio — Cronómetro de Descanso</span>
-        <span class="badge">DÍA DE CONTROL</span>
+        <span class="card-title">Gym HUD — Rest Timer</span>
+        <span class="badge">TEST DAY</span>
       </div>
       <div class="timer-box">
         <div>
-          <div style="font-size:0.72rem; color:var(--text-muted); font-family:var(--font-mono);" id="timerLabel">LISTO PARA SERIE</div>
+          <div style="font-size:0.72rem; color:var(--text-muted); font-family:var(--font-mono);" id="timerLabel">READY FOR SET</div>
           <div class="timer-display" id="timerDisplay">03:00</div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn secondary" onclick="startTimer(60, 'DESCANSO ASALTO / HRR 60S')">60s Box/HRR</button>
-          <button class="btn secondary" onclick="startTimer(90, 'ENTRE PIERNAS (BÚLGARAS)')">90s Piernas</button>
-          <button class="btn" onclick="startTimer(180, 'DESCANSO FUERZA RIR 1')">3:00 Fuerza</button>
-          <button class="btn secondary" onclick="stopTimer()">Parar</button>
+          <button class="btn secondary" onclick="startTimer(60, 'ROUND REST / 60S HRR')">60s Box/HRR</button>
+          <button class="btn secondary" onclick="startTimer(90, 'BETWEEN LEGS (BULGARIANS)')">90s Legs</button>
+          <button class="btn" onclick="startTimer(180, 'STRENGTH REST RIR 1')">3:00 Strength</button>
+          <button class="btn secondary" onclick="stopTimer()">Stop</button>
         </div>
       </div>
     </div>
 
-    <!-- Registrar Peso y Medidas -->
+    <!-- Log Weight & Measurements -->
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Registrar Peso y Medidas</span>
+        <span class="card-title">Log Weight &amp; Measurements</span>
         <span class="badge green">PESO_MEDIDAS</span>
       </div>
       <div class="form-grid-3">
         <div>
-          <label>Peso (kg) *</label>
-          <input type="number" id="logWeight" step="0.1" placeholder="Ej. 81.4" />
+          <label>Weight (kg) *</label>
+          <input type="number" id="logWeight" step="0.1" placeholder="e.g. 81.4" />
         </div>
         <div>
-          <label>Cintura (cm)</label>
-          <input type="number" id="logWaist" step="0.1" placeholder="Ej. 93.5" />
+          <label>Waist (cm)</label>
+          <input type="number" id="logWaist" step="0.1" placeholder="e.g. 93.5" />
         </div>
         <div>
-          <label>Pecho (cm)</label>
-          <input type="number" id="logChest" step="0.1" placeholder="Ej. 101" />
+          <label>Chest (cm)</label>
+          <input type="number" id="logChest" step="0.1" placeholder="e.g. 101" />
         </div>
         <div>
-          <label>Brazo (cm)</label>
-          <input type="number" id="logArm" step="0.1" placeholder="Ej. 37" />
+          <label>Arm (cm)</label>
+          <input type="number" id="logArm" step="0.1" placeholder="e.g. 37" />
         </div>
         <div>
-          <label>Muslo (cm)</label>
-          <input type="number" id="logThigh" step="0.1" placeholder="Ej. 56" />
+          <label>Thigh (cm)</label>
+          <input type="number" id="logThigh" step="0.1" placeholder="e.g. 56" />
         </div>
         <div>
-          <label>Nota / Bloque</label>
-          <input type="text" id="logWeightNote" placeholder="Ej. Control lunes" />
+          <label>Note / Block</label>
+          <input type="text" id="logWeightNote" placeholder="e.g. Monday check-in" />
         </div>
       </div>
       <div style="margin-top:12px;">
-        <button class="btn green" onclick="logWeightEntry()">Guardar Peso en Sheets</button>
+        <button class="btn green" onclick="logWeightEntry()">Save Weight to Sheets</button>
       </div>
     </div>
 
-    <!-- Calculadoras & Registro Fuerza / Cardio / Boxeo -->
+    <!-- Calculators & Strength / Cardio / Boxing Logger -->
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Calculadora y Registro — Fuerza, Cardio y Boxeo</span>
-        <span class="badge">TELEMETRÍA</span>
+        <span class="card-title">Calculator &amp; Logger — Strength, Cardio &amp; Boxing</span>
+        <span class="badge">TELEMETRY</span>
       </div>
       <div class="form-grid">
         <div>
-          <label>Ejercicio de Control</label>
+          <label>Benchmark Lift</label>
           <select id="calcEx" onchange="toggleBulgarianFields()">
-            <option value="Bulgarian Split Squats">1. Bulgarian Split Squats (total ambas manos)</option>
-            <option value="Press de pecho banco plano">2. Press Pecho Banco Plano (total ambas manos)</option>
-            <option value="Jalón al pecho">3. Jalón al Pecho (Lat Pulldown)</option>
-            <option value="Press de hombro sentado">4. Press Hombro Sentado (total ambas manos)</option>
+            <option value="Bulgarian Split Squats">1. Bulgarian Split Squats (total both hands)</option>
+            <option value="Flat Dumbbell Bench Press">2. Flat Dumbbell Bench Press (total both hands)</option>
+            <option value="Lat Pulldown">3. Lat Pulldown</option>
+            <option value="Seated Dumbbell Shoulder Press">4. Seated Dumbbell Shoulder Press (total both hands)</option>
           </select>
         </div>
         <div>
-          <label>Carga Total (kg) y Reps Limpias (RIR 1)</label>
+          <label>Total Load (kg) &amp; Clean Reps (RIR 1)</label>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <input type="number" id="calcKg" placeholder="Kg (ej. 40)" step="0.5" oninput="runCalc()" />
-            <input type="number" id="calcReps" placeholder="Reps (ej. 10)" oninput="runCalc()" />
+            <input type="number" id="calcKg" placeholder="kg (e.g. 40)" step="0.5" oninput="runCalc()" />
+            <input type="number" id="calcReps" placeholder="Reps (e.g. 10)" oninput="runCalc()" />
           </div>
         </div>
         <div id="bulgarianSymWrap">
-          <label>Simetría Búlgaras (opcional): Reps Izq / Der</label>
+          <label>Bulgarian Symmetry (optional): Left / Right Reps</label>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <input type="number" id="calcLeftReps" placeholder="Izq (ej. 10)" />
-            <input type="number" id="calcRightReps" placeholder="Der (ej. 11)" />
+            <input type="number" id="calcLeftReps" placeholder="Left (e.g. 10)" />
+            <input type="number" id="calcRightReps" placeholder="Right (e.g. 11)" />
           </div>
         </div>
         <div>
-          <label>Resultado Calculado en Vivo</label>
+          <label>Live Calculated Result</label>
           <div id="calcOutput" style="background:#090d14; border:1px solid var(--border); border-radius:8px; padding:9px 11px; font-family:var(--font-mono); font-size:0.8rem; color:var(--accent-green);">
-            Introduce kilos/reps o pulsaciones Polar...
+            Enter weight/reps or Polar heart rate...
           </div>
         </div>
       </div>
       <div style="margin-top:10px;">
-        <button class="btn sm" onclick="logStrengthEntry()">Guardar en Fuerza_Control</button>
+        <button class="btn sm" onclick="logStrengthEntry()">Save to Fuerza_Control</button>
       </div>
 
       <div class="divider"></div>
 
       <div class="form-grid">
         <div>
-          <label>Boxeo 3×2 min: FC Pico A3 y FC tras 60 s (bpm)</label>
+          <label>Boxing 3×2 min: R3 Peak HR &amp; Post-60s HR (bpm)</label>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <input type="number" id="boxPeak" placeholder="Pico (ej. 180)" oninput="runBoxCalc()" />
-            <input type="number" id="boxPost" placeholder="60s (ej. 154)" oninput="runBoxCalc()" />
+            <input type="number" id="boxPeak" placeholder="Peak (e.g. 180)" oninput="runBoxCalc()" />
+            <input type="number" id="boxPost" placeholder="60s (e.g. 154)" oninput="runBoxCalc()" />
           </div>
           <div style="margin-top:8px;">
-            <button class="btn sm secondary" onclick="logBoxingEntry()">Guardar Boxeo en Cardio_Boxeo</button>
+            <button class="btn sm secondary" onclick="logBoxingEntry()">Save Boxing to Cardio_Boxeo</button>
           </div>
         </div>
         <div>
-          <label>Cardio 45 min Polar: Deriva (%), Watts, HRR 60s</label>
+          <label>45-min Polar Cardio: Drift (%), Watts, 60s HRR</label>
           <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
-            <input type="number" id="cardioDrift" step="0.1" placeholder="Deriva %" />
+            <input type="number" id="cardioDrift" step="0.1" placeholder="Drift %" />
             <input type="number" id="cardioWatts" placeholder="Watts" />
             <input type="number" id="cardioHrr" placeholder="HRR 60s" />
           </div>
           <div style="margin-top:8px;">
-            <button class="btn sm secondary" onclick="logCardio45Entry()">Guardar Cardio 45m</button>
+            <button class="btn sm secondary" onclick="logCardio45Entry()">Save 45m Cardio</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Sincronización Google Sheets -->
+    <!-- Google Sheets Sync -->
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Sincronización 2-Vías Google Sheets (David-Laboratorio-Datos)</span>
-        <span class="badge" id="syncStatus">NO CONFIGURADO</span>
+        <span class="card-title">2-Way Google Sheets Sync (David-Laboratorio-Datos)</span>
+        <span class="badge" id="syncStatus">NOT CONFIGURED</span>
       </div>
       <div class="form-grid">
         <div style="grid-column: 1 / -1;">
-          <label>URL de Google Apps Script Web App (Lectura + Escritura, Hoja Privada)</label>
+          <label>Google Apps Script Web App URL (Read + Write, Private Sheet)</label>
           <input type="url" id="appsScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div>
-          <label>Token Secreto (opcional, solo si definiste SECRET_TOKEN)</label>
-          <input type="password" id="apiTokenInput" placeholder="Dejar vacío si no usas token" />
+          <label>Secret Token (optional, only if SECRET_TOKEN is set)</label>
+          <input type="password" id="apiTokenInput" placeholder="Leave blank if no token is set" />
         </div>
         <div>
-          <label>ID de Hoja (Fallback solo lectura si no hay Apps Script)</label>
+          <label>Sheet ID (Read-only fallback if no Apps Script URL)</label>
           <input type="text" id="sheetIdInput" value="1DeJ1IMu87GXyeE3u2Hy6gBxxT0lmXMf794eMkwEISiw" />
         </div>
       </div>
       <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn green" onclick="saveSyncConfigAndSync()">Guardar Config y Sincronizar</button>
-        <button class="btn secondary" onclick="syncFromGoogleSheets()">Sincronizar Ahora</button>
+        <button class="btn green" onclick="saveSyncConfigAndSync()">Save Config &amp; Sync</button>
+        <button class="btn secondary" onclick="syncFromGoogleSheets()">Sync Now</button>
       </div>
       <p class="hint" id="lastSyncInfo">
-        Sincroniza automáticamente al abrir la app cuando configures la URL de Apps Script.
+        Automatically syncs on page load once your Apps Script URL is configured.
       </p>
 
       <details class="setup-guide">
-        <summary>Cómo conectar tu Google Sheet en 2 minutos (2-vías)</summary>
+        <summary>How to connect your Google Sheet in 2 minutes (2-way)</summary>
         <ol>
-          <li>Abre tu hoja <strong>David-Laboratorio-Datos</strong> (o una hoja vacía) en Google Sheets.</li>
-          <li>Ve a <strong>Extensiones → Apps Script</strong> y pega el contenido de <code>apps-script/Code.gs</code> del repositorio.</li>
-          <li>Selecciona <code>setupDefaults</code> arriba y pulsa <strong>Ejecutar</strong> (crea las 5 pestañas y cabeceras sin sobrescribir tus datos).</li>
-          <li>Pulsa <strong>Implementar → Nueva implementación → Aplicación web</strong> (<em>Ejecutar como: Yo</em>, <em>Acceso: Cualquier persona</em>).</li>
-          <li>Copia la URL <code>https://script.google.com/macros/s/.../exec</code> y pégala arriba.</li>
+          <li>Open your <strong>David-Laboratorio-Datos</strong> sheet (or a blank Google Sheet).</li>
+          <li>Go to <strong>Extensions → Apps Script</strong> and paste <code>apps-script/Code.gs</code> from the repo.</li>
+          <li>Select <code>setupDefaults</code> in the top dropdown and click <strong>Run</strong> (creates all 5 tabs &amp; headers without overwriting existing data).</li>
+          <li>Click <strong>Deploy → New deployment → Web app</strong> (<em>Execute as: Me</em>, <em>Who has access: Anyone</em>).</li>
+          <li>Copy the URL <code>https://script.google.com/macros/s/.../exec</code> and paste it above.</li>
         </ol>
       </details>
     </div>
@@ -556,9 +556,9 @@
 <div id="toast" class="toast"></div>
 
 <nav class="bottom-nav">
-  <button class="nav-item active" onclick="switchTab('resumen', this)"><span class="nav-icon">◈</span>Resumen</button>
-  <button class="nav-item" onclick="switchTab('disciplinas', this)"><span class="nav-icon">⚡</span>Niveles</button>
-  <button class="nav-item" onclick="switchTab('campanas', this)"><span class="nav-icon">⚑</span>Campañas</button>
+  <button class="nav-item active" onclick="switchTab('resumen', this)"><span class="nav-icon">◈</span>Overview</button>
+  <button class="nav-item" onclick="switchTab('disciplinas', this)"><span class="nav-icon">⚡</span>Levels</button>
+  <button class="nav-item" onclick="switchTab('campanas', this)"><span class="nav-icon">⚑</span>Campaigns</button>
   <button class="nav-item" onclick="switchTab('lab', this)"><span class="nav-icon">⚙</span>Lab &amp; HUD</button>
 </nav>
 
@@ -575,7 +575,7 @@
   let currentMode = "real";
   let timerInterval = null;
 
-  // Datos reales iniciales (respaldo local si aún no se ha sincronizado)
+  // Initial local fallback data (replaced automatically once synced with Sheets)
   const realState = {
     config: {
       maxHr: 190,
@@ -584,8 +584,8 @@
       defaultWaistTarget: 90
     },
     weightHistory: [
-      { date: "06/11", w: 81.8, label: "Inicio" },
-      { date: "27/11", w: 79.8, label: "Bloque" },
+      { date: "06/11", w: 81.8, label: "Start" },
+      { date: "27/11", w: 79.8, label: "Block" },
       { date: "14/12", w: 82.5, label: "Base" }
     ],
     body: { weight: 82.5, waist: 95.0, chest: 101.0, arm: 37.0, thigh: 56.0, lastDate: "14/12/2026" },
@@ -603,21 +603,21 @@
       boxPost: null
     },
     campaigns: [
-      { campaign: "CH-01 Operación Invierno", title: "Checkpoint 1: Línea Base Completa", goal: "Peso + Perímetros + Polar + Fuerza", start: "14/12", end: "16/12", desc: "14/12 → 16/12 · Peso + Perímetros + Polar + Fuerza", status: "active", targetWeight: null, targetWaist: null },
-      { campaign: "CH-01 Operación Invierno", title: "Tramo 2: Navidades en España", goal: "3 sesiones fuerza/sem, 10k pasos y plato limpio", start: "18/12", end: "10/01", desc: "18/12 → 10/01 · 3 sesiones fuerza/sem, 10k pasos y plato limpio", status: "pending", targetWeight: 80.0, targetWaist: null },
-      { campaign: "CH-01 Operación Invierno", title: "Checkpoint 3: Evaluación Final", goal: "Batir marcas de diciembre en todas las pruebas", start: "15/01", end: "20/01", desc: "15/01 → 20/01 · Batir marcas de diciembre en todas las pruebas", status: "pending", targetWeight: 77.0, targetWaist: 90 }
+      { campaign: "CH-01 Operation Winter", title: "Checkpoint 1: Complete Baseline", goal: "Weight + Measurements + Polar + Strength", start: "14/12", end: "16/12", desc: "14/12 → 16/12 · Weight + Measurements + Polar + Strength", status: "active", targetWeight: null, targetWaist: null },
+      { campaign: "CH-01 Operation Winter", title: "Phase 2: Christmas in Spain", goal: "3 strength sessions/wk, 10k steps & clean plate rule", start: "18/12", end: "10/01", desc: "18/12 → 10/01 · 3 strength sessions/wk, 10k steps & clean plate rule", status: "pending", targetWeight: 80.0, targetWaist: null },
+      { campaign: "CH-01 Operation Winter", title: "Checkpoint 3: Final Evaluation", goal: "Beat December benchmarks across all tests", start: "15/01", end: "20/01", desc: "15/01 → 20/01 · Beat December benchmarks across all tests", status: "pending", targetWeight: 77.0, targetWaist: 90 }
     ]
   };
 
-  // Datos de simulación para visualizar el potencial del panel
+  // Demo simulation data to preview full dashboard potential
   const simState = {
     config: { maxHr: 190, refWeight: 79.8, refWeightDate: "27/11", defaultWaistTarget: 90 },
     weightHistory: [
-      { date: "06/11", w: 81.8, label: "Inicio" },
-      { date: "27/11", w: 79.8, label: "Bloque" },
+      { date: "06/11", w: 81.8, label: "Start" },
+      { date: "27/11", w: 79.8, label: "Block" },
       { date: "14/12", w: 82.5, label: "Base" },
-      { date: "10/01", w: 79.6, label: "Regreso" },
-      { date: "20/01", w: 77.2, label: "Cierre" }
+      { date: "10/01", w: 79.6, label: "Return" },
+      { date: "20/01", w: 77.2, label: "Finish" }
     ],
     body: { weight: 77.2, waist: 88.5, chest: 101.5, arm: 37.5, thigh: 56.5, lastDate: "20/01/2027" },
     metrics: {
@@ -678,7 +678,7 @@
     const cfg = data.config || realState.config;
     const list = data.campaigns || [];
     const activeItem = list.find(c => c.status === "active") || list.find(c => c.status === "pending") || list[list.length - 1];
-    const campaignName = (activeItem && activeItem.campaign) ? activeItem.campaign : "Sin campaña activa";
+    const campaignName = (activeItem && activeItem.campaign) ? activeItem.campaign : "No active campaign";
 
     const openInCampaign = list.filter(c =>
       c.status !== "done" && (!activeItem || !activeItem.campaign || c.campaign === activeItem.campaign)
@@ -686,7 +686,7 @@
     const weightMilestones = openInCampaign
       .filter(c => toNum(c.targetWeight) !== null)
       .map(c => ({
-        date: shortDate(c.end) || shortDate(c.start) || "Meta",
+        date: shortDate(c.end) || shortDate(c.start) || "Goal",
         w: toNum(c.targetWeight),
         target: true,
         label: c.title
@@ -710,11 +710,11 @@
   function updateHeaderSub() {
     const lastSync = localStorage.getItem(STORAGE_KEYS.lastSync);
     if (currentMode === "sim") {
-      document.getElementById("headerSub").textContent = "MODO: SIMULACIÓN DE PROGRESO";
+      document.getElementById("headerSub").textContent = "MODE: PROGRESS SIMULATION";
     } else if (lastSync) {
-      document.getElementById("headerSub").textContent = `MODO: DATOS REALES · SYNC ${lastSync}`;
+      document.getElementById("headerSub").textContent = `MODE: LIVE DATA · SYNC ${lastSync}`;
     } else {
-      document.getElementById("headerSub").textContent = `MODO: DATOS REALES · ${realState.body.lastDate || "LOCAL"}`;
+      document.getElementById("headerSub").textContent = `MODE: LIVE DATA · ${realState.body.lastDate || "LOCAL"}`;
     }
   }
 
@@ -766,7 +766,7 @@
     const maxHr = toNum(cfg.maxHr) || 190;
     const ctx = getActiveCampaignContext(data);
 
-    // KPIs dinámicos desde Config + Challenges
+    // Dynamic KPIs from Config + Challenges
     document.getElementById("kpiPeso").textContent = `${bw.toFixed(1)} kg`;
     const firstLogged = data.weightHistory.find(p => !p.target);
     const refW = toNum(cfg.refWeight) ?? (firstLogged ? firstLogged.w : bw);
@@ -775,28 +775,28 @@
     document.getElementById("kpiPesoSub").textContent = `${diff >= 0 ? "+" + diff : diff} kg vs ${refDate} (${refW.toFixed(1)})`;
 
     document.getElementById("kpiCintura").textContent = `${(data.body.waist || 95).toFixed(1)} cm`;
-    document.getElementById("kpiCinturaSub").textContent = `Meta bloque: ≤ ${ctx.waistTarget} cm`;
-    document.getElementById("kpiPerim").textContent = `P:${data.body.chest} · B:${data.body.arm} · M:${data.body.thigh}`;
-    document.getElementById("kpiPerimSub").textContent = `Último registro: ${data.body.lastDate || "—"}`;
+    document.getElementById("kpiCinturaSub").textContent = `Block goal: ≤ ${ctx.waistTarget} cm`;
+    document.getElementById("kpiPerim").textContent = `C:${data.body.chest} · A:${data.body.arm} · T:${data.body.thigh}`;
+    document.getElementById("kpiPerimSub").textContent = `Last entry: ${data.body.lastDate || "—"}`;
 
-    // Objetivo dinámico desde Challenges activos/pendientes
-    document.getElementById("kpiTargetLabel").textContent = `OBJETIVO · ${ctx.campaignName.split(" ")[0]}`;
+    // Dynamic target from active/pending Challenges
+    document.getElementById("kpiTargetLabel").textContent = `TARGET · ${ctx.campaignName.split(" ")[0]}`;
     if (ctx.weightMilestones.length) {
       document.getElementById("kpiTargetVal").textContent =
         ctx.weightMilestones.map(t => t.w.toFixed(1)).join(" → ") + " kg";
       document.getElementById("kpiTargetSub").textContent =
         ctx.weightMilestones.map(t => t.date).join(" · ");
     } else {
-      document.getElementById("kpiTargetVal").textContent = "Sin meta peso";
-      document.getElementById("kpiTargetSub").textContent = "Añade Meta_Peso_kg en Challenges";
+      document.getElementById("kpiTargetVal").textContent = "No weight goal";
+      document.getElementById("kpiTargetSub").textContent = "Add Meta_Peso_kg in Challenges";
     }
 
-    document.getElementById("weightChartTitle").textContent = `Trayectoria · ${ctx.campaignName}`;
+    document.getElementById("weightChartTitle").textContent = `Trajectory · ${ctx.campaignName}`;
     document.getElementById("weightChartBadge").textContent =
-      ctx.finalWeightTarget !== null ? `META ${ctx.finalWeightTarget.toFixed(1)} KG` : "HISTÓRICO";
-    document.getElementById("activeCampaignTitle").textContent = `Campaña Activa: ${ctx.campaignName}`;
+      ctx.finalWeightTarget !== null ? `GOAL ${ctx.finalWeightTarget.toFixed(1)} KG` : "HISTORY";
+    document.getElementById("activeCampaignTitle").textContent = `Active Campaign: ${ctx.campaignName}`;
 
-    // Scores por disciplina (0 - 100) — baremos fijos
+    // Discipline scores (0 - 100) — fixed benchmarks
     const sBulg = normScore(m.bulgarian1RM ? m.bulgarian1RM / bw : null, 0.25, 0.70);
     const sBench = normScore(m.bench1RM ? m.bench1RM / bw : null, 0.45, 1.00);
     const sPull = normScore(m.pulldown1RM ? m.pulldown1RM / bw : null, 0.60, 1.15);
@@ -821,17 +821,17 @@
     document.getElementById("xpValue").textContent = `${totalXp} / 100 XP`;
     document.getElementById("xpBar").style.width = `${totalXp}%`;
 
-    let rank = "RECLUTA I";
-    if (totalXp >= 88) rank = "ÉLITE AMATEUR";
-    else if (totalXp >= 70) rank = "COMBATIENTE";
-    else if (totalXp >= 45) rank = "OPERATIVO";
-    else if (totalXp >= 20) rank = "RECLUTA II";
+    let rank = "RECRUIT I";
+    if (totalXp >= 88) rank = "AMATEUR ELITE";
+    else if (totalXp >= 70) rank = "COMBATANT";
+    else if (totalXp >= 45) rank = "OPERATIVE";
+    else if (totalXp >= 20) rank = "RECRUIT II";
     document.getElementById("rankName").textContent = rank;
 
     document.getElementById("archetypeBadge").textContent =
       currentMode === "real" && !strengthArr.length && !motorArr.length
-        ? "ESPERANDO TESTS POLAR Y FUERZA"
-        : avgMotor > avgStrength ? "PERFIL: MOTOR DIÉSEL / RESISTENCIA" : "PERFIL: PEGADOR / POTENCIA";
+        ? "AWAITING POLAR & STRENGTH TESTS"
+        : avgMotor > avgStrength ? "PROFILE: DIESEL ENGINE / ENDURANCE" : "PROFILE: PUNCHER / POWER";
 
     const chartPoints = currentMode === "sim"
       ? data.weightHistory
@@ -851,53 +851,53 @@
 
     const items = [
       {
-        name: "1. Bulgarian Split Squats (1RM est. total)",
-        valText: m.bulgarian1RM ? `${m.bulgarian1RM.toFixed(1)} kg (${(m.bulgarian1RM / bw).toFixed(2)}× PC)` : "Pendiente martes/miércoles",
+        name: "1. Bulgarian Split Squats (est. total 1RM)",
+        valText: m.bulgarian1RM ? `${m.bulgarian1RM.toFixed(1)} kg (${(m.bulgarian1RM / bw).toFixed(2)}× BW)` : "Pending test",
         pct: normScore(m.bulgarian1RM ? m.bulgarian1RM / bw : null, 0.20, 0.72),
         avgMark: 28, goodMark: 58, eliteMark: 86,
-        note: asymPct !== null ? `Simetría Izq/Der: ${asymPct}% de diferencia (${asymPct <= 10 ? "Equilibrado" : "Revisar cadera"})` : "Descanso 90 s entre piernas · RIR 1"
+        note: asymPct !== null ? `L/R Symmetry: ${asymPct}% difference (${asymPct <= 10 ? "Balanced" : "Check hip stability"})` : "90s rest between legs · RIR 1"
       },
       {
-        name: "2. Press de Pecho Banco Plano (1RM est. total)",
-        valText: m.bench1RM ? `${m.bench1RM.toFixed(1)} kg (${(m.bench1RM / bw).toFixed(2)}× PC)` : "Pendiente martes/miércoles",
+        name: "2. Flat Dumbbell Bench Press (est. total 1RM)",
+        valText: m.bench1RM ? `${m.bench1RM.toFixed(1)} kg (${(m.bench1RM / bw).toFixed(2)}× BW)` : "Pending test",
         pct: normScore(m.bench1RM ? m.bench1RM / bw : null, 0.40, 1.05),
         avgMark: 30, goodMark: 62, eliteMark: 88,
-        note: "Recorrido completo en banco plano · Costillas fijas"
+        note: "Full range of motion on flat bench · Ribs braced"
       },
       {
-        name: "3. Jalón al Pecho / Lat Pulldown (1RM est.)",
-        valText: m.pulldown1RM ? `${m.pulldown1RM.toFixed(1)} kg (${(m.pulldown1RM / bw).toFixed(2)}× PC)` : "Pendiente martes/miércoles",
+        name: "3. Lat Pulldown (est. 1RM)",
+        valText: m.pulldown1RM ? `${m.pulldown1RM.toFixed(1)} kg (${(m.pulldown1RM / bw).toFixed(2)}× BW)` : "Pending test",
         pct: normScore(m.pulldown1RM ? m.pulldown1RM / bw : null, 0.55, 1.20),
         avgMark: 30, goodMark: 62, eliteMark: 88,
-        note: "Tracción vertical · Referencia de dominada estricta"
+        note: "Vertical pull · Strict pull-up proxy"
       },
       {
-        name: "4. Press de Hombro Sentado Mancuernas (1RM est.)",
-        valText: m.ohp1RM ? `${m.ohp1RM.toFixed(1)} kg (${(m.ohp1RM / bw).toFixed(2)}× PC)` : "Pendiente martes/miércoles",
+        name: "4. Seated Dumbbell Shoulder Press (est. 1RM)",
+        valText: m.ohp1RM ? `${m.ohp1RM.toFixed(1)} kg (${(m.ohp1RM / bw).toFixed(2)}× BW)` : "Pending test",
         pct: normScore(m.ohp1RM ? m.ohp1RM / bw : null, 0.30, 0.80),
         avgMark: 30, goodMark: 62, eliteMark: 88,
-        note: "Respaldo a 80–85° · Resistencia de guardia"
+        note: "Bench back at 80–85° · Guard endurance"
       },
       {
-        name: "5. Deriva Cardíaca 45 min (~135–140 bpm Polar)",
-        valText: m.driftPct !== null ? `${m.driftPct.toFixed(1)}% deriva${m.watts45m ? ` · ${m.watts45m} W` : ""}` : "Pendiente hoy 20:00",
+        name: "5. 45-min Cardiac Drift (~135–140 bpm Polar)",
+        valText: m.driftPct !== null ? `${m.driftPct.toFixed(1)}% drift${m.watts45m ? ` · ${m.watts45m} W` : ""}` : "Pending test",
         pct: normScore(m.driftPct, 1.5, 9.5, true),
         avgMark: 32, goodMark: 64, eliteMark: 85,
-        note: "Objetivo Buena Forma: < 5.0% de deriva entre 1.ª y 2.ª mitad"
+        note: "Good benchmark: < 5.0% drift between 1st and 2nd half"
       },
       {
-        name: "6. Recuperación Cardíaca (HRR 60 s)",
-        valText: m.hrr60s !== null ? `-${m.hrr60s} latidos en 60 s` : "Pendiente hoy 20:00",
+        name: "6. Heart Rate Recovery (HRR 60s)",
+        valText: m.hrr60s !== null ? `-${m.hrr60s} bpm in 60s` : "Pending test",
         pct: normScore(m.hrr60s, 8, 34),
         avgMark: 28, goodMark: 58, eliteMark: 86,
-        note: "1 minuto completamente quieto al acabar los 45 min"
+        note: "1 minute completely still after finishing the 45-min block"
       },
       {
-        name: "7. Índice Ponderado de Boxeo (3×2 min)",
-        valText: boxIdx !== null ? `${boxIdx} pts (${m.boxPeak} → ${m.boxPost} bpm)` : "Pendiente hoy 20:00",
+        name: "7. Weighted Boxing Index (3×2 min)",
+        valText: boxIdx !== null ? `${boxIdx} pts (${m.boxPeak} → ${m.boxPost} bpm)` : "Pending test",
         pct: normScore(boxIdx, 10, 31),
         avgMark: 30, goodMark: 62, eliteMark: 88,
-        note: `Ecuación: (FC_pico - FC_60s) × (FC_pico / ${maxHr})^1.5`
+        note: `Formula: (HR_peak - HR_60s) × (HR_peak / ${maxHr})^1.5`
       }
     ];
 
@@ -913,10 +913,10 @@
           <div class="bar-wrap">
             <div class="bar-fill ${cls}" style="width:${it.pct}%;"></div>
             <div class="marker" style="left:${it.avgMark}%;"><span class="marker-tag">AVG</span></div>
-            <div class="marker" style="left:${it.goodMark}%;"><span class="marker-tag">BUENA</span></div>
-            <div class="marker" style="left:${it.eliteMark}%;"><span class="marker-tag">ÉLITE</span></div>
+            <div class="marker" style="left:${it.goodMark}%;"><span class="marker-tag">GOOD</span></div>
+            <div class="marker" style="left:${it.eliteMark}%;"><span class="marker-tag">ELITE</span></div>
           </div>
-          <div class="disc-meta"><span>${it.note}</span><span>Nivel: ${it.pct}%</span></div>
+          <div class="disc-meta"><span>${it.note}</span><span>Level: ${it.pct}%</span></div>
         </div>
       `;
     }).join("");
@@ -925,7 +925,7 @@
   function renderRadar(values) {
     const svg = document.getElementById("radarSvg");
     const cx = 170, cy = 148, r = 95;
-    const labels = ["Pierna", "Pecho", "Tracción", "Hombro", "Motor 45m", "Boxeo"];
+    const labels = ["Legs", "Chest", "Pull", "Shoulders", "45m Engine", "Boxing"];
     const baseSim = [42, 48, 45, 44, 40, 46];
 
     let grid = "";
@@ -1007,7 +1007,7 @@
     document.getElementById("campaignList").innerHTML = list.map((c, idx) => {
       const metaTags = [];
       if (c.campaign) metaTags.push(c.campaign);
-      if (toNum(c.targetWeight) !== null) metaTags.push(`Meta ${toNum(c.targetWeight).toFixed(1)} kg`);
+      if (toNum(c.targetWeight) !== null) metaTags.push(`Goal ${toNum(c.targetWeight).toFixed(1)} kg`);
       if (toNum(c.targetWaist) !== null) metaTags.push(`≤ ${toNum(c.targetWaist)} cm`);
       const subLine = metaTags.length ? `<div style="font-size:0.68rem; color:var(--accent-cyan); font-family:var(--font-mono); margin-bottom:2px;">${metaTags.join(" · ")}</div>` : "";
       return `
@@ -1018,8 +1018,8 @@
             <div class="cp-desc">${c.desc}</div>
           </div>
           <span class="badge clickable ${c.status === "done" ? "green" : c.status === "active" ? "" : "amber"}"
-                onclick="cycleChallengeStatus(${idx})" title="Toca para cambiar estado">
-            ${c.status === "done" ? "COMPLETADO" : c.status === "active" ? "ACTIVO" : "PENDIENTE"}
+                onclick="cycleChallengeStatus(${idx})" title="Tap to cycle status">
+            ${c.status === "done" ? "COMPLETED" : c.status === "active" ? "ACTIVE" : "PENDING"}
           </span>
         </div>
       `;
@@ -1037,7 +1037,7 @@
     const url = getScriptUrl();
     if (url) {
       const ok = await postToAppsScript("updateChallengeStatus", { title: ch.title, status: ch.status });
-      if (ok) showToast(`Estado actualizado en Sheets (${ch.status})`, "ok");
+      if (ok) showToast(`Status updated in Sheets (${ch.status})`, "ok");
     }
   }
 
@@ -1051,7 +1051,7 @@
     const targetWaist = toNum(document.getElementById("newChTargetWaist").value);
 
     if (!name || !goal) {
-      showToast("Completa nombre y objetivo", "err");
+      showToast("Enter both a name and a goal", "err");
       return;
     }
     const dates = [shortDate(s), shortDate(e)].filter(Boolean).join(" → ");
@@ -1078,13 +1078,13 @@
       const ok = await postToAppsScript("addChallenge", {
         campaign, title: name, goal, start: s, end: e, status: "pending", targetWeight, targetWaist
       });
-      if (ok) showToast("Challenge guardado en Google Sheets ✓", "ok");
+      if (ok) showToast("Challenge saved to Google Sheets ✓", "ok");
     } else {
-      showToast("Añadido localmente (configura Apps Script para guardar en Sheets)");
+      showToast("Added locally (configure Apps Script URL to save to Sheets)");
     }
   }
 
-  // Cronómetro
+  // Rest Timer
   function startTimer(seconds, label) {
     clearInterval(timerInterval);
     let rem = seconds;
@@ -1095,14 +1095,14 @@
       updateTimerText(rem);
       if (rem <= 0) {
         clearInterval(timerInterval);
-        document.getElementById("timerLabel").textContent = "¡TIEMPO CUMPLIDO!";
+        document.getElementById("timerLabel").textContent = "TIME'S UP!";
       }
     }, 1000);
   }
 
   function stopTimer() {
     clearInterval(timerInterval);
-    document.getElementById("timerLabel").textContent = "PAUSADO";
+    document.getElementById("timerLabel").textContent = "PAUSED";
   }
 
   function updateTimerText(sec) {
@@ -1111,7 +1111,7 @@
     document.getElementById("timerDisplay").textContent = `${m}:${s}`;
   }
 
-  // Calculadoras rápidas
+  // Quick Calculators
   function toggleBulgarianFields() {
     const ex = document.getElementById("calcEx").value;
     document.getElementById("bulgarianSymWrap").style.display = ex.includes("Bulgarian") ? "block" : "none";
@@ -1124,7 +1124,7 @@
     const est1RM = kg * (1 + (reps + 1) / 30);
     const ratio = est1RM / (realState.body.weight || 82.5);
     document.getElementById("calcOutput").textContent =
-      `1RM est. (RIR 1): ${est1RM.toFixed(1)} kg · Ratio: ${ratio.toFixed(2)}× PC`;
+      `Est. 1RM (RIR 1): ${est1RM.toFixed(1)} kg · Ratio: ${ratio.toFixed(2)}× BW`;
   }
 
   function runBoxCalc() {
@@ -1135,21 +1135,21 @@
     const score = calcBoxingScore(peak, post, maxHr);
     const drop = peak - post;
     document.getElementById("calcOutput").textContent =
-      `Índice Boxeo: ${score} pts · Caída: -${drop} lat (${Math.round((peak / maxHr) * 100)}% techo)`;
+      `Boxing Index: ${score} pts · Drop: -${drop} bpm (${Math.round((peak / maxHr) * 100)}% max HR)`;
   }
 
-  // Escritura directa a Google Sheets (2-vías)
+  // Direct 2-way write to Google Sheets
   async function logWeightEntry() {
     const weight = toNum(document.getElementById("logWeight").value);
-    if (!weight) { showToast("Introduce el peso en kg", "err"); return; }
+    if (!weight) { showToast("Enter weight in kg", "err"); return; }
     const waist = toNum(document.getElementById("logWaist").value);
     const chest = toNum(document.getElementById("logChest").value);
     const arm = toNum(document.getElementById("logArm").value);
     const thigh = toNum(document.getElementById("logThigh").value);
     const note = document.getElementById("logWeightNote").value.trim();
 
-    const todayShort = new Date().toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit" });
-    const todayFull = new Date().toLocaleDateString("es-ES");
+    const todayShort = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit" });
+    const todayFull = new Date().toLocaleDateString("en-GB");
 
     realState.body.weight = weight;
     realState.body.lastDate = todayFull;
@@ -1159,7 +1159,7 @@
     if (thigh) realState.body.thigh = thigh;
 
     const nonTargets = realState.weightHistory.filter(p => !p.target);
-    nonTargets.push({ date: todayShort, w: weight, label: note || "Hoy" });
+    nonTargets.push({ date: todayShort, w: weight, label: note || "Today" });
     realState.weightHistory = nonTargets;
     saveCache();
     setMode("real");
@@ -1167,13 +1167,13 @@
     if (getScriptUrl()) {
       const ok = await postToAppsScript("addWeight", { weight, waist, chest, arm, thigh, note });
       if (ok) {
-        showToast("Peso y medidas guardados en Google Sheets ✓", "ok");
+        showToast("Weight & measurements saved to Google Sheets ✓", "ok");
         ["logWeight", "logWaist", "logChest", "logArm", "logThigh", "logWeightNote"].forEach(id => {
           document.getElementById(id).value = "";
         });
       }
     } else {
-      showToast("Guardado en caché local (pega URL Apps Script para enviar a Sheets)");
+      showToast("Saved locally (paste Apps Script URL to sync with Sheets)");
     }
   }
 
@@ -1181,20 +1181,21 @@
     const exercise = document.getElementById("calcEx").value;
     const kg = toNum(document.getElementById("calcKg").value);
     const reps = toNum(document.getElementById("calcReps").value);
-    if (!kg || !reps) { showToast("Introduce carga (kg) y reps", "err"); return; }
+    if (!kg || !reps) { showToast("Enter load (kg) and reps", "err"); return; }
     const leftReps = toNum(document.getElementById("calcLeftReps").value);
     const rightReps = toNum(document.getElementById("calcRightReps").value);
     const est1RM = Number((kg * (1 + (reps + 1) / 30)).toFixed(1));
+    const lower = exercise.toLowerCase();
 
-    if (exercise.includes("Bulgarian")) {
+    if (lower.includes("bulgarian")) {
       realState.metrics.bulgarian1RM = est1RM;
       if (leftReps) realState.metrics.bulgarianLeft = leftReps;
       if (rightReps) realState.metrics.bulgarianRight = rightReps;
-    } else if (exercise.toLowerCase().includes("pecho")) {
+    } else if (lower.includes("bench") || lower.includes("pecho")) {
       realState.metrics.bench1RM = est1RM;
-    } else if (exercise.includes("Jalón")) {
+    } else if (lower.includes("pulldown") || lower.includes("jalón")) {
       realState.metrics.pulldown1RM = est1RM;
-    } else if (exercise.toLowerCase().includes("hombro")) {
+    } else if (lower.includes("shoulder") || lower.includes("hombro")) {
       realState.metrics.ohp1RM = est1RM;
     }
     saveCache();
@@ -1204,9 +1205,9 @@
       const ok = await postToAppsScript("addStrength", {
         exercise, kg, reps, leftReps, rightReps, est1RM, bodyweight: realState.body.weight
       });
-      if (ok) showToast(`${exercise} guardado en Sheets (${est1RM} kg 1RM) ✓`, "ok");
+      if (ok) showToast(`${exercise} saved to Sheets (${est1RM} kg 1RM) ✓`, "ok");
     } else {
-      showToast("Guardado localmente (configura Apps Script para Sheets)");
+      showToast("Saved locally (configure Apps Script URL for Sheets)");
     }
   }
 
@@ -1214,7 +1215,7 @@
     const boxPeak = toNum(document.getElementById("boxPeak").value);
     const boxPost = toNum(document.getElementById("boxPost").value);
     if (!boxPeak || !boxPost || boxPeak <= boxPost) {
-      showToast("Introduce FC pico y FC tras 60 s válidas", "err");
+      showToast("Enter valid peak HR and post-60s HR", "err");
       return;
     }
     realState.metrics.boxPeak = boxPeak;
@@ -1224,9 +1225,9 @@
 
     if (getScriptUrl()) {
       const ok = await postToAppsScript("addCardio", { type: "boxeo", boxPeak, boxPost });
-      if (ok) showToast("Boxeo guardado en Cardio_Boxeo ✓", "ok");
+      if (ok) showToast("Boxing saved to Cardio_Boxeo ✓", "ok");
     } else {
-      showToast("Guardado localmente (configura Apps Script para Sheets)");
+      showToast("Saved locally (configure Apps Script URL for Sheets)");
     }
   }
 
@@ -1235,7 +1236,7 @@
     const watts = toNum(document.getElementById("cardioWatts").value);
     const hrr60s = toNum(document.getElementById("cardioHrr").value);
     if (driftPct === null && hrr60s === null) {
-      showToast("Introduce al menos Deriva % o HRR 60s", "err");
+      showToast("Enter at least Drift % or 60s HRR", "err");
       return;
     }
     if (driftPct !== null) realState.metrics.driftPct = driftPct;
@@ -1246,13 +1247,13 @@
 
     if (getScriptUrl()) {
       const ok = await postToAppsScript("addCardio", { type: "45min", driftPct, watts, hrr60s });
-      if (ok) showToast("Cardio 45 min guardado en Cardio_Boxeo ✓", "ok");
+      if (ok) showToast("45-min cardio saved to Cardio_Boxeo ✓", "ok");
     } else {
-      showToast("Guardado localmente (configura Apps Script para Sheets)");
+      showToast("Saved locally (configure Apps Script URL for Sheets)");
     }
   }
 
-  // Helpers de configuración & red
+  // Config & network helpers
   function getScriptUrl() {
     return (document.getElementById("appsScriptUrlInput").value || "").trim();
   }
@@ -1270,7 +1271,7 @@
 
     const lastSync = localStorage.getItem(STORAGE_KEYS.lastSync);
     if (savedUrl) {
-      document.getElementById("syncStatus").textContent = lastSync ? `CONECTADO · ${lastSync}` : "LISTO";
+      document.getElementById("syncStatus").textContent = lastSync ? `CONNECTED · ${lastSync}` : "READY";
       document.getElementById("syncStatus").className = "badge green";
     }
   }
@@ -1294,12 +1295,12 @@
         body: JSON.stringify({ action, data, token: getApiToken() })
       });
       const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Error en Apps Script");
+      if (!json.ok) throw new Error(json.error || "Apps Script error");
       dot.className = "pulse-dot";
       return true;
     } catch (err) {
       dot.className = "pulse-dot error";
-      showToast("Error al guardar en Sheets: " + err.message, "err");
+      showToast("Failed to save to Sheets: " + err.message, "err");
       return false;
     }
   }
@@ -1335,16 +1336,16 @@
       }));
     }
 
-    // 3. Cardio_Boxeo
+    // 3. Cardio_Boxeo (matches both English and Spanish labels)
     const cardioRows = tabs.Cardio_Boxeo || [];
     cardioRows.forEach(r => {
-      const tipo = String(r[2] || "");
+      const tipo = String(r[2] || "").toLowerCase();
       if (tipo.includes("45 min") && toNum(r[7]) !== null) {
         realState.metrics.driftPct = toNum(r[7]);
         if (toNum(r[4]) !== null) realState.metrics.watts45m = toNum(r[4]);
         if (toNum(r[8]) !== null) realState.metrics.hrr60s = toNum(r[8]);
       }
-      if (tipo.includes("Boxeo") && r[9]) {
+      if ((tipo.includes("boxeo") || tipo.includes("boxing")) && r[9]) {
         const peaks = String(r[9]).split("/").map(toNum);
         const recs = String(r[10] || "").split("/").map(toNum);
         const pk = peaks[2] || peaks.filter(Boolean).pop();
@@ -1356,20 +1357,20 @@
       }
     });
 
-    // 4. Fuerza_Control
+    // 4. Fuerza_Control (matches both English and Spanish lift names)
     const fuerzaRows = tabs.Fuerza_Control || [];
     fuerzaRows.forEach(r => {
-      const ex = String(r[3] || "");
+      const ex = String(r[3] || "").toLowerCase();
       const est = toNum(r[8]);
       if (est === null) return;
-      if (ex.includes("Bulgarian")) {
+      if (ex.includes("bulgarian")) {
         realState.metrics.bulgarian1RM = est;
         if (toNum(r[6]) !== null) realState.metrics.bulgarianLeft = toNum(r[6]);
         if (toNum(r[7]) !== null) realState.metrics.bulgarianRight = toNum(r[7]);
       }
-      if (ex.toLowerCase().includes("pecho")) realState.metrics.bench1RM = est;
-      if (ex.includes("Jalón")) realState.metrics.pulldown1RM = est;
-      if (ex.toLowerCase().includes("hombro")) realState.metrics.ohp1RM = est;
+      if (ex.includes("bench") || ex.includes("pecho")) realState.metrics.bench1RM = est;
+      if (ex.includes("pulldown") || ex.includes("jalón")) realState.metrics.pulldown1RM = est;
+      if (ex.includes("shoulder") || ex.includes("hombro")) realState.metrics.ohp1RM = est;
     });
 
     // 5. Challenges (supports 8-col schema [Campaña, Nombre, Objetivo, Inicio, Fin, Estado, Meta_Peso_kg, Meta_Cintura_cm] and legacy 5-col schema)
@@ -1406,7 +1407,7 @@
     const statusEl = document.getElementById("syncStatus");
     const dot = document.getElementById("statusDot");
 
-    statusEl.textContent = "SINCRONIZANDO...";
+    statusEl.textContent = "SYNCING...";
     statusEl.className = "badge amber";
     dot.className = "pulse-dot syncing";
 
@@ -1416,7 +1417,7 @@
         const url = token ? `${scriptUrl}${scriptUrl.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}` : scriptUrl;
         const res = await fetch(url);
         const json = await res.json();
-        if (!json.ok) throw new Error(json.error || "Respuesta inválida");
+        if (!json.ok) throw new Error(json.error || "Invalid response");
         applySheetTabs(json.tabs || {});
       } else {
         const fetchTab = async tab => {
@@ -1438,25 +1439,25 @@
         applySheetTabs({ Config, Peso_Medidas, Cardio_Boxeo, Fuerza_Control, Challenges });
       }
 
-      const nowStr = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+      const nowStr = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
       localStorage.setItem(STORAGE_KEYS.lastSync, nowStr);
       saveCache();
 
-      statusEl.textContent = scriptUrl ? `2-VÍAS OK · ${nowStr}` : `LECTURA OK · ${nowStr}`;
+      statusEl.textContent = scriptUrl ? `2-WAY OK · ${nowStr}` : `READ OK · ${nowStr}`;
       statusEl.className = "badge green";
       dot.className = "pulse-dot";
-      document.getElementById("lastSyncInfo").textContent = `Última sincronización correcta hoy a las ${nowStr}.`;
+      document.getElementById("lastSyncInfo").textContent = `Last synced today at ${nowStr}.`;
       setMode("real");
-      if (!silent) showToast("Datos sincronizados con Google Sheets ✓", "ok");
+      if (!silent) showToast("Synced with Google Sheets ✓", "ok");
     } catch (err) {
-      statusEl.textContent = "ERROR DE RED / PERMISOS";
+      statusEl.textContent = "NETWORK / PERMISSIONS ERROR";
       statusEl.className = "badge red";
       dot.className = "pulse-dot error";
-      if (!silent) showToast("No se pudo sincronizar: " + err.message, "err");
+      if (!silent) showToast("Sync failed: " + err.message, "err");
     }
   }
 
-  // Inicialización
+  // Initialization
   loadCache();
   loadSyncConfig();
   toggleBulgarianFields();
