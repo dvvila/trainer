@@ -96,6 +96,27 @@ function appendByHeaders(sheet, valuesByHeader) {
   sheet.appendRow(row);
 }
 
+function upsertByHeaders(sheet, valuesByHeader, matchKeys) {
+  const { headers, map } = getHeaderMap(sheet);
+  const row = headers.map(h => {
+    const key = h.toLowerCase();
+    return Object.prototype.hasOwnProperty.call(valuesByHeader, key) ? valuesByHeader[key] : "";
+  });
+  const keys = (matchKeys || []).map(k => String(k).toLowerCase()).filter(k => map[k] !== undefined && valuesByHeader[k]);
+  const lastRow = sheet.getLastRow();
+  if (keys.length && lastRow >= 2) {
+    const data = sheet.getRange(2, 1, lastRow - 1, headers.length).getValues();
+    for (let i = data.length - 1; i >= 0; i--) {
+      const matched = keys.every(k => String(data[i][map[k]]).trim().toLowerCase() === String(valuesByHeader[k]).trim().toLowerCase());
+      if (matched) {
+        sheet.getRange(i + 2, 1, 1, headers.length).setValues([row]);
+        return;
+      }
+    }
+  }
+  sheet.appendRow(row);
+}
+
 /**
  * Run once from Apps Script editor to create all 5 tabs with headers and default rows.
  * Safe to re-run: never overwrites existing data, and appends any newly added columns.
@@ -211,7 +232,8 @@ function doPost(e) {
 
     if (action === "addWeight") {
       const sheet = getOrCreateSheet(ss, "Peso_Medidas");
-      appendByHeaders(sheet, {
+      const stepId = d.stepId ? String(d.stepId).trim() : "";
+      upsertByHeaders(sheet, {
         date: today,
         note: d.note || "Fasted Entry",
         bodyweight_kg: d.weight !== null && d.weight !== undefined ? Number(d.weight) : "",
@@ -221,14 +243,15 @@ function doPost(e) {
         chest_cm: d.chest ? Number(d.chest) : "",
         arm_cm: d.arm ? Number(d.arm) : "",
         thigh_cm: d.thigh ? Number(d.thigh) : "",
-        step_id: d.stepId ? String(d.stepId).trim() : ""
-      });
+        step_id: stepId
+      }, stepId ? ["step_id"] : []);
       return jsonResponse({ ok: true, action: action });
     }
 
     if (action === "addStrength") {
       const sheet = getOrCreateSheet(ss, "Fuerza_Control");
-      appendByHeaders(sheet, {
+      const stepId = d.stepId ? String(d.stepId).trim() : "";
+      upsertByHeaders(sheet, {
         date: today,
         note: d.note || "V2 Strength Test",
         bodyweight_kg: d.bodyweight ? Number(d.bodyweight) : "",
@@ -239,14 +262,15 @@ function doPost(e) {
         reps_right: d.repsRight !== null && d.repsRight !== undefined ? Number(d.repsRight) : "",
         e1rm_kg: d.e1RM !== null && d.e1RM !== undefined ? Number(d.e1RM) : "",
         meta_json: d.meta ? JSON.stringify(d.meta) : "",
-        step_id: d.stepId ? String(d.stepId).trim() : ""
-      });
+        step_id: stepId
+      }, stepId ? ["step_id", "lift"] : []);
       return jsonResponse({ ok: true, action: action });
     }
 
     if (action === "addConditioning") {
       const sheet = getOrCreateSheet(ss, "Conditioning");
-      appendByHeaders(sheet, {
+      const stepId = d.stepId ? String(d.stepId).trim() : "";
+      upsertByHeaders(sheet, {
         date: today,
         note: d.note || "V2 Conditioning Test",
         protocol: d.protocol || "",
@@ -259,8 +283,8 @@ function doPost(e) {
         hr_second_half: d.hrSecondHalf !== null && d.hrSecondHalf !== undefined ? Number(d.hrSecondHalf) : "",
         peak_hr_r3: d.peakHrR3 !== null && d.peakHrR3 !== undefined ? Number(d.peakHrR3) : "",
         hr_after_60s: d.hrAfter60s !== null && d.hrAfter60s !== undefined ? Number(d.hrAfter60s) : "",
-        step_id: d.stepId ? String(d.stepId).trim() : ""
-      });
+        step_id: stepId
+      }, stepId ? ["step_id", "protocol"] : []);
       return jsonResponse({ ok: true, action: action });
     }
 
