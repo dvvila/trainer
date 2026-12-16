@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Athlete II Emblem">
+  <defs>
+    <linearGradient id="a2-plat" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="30%" stop-color="#cbd5e1"/>
+      <stop offset="68%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="a2-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="28%" stop-color="#67e8f9"/>
+      <stop offset="68%" stop-color="#00e5ff"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="a2-core" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#102542"/>
+      <stop offset="100%" stop-color="#050912"/>
+    </linearGradient>
+    <radialGradient id="a2-aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.44"/>
+      <stop offset="48%" stop-color="#0284c7" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="a2-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#000000" flood-opacity="0.7"/>
+    </filter>
+    <filter id="a2-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- High-velocity cryo-cyan aura -->
+  <circle cx="120" cy="120" r="106" fill="url(#a2-aura)"/>
+
+  <!-- Dual concentric HUD telemetry rings with quadrant nodes -->
+  <circle cx="120" cy="120" r="98" fill="none" stroke="#00e5ff" stroke-opacity="0.25" stroke-width="1.2" stroke-dasharray="16 6 2 6"/>
+  <circle cx="120" cy="120" r="88" fill="none" stroke="#67e8f9" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="2 7"/>
+  <path d="M36,74 A95,95 0 0,1 204,74" fill="none" stroke="url(#a2-cyan)" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>
+  <path d="M52,188 A95,95 0 0,0 188,188" fill="none" stroke="url(#a2-cyan)" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+  <!-- Quadrant sensor pips -->
+  <circle cx="120" cy="22" r="2.8" fill="#00e5ff" filter="url(#a2-glow)"/>
+  <circle cx="120" cy="218" r="2.5" fill="#67e8f9"/>
+  <circle cx="22" cy="120" r="2.5" fill="#67e8f9"/>
+  <circle cx="218" cy="120" r="2.5" fill="#67e8f9"/>
+
+  <g filter="url(#a2-shadow)">
+    <!-- 3-Tier swept aerospace hydrofoil blades -->
+    <!-- Left -->
+    <polygon points="68,74 8,42 22,76 64,98" fill="url(#a2-plat)" stroke="#090d14" stroke-width="1.5"/>
+    <polygon points="64,100 18,92 34,122 68,128" fill="url(#a2-plat)" stroke="#090d14" stroke-width="1.4"/>
+    <polygon points="68,130 38,138 54,160 76,158" fill="url(#a2-plat)" stroke="#090d14" stroke-width="1.3"/>
+    <line x1="18" y1="54" x2="60" y2="82" stroke="#00e5ff" stroke-width="2.4" stroke-linecap="round" filter="url(#a2-glow)"/>
+    <line x1="28" y1="103" x2="62" y2="115" stroke="#67e8f9" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- Right -->
+    <polygon points="172,74 232,42 218,76 176,98" fill="url(#a2-plat)" stroke="#090d14" stroke-width="1.5"/>
+    <polygon points="176,100 222,92 206,122 172,128" fill="url(#a2-plat)" stroke="#090d14" stroke-width="1.4"/>
+    <polygon points="172,130 202,138 186,160 164,158" fill="url(#a2-plat)" stroke="#090d14" stroke-width="1.3"/>
+    <line x1="222" y1="54" x2="180" y2="82" stroke="#00e5ff" stroke-width="2.4" stroke-linecap="round" filter="url(#a2-glow)"/>
+    <line x1="212" y1="103" x2="178" y2="115" stroke="#67e8f9" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- Top twin-vector aero sensor array -->
+    <polygon points="120,18 134,46 150,36 142,58 120,64 98,58 90,36 106,46" fill="url(#a2-plat)" stroke="#090d14" stroke-width="1.4"/>
+    <polygon points="120,26 127,46 120,54 113,46" fill="url(#a2-cyan)" filter="url(#a2-glow)"/>
+
+    <!-- Lower machined stabilizer keel -->
+    <polygon points="120,218 136,188 120,196 104,188" fill="url(#a2-plat)" stroke="#090d14" stroke-width="1.4"/>
+    <polygon points="120,210 125,194 120,198 115,194" fill="#00e5ff"/>
+
+    <!-- Main aero-platinum hex chassis -->
+    <polygon points="120,44 182,74 174,158 120,198 66,158 58,74"
+             fill="url(#a2-plat)" stroke="#0f172a" stroke-width="2"/>
+
+    <!-- High-luminance cyan waveguide frame -->
+    <polygon points="120,51 175,78 167,153 120,189 73,153 65,78"
+             fill="none" stroke="url(#a2-cyan)" stroke-width="2.2"/>
+
+    <!-- Deep cobalt-obsidian optical chamber -->
+    <polygon points="120,58 168,82 161,148 120,180 79,148 72,82"
+             fill="url(#a2-core)" stroke="#00e5ff" stroke-opacity="0.55" stroke-width="1.3"/>
+
+    <!-- Concentric optical HUD reticle -->
+    <circle cx="120" cy="112" r="38" fill="#00e5ff" fill-opacity="0.08" stroke="#00e5ff" stroke-opacity="0.5" stroke-width="1.4"/>
+    <circle cx="120" cy="112" r="29" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="8 4"/>
+    <line x1="80" y1="112" x2="90" y2="112" stroke="#67e8f9" stroke-width="1.4"/>
+    <line x1="150" y1="112" x2="160" y2="112" stroke="#67e8f9" stroke-width="1.4"/>
+
+    <!-- Kinetic biometric pulse + dual aero-velocity chevrons -->
+    <g filter="url(#a2-glow)">
+      <polyline points="86,112 101,112 109,94 120,130 130,98 138,112 154,112"
+                fill="none" stroke="#67e8f9" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="120,72 138,90 131,95 120,84 109,95 102,90" fill="#ffffff"/>
+      <polygon points="120,86 132,98 126,102 120,96 114,102 108,98" fill="#00e5ff"/>
+    </g>
+
+    <!-- Tier II dual telemetry bars -->
+    <rect x="110" y="153" width="7" height="14" rx="1.5" fill="url(#a2-cyan)"/>
+    <rect x="123" y="153" width="7" height="14" rx="1.5" fill="url(#a2-cyan)"/>
+  </g>
+</svg>

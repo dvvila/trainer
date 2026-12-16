@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Elite II Emblem">
+  <defs>
+    <!-- Hyper-Spec Quantum Prototype: Stealth Carbon, CNC Champagne-Gold, Emerald-Cyan-Ultraviolet Spectrum -->
+    <linearGradient id="e2-carbon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="40%" stop-color="#131b29"/>
+      <stop offset="100%" stop-color="#05080f"/>
+    </linearGradient>
+    <linearGradient id="e2-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="22%" stop-color="#ffe580"/>
+      <stop offset="58%" stop-color="#d4981e"/>
+      <stop offset="100%" stop-color="#6b4204"/>
+    </linearGradient>
+    <linearGradient id="e2-quantum" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00e676"/>
+      <stop offset="48%" stop-color="#00e5ff"/>
+      <stop offset="100%" stop-color="#b388ff"/>
+    </linearGradient>
+    <linearGradient id="e2-prism" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="25%" stop-color="#67e8f9"/>
+      <stop offset="58%" stop-color="#00e676"/>
+      <stop offset="88%" stop-color="#b388ff"/>
+      <stop offset="100%" stop-color="#5b21b6"/>
+    </linearGradient>
+    <linearGradient id="e2-core" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0e1b33"/>
+      <stop offset="50%" stop-color="#090f1d"/>
+      <stop offset="100%" stop-color="#04060b"/>
+    </linearGradient>
+    <radialGradient id="e2-aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.5"/>
+      <stop offset="36%" stop-color="#00e676" stop-opacity="0.24"/>
+      <stop offset="68%" stop-color="#b388ff" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#b388ff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="e2-shadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#000000" flood-opacity="0.8"/>
+    </filter>
+    <filter id="e2-glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="e2-soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Quantum prismatic aura -->
+  <circle cx="120" cy="120" r="118" fill="url(#e2-aura)"/>
+
+  <!-- Multi-layered Orbital Telemetry Gyroscope -->
+  <g>
+    <circle cx="120" cy="120" r="110" fill="none" stroke="url(#e2-quantum)" stroke-opacity="0.45" stroke-width="1.3" stroke-dasharray="24 6 3 6"/>
+    <circle cx="120" cy="120" r="100" fill="none" stroke="url(#e2-gold)" stroke-opacity="0.65" stroke-width="1.6"/>
+    <circle cx="120" cy="120" r="92" fill="none" stroke="#00e5ff" stroke-opacity="0.35" stroke-width="1.1" stroke-dasharray="2 6"/>
+    <!-- Highlighted orbital data-arcs -->
+    <path d="M32,64 A104,104 0 0,1 208,64" fill="none" stroke="url(#e2-quantum)" stroke-width="2.6" stroke-linecap="round" filter="url(#e2-soft)"/>
+    <path d="M46,192 A104,104 0 0,0 194,192" fill="none" stroke="url(#e2-gold)" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+    <!-- 4 Cardinal laser-aligned sensor nodes -->
+    <g filter="url(#e2-soft)">
+      <line x1="120" y1="4" x2="120" y2="16" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="120" y1="224" x2="120" y2="236" stroke="#00e5ff" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="4" y1="120" x2="16" y2="120" stroke="#00e676" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="224" y1="120" x2="236" y2="120" stroke="#b388ff" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="120" cy="10" r="2.6" fill="#ffffff"/>
+      <circle cx="10" cy="120" r="2.4" fill="#00e676"/>
+      <circle cx="230" cy="120" r="2.4" fill="#b388ff"/>
+    </g>
+  </g>
+
+  <g filter="url(#e2-shadow)">
+    <!-- Holographic quantum light-fins behind the carbon-gold aero blades -->
+    <g filter="url(#e2-soft)" opacity="0.85">
+      <polygon points="68,70 4,22 22,64 64,92" fill="url(#e2-quantum)"/>
+      <polygon points="172,70 236,22 218,64 176,92" fill="url(#e2-quantum)"/>
+      <polygon points="64,122 14,132 38,154 74,150" fill="url(#e2-quantum)" opacity="0.75"/>
+      <polygon points="176,122 226,132 202,154 166,150" fill="url(#e2-quantum)" opacity="0.75"/>
+    </g>
+
+    <!-- 3-Tier Prototype Stealth-Carbon & CNC Champagne-Gold Aero Wings -->
+    <!-- Left -->
+    <polygon points="70,74 8,32 22,72 64,98" fill="url(#e2-carbon)" stroke="url(#e2-gold)" stroke-width="1.6"/>
+    <polygon points="64,96 14,84 32,120 68,128" fill="url(#e2-carbon)" stroke="url(#e2-gold)" stroke-width="1.5"/>
+    <polygon points="68,128 30,136 52,166 80,162" fill="url(#e2-carbon)" stroke="url(#e2-gold)" stroke-width="1.4"/>
+    <line x1="16" y1="44" x2="60" y2="80" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+    <line x1="24" y1="95" x2="62" y2="112" stroke="#00e5ff" stroke-width="2.4" stroke-linecap="round" filter="url(#e2-soft)"/>
+    <line x1="40" y1="142" x2="68" y2="150" stroke="#b388ff" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- Right -->
+    <polygon points="170,74 232,32 218,72 176,98" fill="url(#e2-carbon)" stroke="url(#e2-gold)" stroke-width="1.6"/>
+    <polygon points="176,96 226,84 208,120 172,128" fill="url(#e2-carbon)" stroke="url(#e2-gold)" stroke-width="1.5"/>
+    <polygon points="172,128 210,136 188,166 160,162" fill="url(#e2-carbon)" stroke="url(#e2-gold)" stroke-width="1.4"/>
+    <line x1="224" y1="44" x2="180" y2="80" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+    <line x1="216" y1="95" x2="178" y2="112" stroke="#00e5ff" stroke-width="2.4" stroke-linecap="round" filter="url(#e2-soft)"/>
+    <line x1="200" y1="142" x2="172" y2="150" stroke="#b388ff" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- Sculpted 3-Node Holographic Apex Sensor Crown -->
+    <polygon points="120,8 132,38 150,22 148,46 168,32 152,62 120,70 88,62 72,32 92,46 90,22 108,38"
+             fill="url(#e2-gold)" stroke="#241603" stroke-width="1.5"/>
+    <polygon points="120,17 128,39 120,54 112,39" fill="url(#e2-prism)" filter="url(#e2-glow)"/>
+    <circle cx="94" cy="40" r="3" fill="#00e676" filter="url(#e2-soft)"/>
+    <circle cx="146" cy="40" r="3" fill="#b388ff" filter="url(#e2-soft)"/>
+
+    <!-- Articulated Prototype Keel Stabilizer -->
+    <polygon points="120,232 140,190 120,202 100,190" fill="url(#e2-gold)" stroke="#241603" stroke-width="1.5"/>
+    <polygon points="120,222 127,198 120,205 113,198" fill="url(#e2-quantum)" filter="url(#e2-soft)"/>
+
+    <!-- Sovereign Stealth-Carbon & CNC Champagne-Gold Chassis -->
+    <polygon points="120,40 186,74 176,162 120,206 64,162 54,74"
+             fill="url(#e2-gold)" stroke="#241603" stroke-width="2"/>
+    <polygon points="120,46 180,78 170,158 120,198 70,158 60,78"
+             fill="url(#e2-carbon)" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.6"/>
+
+    <!-- Quantum Optical Core Chamber -->
+    <polygon points="120,54 172,82 163,152 120,188 77,152 68,82"
+             fill="url(#e2-core)" stroke="url(#e2-quantum)" stroke-width="2"/>
+
+    <!-- Precision holographic lattice & telemetry reticle -->
+    <circle cx="120" cy="110" r="42" fill="url(#e2-quantum)" fill-opacity="0.09" stroke="url(#e2-quantum)" stroke-opacity="0.7" stroke-width="1.5"/>
+    <circle cx="120" cy="110" r="33" fill="none" stroke="#ffe580" stroke-opacity="0.6" stroke-width="1.2" stroke-dasharray="10 4 2 4"/>
+    <!-- Optical alignment crosshairs -->
+    <line x1="74" y1="110" x2="88" y2="110" stroke="#00e676" stroke-width="1.6"/>
+    <line x1="152" y1="110" x2="166" y2="110" stroke="#b388ff" stroke-width="1.6"/>
+
+    <!-- Blazing Multi-Faceted Quantum Prism Core -->
+    <g filter="url(#e2-glow)">
+      <polygon points="120,68 152,110 120,148 88,110" fill="url(#e2-prism)" opacity="0.32"/>
+      <polygon points="120,72 146,110 120,142 94,110" fill="none" stroke="url(#e2-quantum)" stroke-width="2.4"/>
+      <!-- Dual-apex precision velocity vectors -->
+      <polygon points="120,76 144,106 136,112 120,92 104,112 96,106" fill="#ffffff"/>
+      <polygon points="120,96 138,118 131,123 120,110 109,123 102,118" fill="url(#e2-quantum)"/>
+      <!-- Sharp optical cross-flare at apex core -->
+      <path d="M120,96 L122.2,107.8 L134,110 L122.2,112.2 L120,124 L117.8,112.2 L106,110 L117.8,107.8 Z" fill="#ffffff"/>
+    </g>
+
+    <!-- Tier II dual CNC gold + cyan bars -->
+    <rect x="110" y="156" width="7" height="15" rx="1.5" fill="url(#e2-gold)"/>
+    <rect x="123" y="156" width="7" height="15" rx="1.5" fill="url(#e2-gold)"/>
+  </g>
+</svg>

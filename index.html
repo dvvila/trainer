@@ -107,13 +107,25 @@
       border: 1px solid #2b3d59; border-radius: 12px; padding: 14px;
       display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
     }
-    .rank-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .rank-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .rank-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .rank-emblem-wrap {
+      width: 68px; height: 68px; flex-shrink: 0;
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% 45%, rgba(0, 229, 255, 0.14) 0%, #090d14 76%);
+      border: 1px solid #2b3d59;
+      display: flex; align-items: center; justify-content: center;
+      padding: 4px;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .rank-emblem-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .rank-label { font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); text-transform: uppercase; }
-    .rank-name { font-size: 1.35rem; font-weight: 800; color: var(--accent-cyan); letter-spacing: 0.03em; }
+    .rank-name { font-size: 1.35rem; font-weight: 800; color: var(--accent-cyan); letter-spacing: 0.03em; line-height: 1.15; }
     .xp-pill {
       font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700;
       background: rgba(0, 230, 118, 0.14); color: var(--accent-green);
       padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(0, 230, 118, 0.35);
+      white-space: nowrap;
     }
     .xp-bar-bg { width: 100%; height: 10px; background: #090d14; border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
     .xp-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green)); transition: width 0.5s ease; }
@@ -260,16 +272,21 @@
       <div class="rpg-grid">
         <div class="rank-box">
           <div class="rank-top">
-            <div>
-              <div class="rank-label">Current System Rank</div>
-              <div class="rank-name" id="rankName">RECRUIT II</div>
+            <div class="rank-identity">
+              <div class="rank-emblem-wrap" id="rankEmblemWrap">
+                <img id="rankEmblem" src="emblems/contender-1.svg" alt="Contender I Emblem" />
+              </div>
+              <div>
+                <div class="rank-label">Current System Rank</div>
+                <div class="rank-name" id="rankName">CONTENDER I</div>
+              </div>
             </div>
             <div class="xp-pill" id="xpValue">28 / 100 XP</div>
           </div>
           <div>
             <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBar" style="width: 28%;"></div></div>
             <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); font-family:var(--font-mono); margin-top:4px;">
-              <span>RECRUIT</span><span>OPERATIVE (45)</span><span>COMBATANT (70)</span><span>ELITE (88)</span>
+              <span>UNTRAINED</span><span>CONTENDER (20)</span><span>ATHLETE (50)</span><span>ELITE (80)</span>
             </div>
           </div>
           <div class="pillars-mini">
@@ -821,12 +838,26 @@
     document.getElementById("xpValue").textContent = `${totalXp} / 100 XP`;
     document.getElementById("xpBar").style.width = `${totalXp}%`;
 
-    let rank = "RECRUIT I";
-    if (totalXp >= 88) rank = "AMATEUR ELITE";
-    else if (totalXp >= 70) rank = "COMBATANT";
-    else if (totalXp >= 45) rank = "OPERATIVE";
-    else if (totalXp >= 20) rank = "RECRUIT II";
-    document.getElementById("rankName").textContent = rank;
+    const RANK_TIERS = [
+      { minXp: 92, name: "ELITE II",     emblem: "emblems/elite-2.svg",     color: "#b388ff", glow: "rgba(179, 136, 255, 0.35)" },
+      { minXp: 80, name: "ELITE I",      emblem: "emblems/elite-1.svg",     color: "#00e676", glow: "rgba(0, 230, 118, 0.30)" },
+      { minXp: 65, name: "ATHLETE II",   emblem: "emblems/athlete-2.svg",   color: "#00e5ff", glow: "rgba(0, 229, 255, 0.30)" },
+      { minXp: 50, name: "ATHLETE I",    emblem: "emblems/athlete-1.svg",   color: "#00e5ff", glow: "rgba(0, 229, 255, 0.22)" },
+      { minXp: 35, name: "CONTENDER II", emblem: "emblems/contender-2.svg", color: "#ffab00", glow: "rgba(255, 171, 0, 0.28)" },
+      { minXp: 20, name: "CONTENDER I",  emblem: "emblems/contender-1.svg", color: "#ffab00", glow: "rgba(255, 171, 0, 0.20)" },
+      { minXp: 0,  name: "UNTRAINED",    emblem: "emblems/untrained.svg",   color: "#8a9bb5", glow: "rgba(138, 155, 181, 0.14)" }
+    ];
+    const currentRank = RANK_TIERS.find(t => totalXp >= t.minXp) || RANK_TIERS[RANK_TIERS.length - 1];
+    const rankNameEl = document.getElementById("rankName");
+    rankNameEl.textContent = currentRank.name;
+    rankNameEl.style.color = currentRank.color;
+    const rankEmblemEl = document.getElementById("rankEmblem");
+    rankEmblemEl.src = currentRank.emblem;
+    rankEmblemEl.alt = `${currentRank.name} Emblem`;
+    const rankEmblemWrapEl = document.getElementById("rankEmblemWrap");
+    rankEmblemWrapEl.style.borderColor = currentRank.color;
+    rankEmblemWrapEl.style.boxShadow = `0 0 18px ${currentRank.glow}`;
+    rankEmblemWrapEl.style.background = `radial-gradient(circle at 50% 45%, ${currentRank.glow} 0%, #090d14 76%)`;
 
     document.getElementById("archetypeBadge").textContent =
       currentMode === "real" && !strengthArr.length && !motorArr.length
