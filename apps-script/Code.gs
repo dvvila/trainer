@@ -4,7 +4,7 @@
  *
  * Tabs managed:
  *  - Config          : [Key, Value, Note]
- *  - Challenges      : [Step_ID, Campaign, Name, Step_Type, Goal, Start, End, Status, Target_Weight_kg, Target_Waist_cm]
+ *  - Challenges      : [Step_ID, Campaign, Name, Step_Type, Goal, Start, End, Status, Target_Weight_kg, Target_Waist_cm, Targets_JSON]
  *  - Peso_Medidas    : [Date, Note, Bodyweight_kg, Delta, Pct, Waist_cm, Chest_cm, Arm_cm, Thigh_cm, Step_ID]
  *  - Fuerza_Control  : [Date, Note, Bodyweight_kg, Lift, Load_kg, Clean_Reps, Reps_Left, Reps_Right, e1RM_kg, Meta_JSON, Step_ID]
  *  - Conditioning    : [Date, Note, Protocol, Model, Watts_1, Watts_2, Watts_3, Avg_HR, HR_First_Half, HR_Second_Half, Peak_HR_R3, HR_After_60s, Step_ID, Bodyweight_kg]
@@ -33,12 +33,12 @@ const SCHEMAS = {
     ]
   },
   Challenges: {
-    headers: ["Step_ID", "Campaign", "Name", "Step_Type", "Goal", "Start", "End", "Status", "Target_Weight_kg", "Target_Waist_cm"],
+    headers: ["Step_ID", "Campaign", "Name", "Step_Type", "Goal", "Start", "End", "Status", "Target_Weight_kg", "Target_Waist_cm", "Targets_JSON"],
     seedRows: [
-      ["CH01-S1", "CH-01 Winter Block", "Checkpoint 1: V2 Baseline", "full_eval", "Fasted weight/waist + Strength 5–10 rep test + BikeErg/AirBike", "14/12/2026", "16/12/2026", "active", "", ""],
-      ["CH01-S2", "CH-01 Winter Block", "Phase 2: Holiday Maintenance", "info", "3 strength sessions/wk + aerobic maintenance", "18/12/2026", "10/01/2027", "pending", "", ""],
-      ["CH01-S3", "CH-01 Winter Block", "Mid-Block Weigh-In", "weight", "Fasted bodyweight check after holidays", "10/01/2027", "10/01/2027", "pending", 80.0, ""],
-      ["CH01-S4", "CH-01 Winter Block", "Checkpoint 3: Block Re-Test", "full_eval", "Improve W/kg, e1RM/BW, and WHtR across all 3 pillars", "15/01/2027", "20/01/2027", "pending", 77.0, 87]
+      ["CH01-S1", "CH-01 Winter Block", "Checkpoint 1: V2 Baseline", "full_eval", "Fasted weight/waist + Strength 5–10 rep test + BikeErg/AirBike", "14/12/2026", "16/12/2026", "active", "", "", ""],
+      ["CH01-S2", "CH-01 Winter Block", "Phase 2: Holiday Maintenance", "info", "3 strength sessions/wk + aerobic maintenance", "18/12/2026", "10/01/2027", "pending", "", "", ""],
+      ["CH01-S3", "CH-01 Winter Block", "Mid-Block Weigh-In", "weight", "Fasted bodyweight check after holidays", "10/01/2027", "10/01/2027", "pending", 80.0, "", ""],
+      ["CH01-S4", "CH-01 Winter Block", "Checkpoint 3: Block Re-Test", "full_eval", "Improve W/kg, e1RM/BW, and WHtR across all 3 pillars", "15/01/2027", "20/01/2027", "pending", 77.0, 87, ""]
     ]
   },
   Peso_Medidas: {
@@ -301,7 +301,8 @@ function doPost(e) {
         end: d.end || "",
         status: d.status || "pending",
         target_weight_kg: d.targetWeight !== null && d.targetWeight !== undefined && d.targetWeight !== "" ? Number(d.targetWeight) : "",
-        target_waist_cm: d.targetWaist !== null && d.targetWaist !== undefined && d.targetWaist !== "" ? Number(d.targetWaist) : ""
+        target_waist_cm: d.targetWaist !== null && d.targetWaist !== undefined && d.targetWaist !== "" ? Number(d.targetWaist) : "",
+        targets_json: d.targets && Object.keys(d.targets).length ? JSON.stringify(d.targets) : ""
       });
       return jsonResponse({ ok: true, action: action });
     }

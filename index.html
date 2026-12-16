@@ -235,6 +235,42 @@
     }
     .cp-quick-log input { width: auto; flex: 1 1 110px; padding: 7px 9px; font-size: 0.8rem; }
 
+    .challenge-stack { display: grid; gap: 14px; }
+    details.challenge-card {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden;
+    }
+    details.challenge-card.is-active { border-color: rgba(0, 229, 255, 0.45); }
+    details.challenge-card.is-done { opacity: 0.86; }
+    details.challenge-card > summary {
+      list-style: none; cursor: pointer; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      user-select: none;
+    }
+    details.challenge-card > summary::-webkit-details-marker { display: none; }
+    .ch-summary-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .ch-chevron {
+      font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);
+      transition: transform 0.2s ease; display: inline-block;
+    }
+    details.challenge-card[open] .ch-chevron { transform: rotate(90deg); color: var(--accent-cyan); }
+    .ch-name { font-weight: 700; font-size: 0.94rem; letter-spacing: 0.02em; }
+    .ch-progress { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); }
+    .ch-body { padding: 0 14px 14px; display: grid; gap: 10px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 12px; }
+    .ch-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+    .cp-targets-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+    .cp-target-chip {
+      font-family: var(--font-mono); font-size: 0.65rem; padding: 2px 7px; border-radius: 6px;
+      background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.28); color: var(--accent-cyan);
+    }
+    .cp-target-chip.met {
+      background: rgba(0, 230, 118, 0.12); border-color: rgba(0, 230, 118, 0.45); color: var(--accent-green);
+    }
+    .inline-step-form {
+      background: #0b111b; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      margin-top: 4px;
+    }
+
     /* Forms, Buttons & Timers */
     .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
     @media (min-width: 600px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -420,66 +456,54 @@
 
   <!-- TAB 3: CAMPAIGNS & CHALLENGES -->
   <section id="tab-campanas" class="tab-view">
-    <div class="card">
-      <div class="card-header">
-        <span class="card-title" id="activeCampaignTitle">Active Campaign</span>
-        <span class="badge green">TAP STATUS TO CYCLE</span>
+    <div class="card" style="padding:12px 16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <div class="card-title" id="activeCampaignTitle">Challenges</div>
+          <div class="hint" style="margin:2px 0 0;">Active challenge stays open on top · Completed challenges collapse below · Tap step status to cycle.</div>
+        </div>
+        <button class="btn sm" onclick="toggleNewChallengeBox()">+ New Challenge</button>
       </div>
-      <div class="checkpoint-list" id="campaignList"></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="newChallengeCard" style="display:none;">
       <div class="card-header">
-        <span class="card-title">Create New Challenge Step</span>
+        <span class="card-title">Create New Challenge (with Baseline)</span>
         <span class="badge">WRITES TO SHEETS</span>
       </div>
       <div class="form-grid">
         <div>
-          <label>Campaign / Block</label>
-          <input type="text" id="newChCampaign" placeholder="e.g. CH-02 Spring Strength Block" oninput="suggestNextStepId()" />
+          <label>Challenge Name *</label>
+          <input type="text" id="newChallengeName" placeholder="e.g. CH-02 Spring Strength Block" />
         </div>
         <div>
-          <label>Step ID (auto-generated, editable)</label>
-          <input type="text" id="newChStepId" placeholder="e.g. CH01-S5" />
-        </div>
-        <div>
-          <label>Step Preset</label>
-          <select id="newChType" onchange="updateNewChallengeFormUI()">
-            <option value="info">Informative (No measures)</option>
-            <option value="weight">Weight Only (Bodyweight check-in)</option>
-            <option value="body">Body &amp; Tape (Weight + Waist/Measures)</option>
+          <label>Baseline Preset</label>
+          <select id="newChallengeBaseType">
             <option value="full_eval">Full Checkpoint (All 3 Pillars)</option>
+            <option value="body">Body &amp; Tape (Weight + Waist)</option>
+            <option value="weight">Weight Only</option>
           </select>
         </div>
         <div>
-          <label>Step / Milestone Name *</label>
-          <input type="text" id="newChName" placeholder="e.g. Mid-Block Weigh-In" />
+          <label>Baseline Step Name</label>
+          <input type="text" id="newChallengeBaseTitle" value="Checkpoint 1: Baseline" />
+        </div>
+        <div>
+          <label>Baseline Start Date</label>
+          <input type="date" id="newChallengeStart" />
         </div>
         <div style="grid-column: 1 / -1;">
-          <label>Primary Goal / Notes *</label>
-          <input type="text" id="newChGoal" placeholder="e.g. Fasted bodyweight check or full V2 baseline" />
-        </div>
-        <div>
-          <label>Start Date</label>
-          <input type="date" id="newChStart" />
-        </div>
-        <div>
-          <label>End Date (Chart Milestone)</label>
-          <input type="date" id="newChEnd" />
-        </div>
-        <div id="newChTargetWeightWrap" style="display:none;">
-          <label>Target Weight (kg, optional)</label>
-          <input type="number" id="newChTargetWeight" step="0.1" placeholder="e.g. 77.0" />
-        </div>
-        <div id="newChTargetWaistWrap" style="display:none;">
-          <label>Target Waist (cm, optional)</label>
-          <input type="number" id="newChTargetWaist" step="0.5" placeholder="e.g. 85" />
+          <label>Baseline Goal / Notes</label>
+          <input type="text" id="newChallengeGoal" value="Initial baseline measurements across all pillars" />
         </div>
       </div>
-      <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn" onclick="addChallenge()">Add Step &amp; Save to Sheets</button>
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn green" onclick="createNewChallenge()">Create Challenge</button>
+        <button class="btn secondary" onclick="toggleNewChallengeBox(false)">Cancel</button>
       </div>
     </div>
+
+    <div class="challenge-stack" id="campaignList"></div>
   </section>
 
   <!-- TAB 4: LAB & PROTOCOL LOGGERS -->
@@ -1659,22 +1683,17 @@
     return String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   }
 
-  function updateNewChallengeFormUI() {
-    const typeEl = document.getElementById("newChType");
-    if (!typeEl) return;
-    const type = typeEl.value;
-    const wWrap = document.getElementById("newChTargetWeightWrap");
-    const waistWrap = document.getElementById("newChTargetWaistWrap");
-    if (wWrap) wWrap.style.display = (type === "info") ? "none" : "block";
-    if (waistWrap) waistWrap.style.display = (type === "body" || type === "full_eval") ? "block" : "none";
-  }
+  let openAddStepCampaign = null;
 
-  function suggestNextStepId(force = false) {
-    const input = document.getElementById("newChStepId");
-    if (!input) return;
-    if (!force && input.dataset.edited === "1" && input.value.trim()) return;
-    const campaignVal = (document.getElementById("newChCampaign").value || "").trim() || getActiveCampaignContext(realState).campaignName;
-    input.value = makeStepId(campaignVal, realState.campaigns);
+  function toggleNewChallengeBox(force) {
+    const card = document.getElementById("newChallengeCard");
+    if (!card) return;
+    const show = typeof force === "boolean" ? force : card.style.display === "none";
+    card.style.display = show ? "block" : "none";
+    if (show) {
+      const inp = document.getElementById("newChallengeName");
+      if (inp) inp.focus();
+    }
   }
 
   let lastSyncedActiveStepId = null;
@@ -1933,36 +1952,245 @@
     `;
   }
 
+  function groupChallenges(list) {
+    const map = new Map();
+    (list || []).forEach((step, idx) => {
+      const name = (step.campaign || "General").trim();
+      if (!map.has(name)) map.set(name, []);
+      map.get(name).push({ step, idx });
+    });
+
+    const groups = Array.from(map.entries()).map(([name, items]) => {
+      const total = items.length;
+      const doneCount = items.filter(x => x.step.status === "done").length;
+      const hasActive = items.some(x => x.step.status === "active");
+      const status = total > 0 && doneCount === total ? "done" : (hasActive ? "active" : "pending");
+      return { name, items, total, doneCount, status };
+    });
+
+    const rankOrder = { active: 0, pending: 1, done: 2 };
+    groups.sort((a, b) => rankOrder[a.status] - rankOrder[b.status]);
+    return groups;
+  }
+
+  function renderStepTargets(c, stepType, logs) {
+    if (stepType === "info") return "";
+    const chips = [];
+    const bw = (logs.body && toNum(logs.body.weight)) || realState.body.weight || 82.5;
+    const targets = c.targets || {};
+
+    if (toNum(c.targetWeight) !== null) {
+      const tw = toNum(c.targetWeight);
+      const cur = logs.body ? toNum(logs.body.weight) : null;
+      const met = cur !== null && cur <= tw;
+      chips.push(`<span class="cp-target-chip ${met ? "met" : ""}">${met ? "✓ " : "🎯 "}Weight ≤ ${tw.toFixed(1)} kg</span>`);
+    }
+    if ((stepType === "body" || stepType === "full_eval") && toNum(c.targetWaist) !== null) {
+      const twa = toNum(c.targetWaist);
+      const cur = logs.body ? toNum(logs.body.waist) : null;
+      const met = cur !== null && cur <= twa;
+      chips.push(`<span class="cp-target-chip ${met ? "met" : ""}">${met ? "✓ " : "🎯 "}Waist ≤ ${twa.toFixed(1)} cm</span>`);
+    }
+    if (stepType === "full_eval") {
+      const liftTarget = (key, label, evalFn) => {
+        const tgt = toNum(targets[key]);
+        if (tgt === null) return;
+        const res = logs[key] ? evalFn(logs[key], toNum(logs[key].bodyweight) || bw) : null;
+        const met = !!(res && res.valid && res.e1RM >= tgt);
+        chips.push(`<span class="cp-target-chip ${met ? "met" : ""}">${met ? "✓ " : "🎯 "}${label} ≥ ${tgt} kg e1RM</span>`);
+      };
+      liftTarget("bench", "Bench", AthleticEngineV2.evaluateBench);
+      liftTarget("pullup", "Pull-Up", AthleticEngineV2.evaluatePullUp);
+      liftTarget("bss", "BSS", AthleticEngineV2.evaluateBSS);
+      liftTarget("rdl", "RDL", AthleticEngineV2.evaluateRDL);
+
+      if (toNum(targets.aerobic) !== null) {
+        const tgt = toNum(targets.aerobic);
+        const cur = logs.aerobic ? toNum(logs.aerobic.avgWatts) : null;
+        const met = cur !== null && cur >= tgt;
+        chips.push(`<span class="cp-target-chip ${met ? "met" : ""}">${met ? "✓ " : "🎯 "}BikeErg ≥ ${tgt} W</span>`);
+      }
+      if (toNum(targets.anaerobic) !== null) {
+        const tgt = toNum(targets.anaerobic);
+        const cur = logs.anaerobic && toNum(logs.anaerobic.wattsR1) !== null && toNum(logs.anaerobic.wattsR2) !== null && toNum(logs.anaerobic.wattsR3) !== null
+          ? (toNum(logs.anaerobic.wattsR1) + toNum(logs.anaerobic.wattsR2) + toNum(logs.anaerobic.wattsR3)) / 3
+          : null;
+        const met = cur !== null && cur >= tgt;
+        chips.push(`<span class="cp-target-chip ${met ? "met" : ""}">${met ? "✓ " : "🎯 "}AirBike ≥ ${tgt} W</span>`);
+      }
+      if (toNum(targets.hrr60) !== null) {
+        const tgt = toNum(targets.hrr60);
+        const cur = logs.hrr60 && toNum(logs.hrr60.peakHrR3) !== null && toNum(logs.hrr60.hrAfter60s) !== null
+          ? (toNum(logs.hrr60.peakHrR3) - toNum(logs.hrr60.hrAfter60s))
+          : null;
+        const met = cur !== null && cur >= tgt;
+        chips.push(`<span class="cp-target-chip ${met ? "met" : ""}">${met ? "✓ " : "🎯 "}HRR-60s ≥ ${tgt} bpm</span>`);
+      }
+    }
+    return chips.length ? `<div class="cp-targets-row">${chips.join("")}</div>` : "";
+  }
+
+  function toggleInlineAddStep(campaignName) {
+    openAddStepCampaign = (openAddStepCampaign === campaignName) ? null : campaignName;
+    renderAll();
+    if (openAddStepCampaign) {
+      updateInlineStepFormUI();
+      const inp = document.getElementById("inlineStepName");
+      if (inp) inp.focus();
+    }
+  }
+
+  function updateInlineStepFormUI() {
+    const typeEl = document.getElementById("inlineStepType");
+    if (!typeEl) return;
+    const type = typeEl.value;
+    const wWrap = document.getElementById("inlineTargetWeightWrap");
+    const waistWrap = document.getElementById("inlineTargetWaistWrap");
+    const testsWrap = document.getElementById("inlineTestTargetsWrap");
+    if (wWrap) wWrap.style.display = type === "info" ? "none" : "block";
+    if (waistWrap) waistWrap.style.display = (type === "body" || type === "full_eval") ? "block" : "none";
+    if (testsWrap) testsWrap.style.display = type === "full_eval" ? "block" : "none";
+  }
+
+  function renderInlineAddStepForm(campaignName) {
+    const suggestedId = makeStepId(campaignName, realState.campaigns);
+    return `
+      <div class="inline-step-form">
+        <div style="font-size:0.74rem; color:var(--accent-cyan); font-family:var(--font-mono); font-weight:700; margin-bottom:8px;">
+          NEW STEP FOR ${escapeHtml(campaignName.toUpperCase())}
+        </div>
+        <div class="form-grid">
+          <div>
+            <label>Step ID</label>
+            <input type="text" id="inlineStepId" value="${escapeHtml(suggestedId)}" />
+          </div>
+          <div>
+            <label>Step Preset</label>
+            <select id="inlineStepType" onchange="updateInlineStepFormUI()">
+              <option value="info">Informative (No measures)</option>
+              <option value="weight">Weight Only (Bodyweight check-in)</option>
+              <option value="body">Body &amp; Tape (Weight + Waist)</option>
+              <option value="full_eval">Full Checkpoint (All 3 Pillars)</option>
+            </select>
+          </div>
+          <div>
+            <label>Step Name *</label>
+            <input type="text" id="inlineStepName" placeholder="e.g. Week 4 Weigh-In or Final Re-Test" />
+          </div>
+          <div>
+            <label>Goal / Notes *</label>
+            <input type="text" id="inlineStepGoal" placeholder="e.g. Check progress on weight and lifts" />
+          </div>
+          <div>
+            <label>Start Date</label>
+            <input type="date" id="inlineStepStart" />
+          </div>
+          <div>
+            <label>End Date</label>
+            <input type="date" id="inlineStepEnd" />
+          </div>
+          <div id="inlineTargetWeightWrap" style="display:none;">
+            <label>Target Weight (kg, optional)</label>
+            <input type="number" id="inlineTargetWeight" step="0.1" placeholder="e.g. 78.0" />
+          </div>
+          <div id="inlineTargetWaistWrap" style="display:none;">
+            <label>Target Waist (cm, optional)</label>
+            <input type="number" id="inlineTargetWaist" step="0.5" placeholder="e.g. 86.0" />
+          </div>
+        </div>
+
+        <div id="inlineTestTargetsWrap" style="display:none; margin-top:10px;">
+          <div style="font-size:0.7rem; color:var(--text-muted); font-family:var(--font-mono); margin-bottom:6px;">
+            OPTIONAL TEST TARGETS FOR THIS CHECKPOINT
+          </div>
+          <div class="form-grid-4">
+            <div><label>Bench e1RM (kg)</label><input type="number" id="inlineTgtBench" step="0.5" placeholder="e.g. 85" /></div>
+            <div><label>Pull-Up e1RM (kg)</label><input type="number" id="inlineTgtPullup" step="0.5" placeholder="e.g. 115" /></div>
+            <div><label>BSS e1RM (kg)</label><input type="number" id="inlineTgtBss" step="0.5" placeholder="e.g. 60" /></div>
+            <div><label>RDL e1RM (kg)</label><input type="number" id="inlineTgtRdl" step="0.5" placeholder="e.g. 95" /></div>
+            <div><label>BikeErg (W)</label><input type="number" id="inlineTgtAerobic" step="1" placeholder="e.g. 185" /></div>
+            <div><label>AirBike Avg (W)</label><input type="number" id="inlineTgtAnaerobic" step="1" placeholder="e.g. 265" /></div>
+            <div><label>HRR-60s (bpm)</label><input type="number" id="inlineTgtHrr60" step="1" placeholder="e.g. 30" /></div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn sm green" onclick="submitInlineStep('${escapeHtml(campaignName).replace(/'/g, "\\'")}')">Save Step</button>
+          <button class="btn sm secondary" onclick="toggleInlineAddStep('${escapeHtml(campaignName).replace(/'/g, "\\'")}')">Cancel</button>
+        </div>
+      </div>
+    `;
+  }
+
   function renderCampaigns(list, stepLogs = {}) {
-    document.getElementById("campaignList").innerHTML = list.map((c, idx) => {
-      const stepType = normalizeStepType(c.stepType, c.targetWeight, c.targetWaist);
-      const preset = STEP_PRESETS[stepType] || STEP_PRESETS.info;
-      const metaTags = [];
-      if (c.campaign) metaTags.push(escapeHtml(c.campaign));
-      if (stepType !== "info" && toNum(c.targetWeight) !== null) metaTags.push(`Goal ${toNum(c.targetWeight).toFixed(1)} kg`);
-      if ((stepType === "body" || stepType === "full_eval") && toNum(c.targetWaist) !== null) metaTags.push(`≤ ${toNum(c.targetWaist)} cm`);
-      const subLine = metaTags.length ? `<div style="font-size:0.68rem; color:var(--accent-cyan); font-family:var(--font-mono); margin-bottom:2px;">${metaTags.join(" · ")}</div>` : "";
-      const logs = (c.stepId && stepLogs[c.stepId]) ? stepLogs[c.stepId] : {};
+    const groups = groupChallenges(list);
+    const hasAnyActive = groups.some(g => g.status === "active");
+    const container = document.getElementById("campaignList");
+    if (!groups.length) {
+      container.innerHTML = `<div class="card"><div class="hint" style="margin:0;">No challenges yet. Click <strong>+ New Challenge</strong> above to start one.</div></div>`;
+      return;
+    }
+
+    container.innerHTML = groups.map((g, gIdx) => {
+      const isOpen = g.status === "active"
+        || openAddStepCampaign === g.name
+        || (!hasAnyActive && g.status !== "done" && gIdx === 0);
+      const badgeCls = g.status === "done" ? "green" : g.status === "active" ? "" : "amber";
+      const badgeTxt = g.status === "done" ? "COMPLETED" : g.status === "active" ? "ACTIVE" : "PENDING";
+
+      const stepsHtml = g.items.map(({ step: c, idx }) => {
+        const stepType = normalizeStepType(c.stepType, c.targetWeight, c.targetWaist);
+        const preset = STEP_PRESETS[stepType] || STEP_PRESETS.info;
+        const logs = (c.stepId && stepLogs[c.stepId]) ? stepLogs[c.stepId] : {};
+        const targetsHtml = renderStepTargets(c, stepType, logs);
+
+        return `
+          <div class="cp-item ${c.status}">
+            <div class="cp-top">
+              <div>
+                <div class="cp-meta-row">
+                  ${c.stepId ? `<span class="cp-id-pill">${escapeHtml(c.stepId)}</span>` : ""}
+                  <span class="cp-type-pill ${stepType}">${preset.badge}</span>
+                </div>
+                <div class="cp-title">${escapeHtml(c.title)}</div>
+                <div class="cp-desc">${escapeHtml(c.desc)}</div>
+                ${targetsHtml}
+              </div>
+              <span class="badge clickable ${c.status === "done" ? "green" : c.status === "active" ? "" : "amber"}"
+                    onclick="cycleChallengeStatus(${idx})" title="Tap to cycle status">
+                ${c.status === "done" ? "COMPLETED" : c.status === "active" ? "ACTIVE" : "PENDING"}
+              </span>
+            </div>
+            ${renderStepMeasuresSection(c, idx, logs)}
+          </div>
+        `;
+      }).join("");
+
+      const inlineFormHtml = (currentMode === "real" && openAddStepCampaign === g.name)
+        ? renderInlineAddStepForm(g.name)
+        : "";
+      const addBtnHtml = (currentMode === "real" && openAddStepCampaign !== g.name)
+        ? `<div class="ch-footer"><span class="ch-progress">${g.doneCount}/${g.total} steps completed</span><button class="btn sm secondary" onclick="toggleInlineAddStep('${escapeHtml(g.name).replace(/'/g, "\\'")}')">+ Add Step</button></div>`
+        : "";
 
       return `
-        <div class="cp-item ${c.status}">
-          <div class="cp-top">
-            <div>
-              <div class="cp-meta-row">
-                ${c.stepId ? `<span class="cp-id-pill">${escapeHtml(c.stepId)}</span>` : ""}
-                <span class="cp-type-pill ${stepType}">${preset.badge}</span>
+        <details class="challenge-card is-${g.status}" ${isOpen ? "open" : ""}>
+          <summary>
+            <div class="ch-summary-left">
+              <span class="ch-chevron">▸</span>
+              <div>
+                <div class="ch-name">${escapeHtml(g.name)}</div>
+                <div class="ch-progress">${g.doneCount}/${g.total} steps completed</div>
               </div>
-              ${subLine}
-              <div class="cp-title">${escapeHtml(c.title)}</div>
-              <div class="cp-desc">${escapeHtml(c.desc)}</div>
             </div>
-            <span class="badge clickable ${c.status === "done" ? "green" : c.status === "active" ? "" : "amber"}"
-                  onclick="cycleChallengeStatus(${idx})" title="Tap to cycle status">
-              ${c.status === "done" ? "COMPLETED" : c.status === "active" ? "ACTIVE" : "PENDING"}
-            </span>
+            <span class="badge ${badgeCls}">${badgeTxt}</span>
+          </summary>
+          <div class="ch-body">
+            ${stepsHtml}
+            ${addBtnHtml}
+            ${inlineFormHtml}
           </div>
-          ${renderStepMeasuresSection(c, idx, logs)}
-        </div>
+        </details>
       `;
     }).join("");
   }
@@ -2325,19 +2553,73 @@
     }
   }
 
-  async function addChallenge() {
-    const campaign = document.getElementById("newChCampaign").value.trim() || getActiveCampaignContext(realState).campaignName;
-    const stepIdInput = document.getElementById("newChStepId");
-    const stepId = (stepIdInput.value || "").trim() || makeStepId(campaign, realState.campaigns);
-    const stepType = document.getElementById("newChType").value || "info";
-    const name = document.getElementById("newChName").value.trim();
-    const goal = document.getElementById("newChGoal").value.trim();
-    const s = document.getElementById("newChStart").value;
-    const e = document.getElementById("newChEnd").value;
-    const targetWeight = stepType === "info" ? null : toNum(document.getElementById("newChTargetWeight").value);
-    const targetWaist = (stepType === "body" || stepType === "full_eval") ? toNum(document.getElementById("newChTargetWaist").value) : null;
+  async function createNewChallenge() {
+    const campaign = (document.getElementById("newChallengeName").value || "").trim();
+    const stepType = document.getElementById("newChallengeBaseType").value || "full_eval";
+    const title = (document.getElementById("newChallengeBaseTitle").value || "").trim() || "Checkpoint 1: Baseline";
+    const goal = (document.getElementById("newChallengeGoal").value || "").trim() || "Baseline measurements";
+    const s = document.getElementById("newChallengeStart").value;
 
-    if (!name || !goal) { showToast("Enter both a step name and a goal", "err"); return; }
+    if (!campaign) { showToast("Enter a challenge name", "err"); return; }
+    if (realState.campaigns.some(c => (c.campaign || "").trim().toLowerCase() === campaign.toLowerCase())) {
+      showToast(`Challenge "${campaign}" already exists`, "err");
+      return;
+    }
+
+    const stepId = makeStepId(campaign, realState.campaigns);
+    const hasActive = realState.campaigns.some(c => c.status === "active");
+    const status = hasActive ? "pending" : "active";
+    const dates = shortDate(s);
+    const desc = dates ? `${dates} · ${goal}` : goal;
+
+    realState.campaigns.push({
+      stepId, campaign, title, stepType, goal, start: s, end: "", desc, status,
+      targetWeight: null, targetWaist: null, targets: {}
+    });
+    saveCache();
+    document.getElementById("newChallengeName").value = "";
+    toggleNewChallengeBox(false);
+    renderAll();
+
+    if (getScriptUrl()) {
+      const ok = await postToAppsScript("addChallenge", {
+        stepId, campaign, title, stepType, goal, start: s, end: "", status,
+        targetWeight: null, targetWaist: null, targets: {}
+      });
+      if (ok) showToast(`Created "${campaign}" (${stepId}) ✓`, "ok");
+    } else {
+      showToast(`Created "${campaign}" locally (${stepId})`);
+    }
+  }
+
+  async function submitInlineStep(campaign) {
+    const stepId = ((document.getElementById("inlineStepId") || {}).value || "").trim() || makeStepId(campaign, realState.campaigns);
+    const stepType = (document.getElementById("inlineStepType") || {}).value || "info";
+    const title = ((document.getElementById("inlineStepName") || {}).value || "").trim();
+    const goal = ((document.getElementById("inlineStepGoal") || {}).value || "").trim();
+    const s = (document.getElementById("inlineStepStart") || {}).value || "";
+    const e = (document.getElementById("inlineStepEnd") || {}).value || "";
+    const targetWeight = stepType === "info" ? null : toNum((document.getElementById("inlineTargetWeight") || {}).value);
+    const targetWaist = (stepType === "body" || stepType === "full_eval") ? toNum((document.getElementById("inlineTargetWaist") || {}).value) : null;
+
+    const targets = {};
+    if (stepType === "full_eval") {
+      const mapFields = [
+        ["bench", "inlineTgtBench"],
+        ["pullup", "inlineTgtPullup"],
+        ["bss", "inlineTgtBss"],
+        ["rdl", "inlineTgtRdl"],
+        ["aerobic", "inlineTgtAerobic"],
+        ["anaerobic", "inlineTgtAnaerobic"],
+        ["hrr60", "inlineTgtHrr60"]
+      ];
+      mapFields.forEach(([key, id]) => {
+        const val = toNum((document.getElementById(id) || {}).value);
+        if (val !== null) targets[key] = val;
+      });
+    }
+
+    if (!title || !goal) { showToast("Enter both a step name and a goal", "err"); return; }
     if (realState.campaigns.some(c => c.stepId && c.stepId.toLowerCase() === stepId.toLowerCase())) {
       showToast(`Step ID "${stepId}" already exists`, "err");
       return;
@@ -2346,19 +2628,17 @@
     const dates = [shortDate(s), shortDate(e)].filter(Boolean).join(" → ");
     const desc = dates ? `${dates} · ${goal}` : goal;
     realState.campaigns.push({
-      stepId, campaign, title: name, stepType, goal, start: s, end: e, desc, status: "pending", targetWeight, targetWaist
+      stepId, campaign, title, stepType, goal, start: s, end: e, desc, status: "pending",
+      targetWeight, targetWaist, targets
     });
+    openAddStepCampaign = null;
     saveCache();
-    ["newChName", "newChGoal", "newChTargetWeight", "newChTargetWaist"].forEach(id => {
-      document.getElementById(id).value = "";
-    });
-    stepIdInput.dataset.edited = "";
     renderAll();
-    suggestNextStepId(true);
 
     if (getScriptUrl()) {
       const ok = await postToAppsScript("addChallenge", {
-        stepId, campaign, title: name, stepType, goal, start: s, end: e, status: "pending", targetWeight, targetWaist
+        stepId, campaign, title, stepType, goal, start: s, end: e, status: "pending",
+        targetWeight, targetWaist, targets
       });
       if (ok) showToast(`Step ${stepId} saved to Google Sheets ✓`, "ok");
     } else {
@@ -2575,11 +2855,13 @@
           const status = ["active", "done", "pending"].includes(rawSt) ? rawSt : "pending";
           const targetWeight = toNum(getCol("target_weight_kg"));
           const targetWaist = toNum(getCol("target_waist_cm"));
+          let targets = {};
+          try { const rawTgt = getCol("targets_json"); if (rawTgt) targets = JSON.parse(String(rawTgt)); } catch (_) {}
           const stepId = getCol("step_id") ? String(getCol("step_id")).trim() : `STEP-${rowIdx + 1}`;
           const stepType = normalizeStepType(getCol("step_type"), targetWeight, targetWaist);
           const dates = [shortDate(start), shortDate(end)].filter(Boolean).join(" → ");
           const desc = dates ? `${dates} · ${goal}` : goal;
-          return { stepId, campaign, title, stepType, goal, start, end, desc, status, targetWeight, targetWaist };
+          return { stepId, campaign, title, stepType, goal, start, end, desc, status, targetWeight, targetWaist, targets };
         }
 
         const isV3Positional = r.length >= 10;
@@ -2589,6 +2871,8 @@
           const title = r[2] ? String(r[2]) : campaign;
           const targetWeight = toNum(r[8]);
           const targetWaist = toNum(r[9]);
+          let targets = {};
+          try { if (r[10]) targets = JSON.parse(String(r[10])); } catch (_) {}
           const stepType = normalizeStepType(r[3], targetWeight, targetWaist);
           const goal = r[4] ? String(r[4]) : "";
           const start = r[5] ? String(r[5]) : "";
@@ -2597,7 +2881,7 @@
           const status = ["active", "done", "pending"].includes(rawSt) ? rawSt : "pending";
           const dates = [shortDate(start), shortDate(end)].filter(Boolean).join(" → ");
           const desc = dates ? `${dates} · ${goal}` : goal;
-          return { stepId, campaign, title, stepType, goal, start, end, desc, status, targetWeight, targetWaist };
+          return { stepId, campaign, title, stepType, goal, start, end, desc, status, targetWeight, targetWaist, targets };
         }
 
         const isNewSchema = chRows.some(row => row.length >= 6);
@@ -2615,17 +2899,16 @@
           const stepType = normalizeStepType("", targetWeight, targetWaist);
           const dates = [shortDate(start), shortDate(end)].filter(Boolean).join(" → ");
           const desc = dates ? `${dates} · ${goal}` : goal;
-          return { stepId, campaign, title, stepType, goal, start, end, desc, status, targetWeight, targetWaist };
+          return { stepId, campaign, title, stepType, goal, start, end, desc, status, targetWeight, targetWaist, targets: {} };
         }
 
         const dates = [shortDate(r[2]), shortDate(r[3])].filter(Boolean).join(" → ");
         const desc = dates ? `${dates} · ${r[1] || ""}` : String(r[1] || "");
         const rawSt = String(r[4] || "").toLowerCase();
         const status = ["active", "done", "pending"].includes(rawSt) ? rawSt : "pending";
-        return { stepId: `STEP-${rowIdx + 1}`, campaign: "", title: String(r[0]), stepType: "info", goal: String(r[1] || ""), start: r[2] || "", end: r[3] || "", desc, status, targetWeight: null, targetWaist: null };
+        return { stepId: `STEP-${rowIdx + 1}`, campaign: "", title: String(r[0]), stepType: "info", goal: String(r[1] || ""), start: r[2] || "", end: r[3] || "", desc, status, targetWeight: null, targetWaist: null, targets: {} };
       });
     }
-    suggestNextStepId();
     syncLabToActiveStep(true);
   }
 
@@ -2706,12 +2989,6 @@
   loadSyncConfig();
   loadProfileInputs();
   updateStrengthFormUI();
-  updateNewChallengeFormUI();
-  const stepIdInputEl = document.getElementById("newChStepId");
-  if (stepIdInputEl) {
-    stepIdInputEl.addEventListener("input", () => { stepIdInputEl.dataset.edited = "1"; });
-  }
-  suggestNextStepId(true);
   updateHeaderSub();
   renderAll();
   if (getScriptUrl()) {
