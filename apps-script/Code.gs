@@ -117,6 +117,33 @@ function upsertByHeaders(sheet, valuesByHeader, matchKeys) {
   sheet.appendRow(row);
 }
 
+function deleteRowsByStepIds(ss, stepIds) {
+  const idSet = {};
+  (stepIds || []).forEach(id => {
+    const clean = String(id || "").trim().toLowerCase();
+    if (clean) idSet[clean] = true;
+  });
+  if (!Object.keys(idSet).length) return;
+
+  ["Peso_Medidas", "Fuerza_Control", "Conditioning"].forEach(tabName => {
+    const sheet = ss.getSheetByName(tabName);
+    if (!sheet) return;
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) return;
+    const { map } = getHeaderMap(sheet);
+    const idCol = map["step_id"] !== undefined ? map["step_id"] + 1 : -1;
+    if (idCol <= 0) return;
+
+    const vals = sheet.getRange(2, idCol, lastRow - 1, 1).getValues();
+    for (let i = vals.length - 1; i >= 0; i--) {
+      const cellId = String(vals[i][0] || "").trim().toLowerCase();
+      if (cellId && idSet[cellId]) {
+        sheet.deleteRow(i + 2);
+      }
+    }
+  });
+}
+
 /**
  * Run once from Apps Script editor to create all 5 tabs with headers and default rows.
  * Safe to re-run: never overwrites existing data, and appends any newly added columns.
@@ -348,51 +375,69 @@ function doPost(e) {
       const sheet = ss.getSheetByName("Challenges");
       if (!sheet) return jsonResponse({ ok: false, error: "Challenges tab not found" });
       const lastRow = sheet.getLastRow();
-      if (lastRow < 2) return jsonResponse({ ok: true, action: action });
+      const deletedStepIds = [];
 
-      const { map } = getHeaderMap(sheet);
-      const idCol = map["step_id"] !== undefined ? map["step_id"] + 1 : -1;
-      const titleCol = map["name"] !== undefined ? map["name"] + 1
-        : (map["nombre"] !== undefined ? map["nombre"] + 1 : 2);
+      if (lastRow >= 2) {
+        const { map } = getHeaderMap(sheet);
+        const idCol = map["step_id"] !== undefined ? map["step_id"] + 1 : -1;
+        const titleCol = map["name"] !== undefined ? map["name"] + 1
+          : (map["nombre"] !== undefined ? map["nombre"] + 1 : 2);
 
-      if (d.stepId && idCol > 0) {
-        const ids = sheet.getRange(2, idCol, lastRow - 1, 1).getValues();
-        for (let i = ids.length - 1; i >= 0; i--) {
-          if (String(ids[i][0]).trim() === String(d.stepId).trim()) {
-            sheet.deleteRow(i + 2);
-            return jsonResponse({ ok: true, action: action });
+        if (d.stepId && idCol > 0) {
+          const ids = sheet.getRange(2, idCol, lastRow - 1, 1).getValues();
+          for (let i = ids.length - 1; i >= 0; i--) {
+            if (String(ids[i][0]).trim() === String(d.stepId).trim()) {
+              deletedStepIds.push(String(ids[i][0]).trim());
+              sheet.deleteRow(i + 2);
+            }
+          }
+        } else if (d.title) {
+          const titles = sheet.getRange(2, titleCol, lastRow - 1, 1).getValues();
+          const ids = idCol > 0 ? sheet.getRange(2, idCol, lastRow - 1, 1).getValues() : null;
+          for (let i = titles.length - 1; i >= 0; i--) {
+            if (String(titles[i][0]).trim() === String(d.title).trim()) {
+              if (ids && ids[i][0]) deletedStepIds.push(String(ids[i][0]).trim());
+              sheet.deleteRow(i + 2);
+            }
           }
         }
       }
 
-      if (d.title) {
-        const titles = sheet.getRange(2, titleCol, lastRow - 1, 1).getValues();
-        for (let i = titles.length - 1; i >= 0; i--) {
-          if (String(titles[i][0]).trim() === String(d.title).trim()) {
-            sheet.deleteRow(i + 2);
-            return jsonResponse({ ok: true, action: action });
-          }
-        }
+      if (d.stepId && deletedStepIds.indexOf(String(d.stepId).trim()) === -1) {
+        deletedStepIds.push(String(d.stepId).trim());
       }
-      return jsonResponse({ ok: true, action: action });
+      deleteRowsByStepIds(ss, deletedStepIds);
+      return jsonResponse({ ok: true, action: action, deletedStepIds: deletedStepIds });
     }
 
     if (action === "deleteChallenge") {
       const sheet = ss.getSheetByName("Challenges");
       if (!sheet) return jsonResponse({ ok: false, error: "Challenges tab not found" });
       const lastRow = sheet.getLastRow();
-      if (lastRow < 2 || !d.campaign) return jsonResponse({ ok: true, action: action });
+      if (lastRow < 2 || !d.campaign) return jsonResponse({ ok: true, action: action, deletedStepIds: [] });
 
       const { map } = getHeaderMap(sheet);
       const campCol = map["campaign"] !== undefined ? map["campaign"] + 1 : 2;
+      const idCol = map["step_id"] !== undefined ? map["step_id"] + 1 : -1;
       const target = String(d.campaign).trim().toLowerCase();
       const vals = sheet.getRange(2, campCol, lastRow - 1, 1).getValues();
+      const ids = idCol > 0 ? sheet.getRange(2, idCol, lastRow - 1, 1).getValues() : null;
+      const deletedStepIds = [];
+
       for (let i = vals.length - 1; i >= 0; i--) {
         if (String(vals[i][0]).trim().toLowerCase() === target) {
+          if (ids && ids[i][0]) deletedStepIds.push(String(ids[i][0]).trim());
           sheet.deleteRow(i + 2);
         }
       }
-      return jsonResponse({ ok: true, action: action });
+      if (Array.isArray(d.stepIds)) {
+        d.stepIds.forEach(sid => {
+          const clean = String(sid || "").trim();
+          if (clean && deletedStepIds.indexOf(clean) === -1) deletedStepIds.push(clean);
+        });
+      }
+      deleteRowsByStepIds(ss, deletedStepIds);
+      return jsonResponse({ ok: true, action: action, deletedStepIds: deletedStepIds });
     }
 
     if (action === "updateConfig") {
