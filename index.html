@@ -468,33 +468,13 @@
 
     <div class="card" id="newChallengeCard" style="display:none;">
       <div class="card-header">
-        <span class="card-title">Create New Challenge (with Baseline)</span>
-        <span class="badge">WRITES TO SHEETS</span>
+        <span class="card-title">Create New Challenge</span>
+        <span class="badge">STEP GROUP</span>
       </div>
       <div class="form-grid">
-        <div>
+        <div style="grid-column: 1 / -1;">
           <label>Challenge Name *</label>
           <input type="text" id="newChallengeName" placeholder="e.g. CH-02 Spring Strength Block" />
-        </div>
-        <div>
-          <label>Baseline Preset</label>
-          <select id="newChallengeBaseType">
-            <option value="full_eval">Full Checkpoint (All 3 Pillars)</option>
-            <option value="body">Body &amp; Tape (Weight + Waist)</option>
-            <option value="weight">Weight Only</option>
-          </select>
-        </div>
-        <div>
-          <label>Baseline Step Name</label>
-          <input type="text" id="newChallengeBaseTitle" value="Checkpoint 1: Baseline" />
-        </div>
-        <div>
-          <label>Baseline Start Date</label>
-          <input type="date" id="newChallengeStart" />
-        </div>
-        <div style="grid-column: 1 / -1;">
-          <label>Baseline Goal / Notes</label>
-          <input type="text" id="newChallengeGoal" value="Initial baseline measurements across all pillars" />
         </div>
       </div>
       <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
@@ -656,66 +636,70 @@
       </p>
 
       <!-- 2A: 45 min BikeErg -->
-      <div style="font-size:0.74rem; color:var(--accent-cyan); font-family:var(--font-mono); font-weight:700; margin-bottom:6px;">
-        1. AEROBIC ENGINE — 45 MIN CONCEPT2 BIKEERG (20% GLOBAL · HR GATE 133–142 BPM)
-      </div>
-      <div class="form-grid-4">
-        <div>
-          <label>Avg Watts *</label>
-          <input type="number" id="bikeAvgWatts" step="1" placeholder="e.g. 175" oninput="previewBikeErg()" />
+      <div id="condAerobicSection">
+        <div style="font-size:0.74rem; color:var(--accent-cyan); font-family:var(--font-mono); font-weight:700; margin-bottom:6px;">
+          1. AEROBIC ENGINE — 45 MIN CONCEPT2 BIKEERG (20% GLOBAL · HR GATE 133–142 BPM)
         </div>
-        <div>
-          <label>Avg HR Total (133–142) *</label>
-          <input type="number" id="bikeAvgHr" step="1" placeholder="e.g. 138" oninput="previewBikeErg()" />
-        </div>
-        <div>
-          <label>1st Half HR (optional)</label>
-          <input type="number" id="bikeHr1" step="1" placeholder="Drift diag." oninput="previewBikeErg()" />
-        </div>
-        <div>
-          <label>2nd Half HR (optional)</label>
-          <input type="number" id="bikeHr2" step="1" placeholder="Drift diag." oninput="previewBikeErg()" />
-        </div>
-      </div>
-      <div id="bikePreview" class="live-out" style="margin-top:8px;">Enter 45-min BikeErg average watts and Polar H10 average HR...</div>
-      <div style="margin-top:8px;">
-        <button class="btn sm secondary" onclick="logBikeErgEntry()">Save 45-min BikeErg Test</button>
-      </div>
-
-      <div class="divider"></div>
-
-      <!-- 2B + 2C: AirBike 3x2 min + Post-Anaerobic HRR-60s -->
-      <div style="font-size:0.74rem; color:var(--accent-cyan); font-family:var(--font-mono); font-weight:700; margin-bottom:6px;">
-        2. ANAEROBIC POWER (15%) &amp; HRR-60S (10%) — 3×2 MIN AIRBIKE + 60S STILLNESS
-      </div>
-      <div class="form-grid">
-        <div>
-          <label>AirBike Model (Multiplier k)</label>
-          <select id="abModel" onchange="previewAirBike()">
-            <option value="assault">Assault Bike / Schwinn Airdyne (1.00×)</option>
-            <option value="echo">Rogue Echo Bike (1.11×)</option>
-          </select>
-        </div>
-        <div>
-          <label>3-Round Average Watts (R1 / R2 / R3)</label>
-          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
-            <input type="number" id="abW1" placeholder="R1 W" oninput="previewAirBike()" />
-            <input type="number" id="abW2" placeholder="R2 W" oninput="previewAirBike()" />
-            <input type="number" id="abW3" placeholder="R3 W" oninput="previewAirBike()" />
+        <div class="form-grid-4">
+          <div>
+            <label>Avg Watts *</label>
+            <input type="number" id="bikeAvgWatts" step="1" placeholder="e.g. 175" oninput="previewBikeErg()" />
+          </div>
+          <div>
+            <label>Avg HR Total (133–142) *</label>
+            <input type="number" id="bikeAvgHr" step="1" placeholder="e.g. 138" oninput="previewBikeErg()" />
+          </div>
+          <div>
+            <label>1st Half HR (optional)</label>
+            <input type="number" id="bikeHr1" step="1" placeholder="Drift diag." oninput="previewBikeErg()" />
+          </div>
+          <div>
+            <label>2nd Half HR (optional)</label>
+            <input type="number" id="bikeHr2" step="1" placeholder="Drift diag." oninput="previewBikeErg()" />
           </div>
         </div>
-        <div>
-          <label>Round 3 Peak HR (≥ 85% HR_max Gate)</label>
-          <input type="number" id="hrrPeakR3" placeholder="e.g. 176" oninput="previewAirBike()" />
-        </div>
-        <div>
-          <label>HR After 60s Complete Stillness (9:00 mark)</label>
-          <input type="number" id="hrrPost60" placeholder="e.g. 148" oninput="previewAirBike()" />
+        <div id="bikePreview" class="live-out" style="margin-top:8px;">Enter 45-min BikeErg average watts and Polar H10 average HR...</div>
+        <div style="margin-top:8px;">
+          <button class="btn sm secondary" onclick="logBikeErgEntry()">Save 45-min BikeErg Test</button>
         </div>
       </div>
-      <div id="airbikePreview" class="live-out" style="margin-top:8px;">Enter 3-round AirBike watts and Round 3 peak / post-60s HR...</div>
-      <div style="margin-top:8px;">
-        <button class="btn sm secondary" onclick="logAirBikeEntry()">Save AirBike &amp; HRR-60s Test</button>
+
+      <div class="divider" id="condDivider"></div>
+
+      <!-- 2B + 2C: AirBike 3x2 min + Post-Anaerobic HRR-60s -->
+      <div id="condAnaerobicSection">
+        <div style="font-size:0.74rem; color:var(--accent-cyan); font-family:var(--font-mono); font-weight:700; margin-bottom:6px;">
+          2. ANAEROBIC POWER (15%) &amp; HRR-60S (10%) — 3×2 MIN AIRBIKE + 60S STILLNESS
+        </div>
+        <div class="form-grid">
+          <div>
+            <label>AirBike Model (Multiplier k)</label>
+            <select id="abModel" onchange="previewAirBike()">
+              <option value="assault">Assault Bike / Schwinn Airdyne (1.00×)</option>
+              <option value="echo">Rogue Echo Bike (1.11×)</option>
+            </select>
+          </div>
+          <div>
+            <label>3-Round Average Watts (R1 / R2 / R3)</label>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+              <input type="number" id="abW1" placeholder="R1 W" oninput="previewAirBike()" />
+              <input type="number" id="abW2" placeholder="R2 W" oninput="previewAirBike()" />
+              <input type="number" id="abW3" placeholder="R3 W" oninput="previewAirBike()" />
+            </div>
+          </div>
+          <div>
+            <label>Round 3 Peak HR (≥ 85% HR_max Gate)</label>
+            <input type="number" id="hrrPeakR3" placeholder="e.g. 176" oninput="previewAirBike()" />
+          </div>
+          <div>
+            <label>HR After 60s Complete Stillness (9:00 mark)</label>
+            <input type="number" id="hrrPost60" placeholder="e.g. 148" oninput="previewAirBike()" />
+          </div>
+        </div>
+        <div id="airbikePreview" class="live-out" style="margin-top:8px;">Enter 3-round AirBike watts and Round 3 peak / post-60s HR...</div>
+        <div style="margin-top:8px;">
+          <button class="btn sm secondary" onclick="logAirBikeEntry()">Save AirBike &amp; HRR-60s Test</button>
+        </div>
       </div>
     </div>
 
@@ -1174,17 +1158,30 @@
   // APPLICATION STATE (LIVE & DEMO)
   // =========================================================================
   const STEP_PRESETS = {
-    info: { label: "Informative", badge: "INFO", accepts: [] },
-    weight: { label: "Weight Only", badge: "WEIGHT ONLY", accepts: ["weight"] },
-    body: { label: "Body & Tape", badge: "BODY & TAPE", accepts: ["weight", "body"] },
-    full_eval: { label: "Full Checkpoint", badge: "FULL CHECKPOINT", accepts: ["weight", "body", "strength", "conditioning"] }
+    info:         { label: "Informative (No measures)",              badge: "INFO",         accepts: [] },
+    weight:       { label: "Weight Only",                            badge: "WEIGHT ONLY",  accepts: ["weight"] },
+    body:         { label: "Body & Tape (Weight + Measures)",        badge: "BODY & TAPE",  accepts: ["weight", "body"] },
+    strength:     { label: "Strength Only (4 Lifts)",                badge: "STRENGTH",     accepts: ["strength"] },
+    aerobic:      { label: "Aerobic Only (BikeErg 45m)",             badge: "AEROBIC",      accepts: ["aerobic"] },
+    anaerobic:    { label: "Anaerobic & HRR (AirBike 3×2m)",         badge: "ANAEROBIC",    accepts: ["anaerobic"] },
+    conditioning: { label: "Full Conditioning (BikeErg + AirBike)",  badge: "CONDITIONING", accepts: ["aerobic", "anaerobic"] },
+    full_eval:    { label: "Full Checkpoint (All Measures)",         badge: "FULL CHECKPOINT", accepts: ["weight", "body", "strength", "aerobic", "anaerobic"] }
   };
+
+  function stepAccepts(stepType, capability) {
+    const preset = STEP_PRESETS[stepType] || STEP_PRESETS.info;
+    return preset.accepts.includes(capability);
+  }
 
   function normalizeStepType(raw, fallbackWeight, fallbackWaist) {
     const s = String(raw || "").trim().toLowerCase();
     if (s === "info" || s === "informative" || s === "none") return "info";
     if (s === "weight" || s === "weight_only" || s === "peso") return "weight";
     if (s === "body" || s === "body_comp" || s === "medidas") return "body";
+    if (s === "strength" || s === "fuerza") return "strength";
+    if (s === "aerobic" || s === "bikeerg") return "aerobic";
+    if (s === "anaerobic" || s === "airbike" || s === "hrr") return "anaerobic";
+    if (s === "conditioning" || s === "cardio") return "conditioning";
     if (s === "full_eval" || s === "full" || s === "checkpoint" || s === "eval") return "full_eval";
     if (fallbackWaist !== null && fallbackWaist !== undefined) return "body";
     if (fallbackWeight !== null && fallbackWeight !== undefined) return "weight";
@@ -1217,6 +1214,7 @@
       { date: "14/12", w: 82.5, label: "Fasted Base", stepId: "CH01-S1" }
     ],
     body: { weight: 82.5, waist: 95.0, chest: 101.0, arm: 37.0, thigh: 56.0, lastDate: "14/12/2026" },
+    emptyChallenges: [],
     metrics: {
       bench: { totalLoadKg: null, cleanReps: null },
       pullup: { addedWeightKg: 0, assistanceKg: 0, cleanReps: null },
@@ -1384,6 +1382,9 @@
       if (parsed.stepLogs && typeof parsed.stepLogs === "object") {
         realState.stepLogs = parsed.stepLogs;
       }
+      if (Array.isArray(parsed.emptyChallenges)) {
+        realState.emptyChallenges = parsed.emptyChallenges;
+      }
       if (Array.isArray(parsed.campaigns) && parsed.campaigns.length) {
         realState.campaigns = parsed.campaigns.map((c, idx) => ({
           ...c,
@@ -1394,14 +1395,80 @@
     } catch (_) {}
   }
 
+  // Build official profile snapshot by scanning COMPLETED (done) steps from latest backwards.
+  // Each parameter/test takes the most recent finalized value found across completed steps.
+  function computeOfficialSnapshot(data) {
+    if (currentMode === "sim") return data;
+
+    const doneSteps = (data.campaigns || []).filter(c => c.status === "done");
+    const stepLogs = data.stepLogs || {};
+    const doneStepIds = new Set(doneSteps.map(c => c.stepId).filter(Boolean));
+
+    const body = { weight: null, waist: null, chest: null, arm: null, thigh: null, lastDate: "" };
+    const metrics = {
+      bench: null,
+      pullup: null,
+      bss: null,
+      rdl: null,
+      aerobic: null,
+      anaerobic: null,
+      hrr60: null
+    };
+
+    // Walk backwards through completed steps to fill each missing field from most recent done step
+    for (let i = doneSteps.length - 1; i >= 0; i--) {
+      const step = doneSteps[i];
+      const logs = step.stepId ? stepLogs[step.stepId] : null;
+      if (!logs) continue;
+
+      if (logs.body) {
+        if (body.weight === null && toNum(logs.body.weight) !== null) {
+          body.weight = toNum(logs.body.weight);
+          if (!body.lastDate && logs.body.date) body.lastDate = logs.body.date;
+        }
+        if (body.waist === null && toNum(logs.body.waist) !== null) {
+          body.waist = toNum(logs.body.waist);
+          if (!body.lastDate && logs.body.date) body.lastDate = logs.body.date;
+        }
+        if (body.chest === null && toNum(logs.body.chest) !== null) body.chest = toNum(logs.body.chest);
+        if (body.arm === null && toNum(logs.body.arm) !== null) body.arm = toNum(logs.body.arm);
+        if (body.thigh === null && toNum(logs.body.thigh) !== null) body.thigh = toNum(logs.body.thigh);
+      }
+
+      ["bench", "pullup", "bss", "rdl", "aerobic", "anaerobic", "hrr60"].forEach(k => {
+        if (metrics[k] === null && logs[k]) {
+          metrics[k] = logs[k];
+        }
+      });
+    }
+
+    // Weight history for chart: standalone entries (no stepId) + entries belonging to completed steps
+    const officialWeightHistory = (data.weightHistory || []).filter(p => !p.stepId || doneStepIds.has(p.stepId));
+
+    // If no completed step has weight yet, fall back to latest standalone weight for baseline display
+    if (body.weight === null && officialWeightHistory.length) {
+      const lastStandalone = officialWeightHistory[officialWeightHistory.length - 1];
+      body.weight = toNum(lastStandalone.w);
+      body.lastDate = lastStandalone.date || "";
+    }
+
+    return {
+      ...data,
+      body,
+      metrics,
+      weightHistory: officialWeightHistory
+    };
+  }
+
   // =========================================================================
   // RENDER DASHBOARD, BENCHMARKS, RADAR & WEIGHT CHART
   // =========================================================================
   function renderAll() {
-    const data = getActiveData();
+    const rawData = getActiveData();
+    const data = computeOfficialSnapshot(rawData);
     const cfg = data.config || realState.config;
     const ev = AthleticEngineV2.evaluateAll(data);
-    const ctx = getActiveCampaignContext(data);
+    const ctx = getActiveCampaignContext(rawData);
 
     // Rank card, emblem & 7-tier progression bar
     const RANK_EMBLEMS = [
@@ -1451,21 +1518,26 @@
       banner.style.display = "none";
     }
 
-    // KPIs
-    document.getElementById("kpiPeso").textContent = `${ev.bw.toFixed(1)} kg`;
+    // KPIs (strictly from completed steps snapshot)
+    document.getElementById("kpiPeso").textContent = data.body.weight !== null ? `${data.body.weight.toFixed(1)} kg` : "—";
     const firstLogged = data.weightHistory.find(p => !p.target);
     const refW = toNum(cfg.refWeight) ?? (firstLogged ? firstLogged.w : ev.bw);
     const refDate = cfg.refWeightDate || (firstLogged ? firstLogged.date : "base");
-    const diff = (ev.bw - refW).toFixed(1);
-    document.getElementById("kpiPesoSub").textContent = `${diff >= 0 ? "+" + diff : diff} kg vs ${refDate} (${refW.toFixed(1)})`;
+    if (data.body.weight !== null) {
+      const diff = (data.body.weight - refW).toFixed(1);
+      document.getElementById("kpiPesoSub").textContent = `${diff >= 0 ? "+" + diff : diff} kg vs ${refDate} (${refW.toFixed(1)})`;
+    } else {
+      document.getElementById("kpiPesoSub").textContent = "Complete a weight step to update";
+    }
 
     const whtr = ev.tests.bodyComp.whtr;
     document.getElementById("kpiWhtr").textContent = whtr !== null ? whtr.toFixed(3) : "—";
-    document.getElementById("kpiCinturaSub").textContent =
-      `${(data.body.waist || 0).toFixed(1)} / ${ev.heightCm} cm · Goal ≤ ${ctx.waistTarget} cm`;
+    document.getElementById("kpiCinturaSub").textContent = data.body.waist !== null
+      ? `${data.body.waist.toFixed(1)} / ${ev.heightCm} cm · Goal ≤ ${ctx.waistTarget} cm`
+      : `Pending completed waist · Goal ≤ ${ctx.waistTarget} cm`;
 
     document.getElementById("kpiPerim").textContent = `C:${data.body.chest ?? "—"} · A:${data.body.arm ?? "—"} · T:${data.body.thigh ?? "—"}`;
-    document.getElementById("kpiPerimSub").textContent = `Last entry: ${data.body.lastDate || "—"}`;
+    document.getElementById("kpiPerimSub").textContent = data.body.lastDate ? `Last completed: ${data.body.lastDate}` : "No completed body step yet";
 
     document.getElementById("kpiTargetLabel").textContent = `TARGET · ${ctx.campaignName.split(" ")[0]}`;
     if (ctx.weightMilestones.length) {
@@ -1496,7 +1568,7 @@
       ev.tests.hrr60.score
     ]);
     renderWeightChart(chartPoints);
-    renderCampaigns(data.campaigns, data.stepLogs || {});
+    renderCampaigns(rawData.campaigns, rawData.stepLogs || {}, rawData.emptyChallenges || []);
     syncLabToActiveStep();
   }
 
@@ -1782,14 +1854,23 @@
 
     descEl.textContent = `${active.desc} · Saving directly to ${active.stepId}.`;
 
-    const showBody = stepType === "weight" || stepType === "body" || stepType === "full_eval";
-    const showBodyTape = stepType === "body" || stepType === "full_eval";
-    const showStrength = stepType === "full_eval";
-    const showCond = stepType === "full_eval";
+    const showBody = stepAccepts(stepType, "weight");
+    const showBodyTape = stepAccepts(stepType, "body");
+    const showStrength = stepAccepts(stepType, "strength");
+    const showAerobic = stepAccepts(stepType, "aerobic");
+    const showAnaerobic = stepAccepts(stepType, "anaerobic");
+    const showCond = showAerobic || showAnaerobic;
 
     bodyCard.style.display = showBody ? "block" : "none";
     strCard.style.display = showStrength ? "block" : "none";
     condCard.style.display = showCond ? "block" : "none";
+
+    const aeSec = document.getElementById("condAerobicSection");
+    const anSec = document.getElementById("condAnaerobicSection");
+    const cDiv = document.getElementById("condDivider");
+    if (aeSec) aeSec.style.display = showAerobic ? "block" : "none";
+    if (anSec) anSec.style.display = showAnaerobic ? "block" : "none";
+    if (cDiv) cDiv.style.display = (showAerobic && showAnaerobic) ? "block" : "none";
 
     const bodyTitleEl = document.getElementById("cardLogBodyTitle");
     if (bodyTitleEl) {
@@ -1930,34 +2011,49 @@
       `;
     }
 
-    // full_eval
-    const slots = [
-      { key: "body", label: logs.body && toNum(logs.body.weight) !== null ? `Body ${toNum(logs.body.weight).toFixed(1)}kg` : "Body", done: !!(logs.body && toNum(logs.body.weight) !== null) },
-      { key: "bench", label: "Bench", done: !!logs.bench },
-      { key: "pullup", label: "Pull-Up", done: !!logs.pullup },
-      { key: "bss", label: "BSS", done: !!logs.bss },
-      { key: "rdl", label: "RDL", done: !!logs.rdl },
-      { key: "aerobic", label: "BikeErg", done: !!logs.aerobic },
-      { key: "anaerobic", label: "AirBike/HRR", done: !!(logs.anaerobic || logs.hrr60) }
-    ];
+    // strength / aerobic / anaerobic / conditioning / full_eval
+    const slots = [];
+    if (stepAccepts(type, "weight")) {
+      slots.push({ key: "body", label: logs.body && toNum(logs.body.weight) !== null ? `Body ${toNum(logs.body.weight).toFixed(1)}kg` : "Body", done: !!(logs.body && toNum(logs.body.weight) !== null) });
+    }
+    if (stepAccepts(type, "strength")) {
+      slots.push(
+        { key: "bench", label: "Bench", done: !!logs.bench },
+        { key: "pullup", label: "Pull-Up", done: !!logs.pullup },
+        { key: "bss", label: "BSS", done: !!logs.bss },
+        { key: "rdl", label: "RDL", done: !!logs.rdl }
+      );
+    }
+    if (stepAccepts(type, "aerobic")) {
+      slots.push({ key: "aerobic", label: "BikeErg", done: !!logs.aerobic });
+    }
+    if (stepAccepts(type, "anaerobic")) {
+      slots.push({ key: "anaerobic", label: "AirBike/HRR", done: !!(logs.anaerobic || logs.hrr60) });
+    }
     const doneCount = slots.filter(s => s.done).length;
     const chipsHtml = `<span class="cp-chip ${doneCount === slots.length ? "logged" : ""}">${doneCount}/${slots.length}</span>` +
       slots.map(s => `<span class="cp-chip ${s.done ? "logged" : ""}">${s.done ? "✓ " : ""}${escapeHtml(s.label)}</span>`).join("");
+    const targetCard = stepAccepts(type, "weight") ? "card-log-body"
+      : stepAccepts(type, "strength") ? "card-log-strength" : "card-log-conditioning";
 
     return `
       <div class="cp-measures">
         <div class="cp-chips">${chipsHtml}</div>
-        ${canEdit ? `<button class="btn sm secondary" onclick="openLabForActiveStep('card-log-body')">${doneCount > 0 ? "Edit Tests" : "+ Log Tests"}</button>` : ""}
+        ${canEdit ? `<button class="btn sm secondary" onclick="openLabForActiveStep('${targetCard}')">${doneCount > 0 ? "Edit Tests" : "+ Log Tests"}</button>` : ""}
       </div>
     `;
   }
 
-  function groupChallenges(list) {
+  function groupChallenges(list, emptyChallenges = []) {
     const map = new Map();
     (list || []).forEach((step, idx) => {
       const name = (step.campaign || "General").trim();
       if (!map.has(name)) map.set(name, []);
       map.get(name).push({ step, idx });
+    });
+    (emptyChallenges || []).forEach(name => {
+      const clean = String(name || "").trim();
+      if (clean && !map.has(clean)) map.set(clean, []);
     });
 
     const groups = Array.from(map.entries()).map(([name, items]) => {
@@ -1979,19 +2075,19 @@
     const bw = (logs.body && toNum(logs.body.weight)) || realState.body.weight || 82.5;
     const targets = c.targets || {};
 
-    if (toNum(c.targetWeight) !== null) {
+    if (stepAccepts(stepType, "weight") && toNum(c.targetWeight) !== null) {
       const tw = toNum(c.targetWeight);
       const cur = logs.body ? toNum(logs.body.weight) : null;
       const met = cur !== null && cur <= tw;
       chips.push(`<span class="cp-target-chip ${met ? "met" : ""}">${met ? "✓ " : "🎯 "}Weight ≤ ${tw.toFixed(1)} kg</span>`);
     }
-    if ((stepType === "body" || stepType === "full_eval") && toNum(c.targetWaist) !== null) {
+    if (stepAccepts(stepType, "body") && toNum(c.targetWaist) !== null) {
       const twa = toNum(c.targetWaist);
       const cur = logs.body ? toNum(logs.body.waist) : null;
       const met = cur !== null && cur <= twa;
       chips.push(`<span class="cp-target-chip ${met ? "met" : ""}">${met ? "✓ " : "🎯 "}Waist ≤ ${twa.toFixed(1)} cm</span>`);
     }
-    if (stepType === "full_eval") {
+    if (stepAccepts(stepType, "strength")) {
       const liftTarget = (key, label, evalFn) => {
         const tgt = toNum(targets[key]);
         if (tgt === null) return;
@@ -2003,13 +2099,14 @@
       liftTarget("pullup", "Pull-Up", AthleticEngineV2.evaluatePullUp);
       liftTarget("bss", "BSS", AthleticEngineV2.evaluateBSS);
       liftTarget("rdl", "RDL", AthleticEngineV2.evaluateRDL);
-
-      if (toNum(targets.aerobic) !== null) {
-        const tgt = toNum(targets.aerobic);
-        const cur = logs.aerobic ? toNum(logs.aerobic.avgWatts) : null;
-        const met = cur !== null && cur >= tgt;
-        chips.push(`<span class="cp-target-chip ${met ? "met" : ""}">${met ? "✓ " : "🎯 "}BikeErg ≥ ${tgt} W</span>`);
-      }
+    }
+    if (stepAccepts(stepType, "aerobic") && toNum(targets.aerobic) !== null) {
+      const tgt = toNum(targets.aerobic);
+      const cur = logs.aerobic ? toNum(logs.aerobic.avgWatts) : null;
+      const met = cur !== null && cur >= tgt;
+      chips.push(`<span class="cp-target-chip ${met ? "met" : ""}">${met ? "✓ " : "🎯 "}BikeErg ≥ ${tgt} W</span>`);
+    }
+    if (stepAccepts(stepType, "anaerobic")) {
       if (toNum(targets.anaerobic) !== null) {
         const tgt = toNum(targets.anaerobic);
         const cur = logs.anaerobic && toNum(logs.anaerobic.wattsR1) !== null && toNum(logs.anaerobic.wattsR2) !== null && toNum(logs.anaerobic.wattsR3) !== null
@@ -2047,9 +2144,22 @@
     const wWrap = document.getElementById("inlineTargetWeightWrap");
     const waistWrap = document.getElementById("inlineTargetWaistWrap");
     const testsWrap = document.getElementById("inlineTestTargetsWrap");
-    if (wWrap) wWrap.style.display = type === "info" ? "none" : "block";
-    if (waistWrap) waistWrap.style.display = (type === "body" || type === "full_eval") ? "block" : "none";
-    if (testsWrap) testsWrap.style.display = type === "full_eval" ? "block" : "none";
+    const strWrap = document.getElementById("inlineTgtStrengthGroup");
+    const aeWrap = document.getElementById("inlineTgtAerobicWrap");
+    const anWrap = document.getElementById("inlineTgtAnaerobicWrap");
+    const hrrWrap = document.getElementById("inlineTgtHrrWrap");
+
+    const showStr = stepAccepts(type, "strength");
+    const showAe = stepAccepts(type, "aerobic");
+    const showAn = stepAccepts(type, "anaerobic");
+
+    if (wWrap) wWrap.style.display = stepAccepts(type, "weight") ? "block" : "none";
+    if (waistWrap) waistWrap.style.display = stepAccepts(type, "body") ? "block" : "none";
+    if (testsWrap) testsWrap.style.display = (showStr || showAe || showAn) ? "block" : "none";
+    if (strWrap) strWrap.style.display = showStr ? "contents" : "none";
+    if (aeWrap) aeWrap.style.display = showAe ? "block" : "none";
+    if (anWrap) anWrap.style.display = showAn ? "block" : "none";
+    if (hrrWrap) hrrWrap.style.display = showAn ? "block" : "none";
   }
 
   function renderInlineAddStepForm(campaignName) {
@@ -2065,17 +2175,21 @@
             <input type="text" id="inlineStepId" value="${escapeHtml(suggestedId)}" />
           </div>
           <div>
-            <label>Step Preset</label>
+            <label>Step Measures Preset</label>
             <select id="inlineStepType" onchange="updateInlineStepFormUI()">
               <option value="info">Informative (No measures)</option>
-              <option value="weight">Weight Only (Bodyweight check-in)</option>
-              <option value="body">Body &amp; Tape (Weight + Waist)</option>
-              <option value="full_eval">Full Checkpoint (All 3 Pillars)</option>
+              <option value="weight">Weight Only (Bodyweight)</option>
+              <option value="body">Body &amp; Tape (Weight + Measures)</option>
+              <option value="strength">Strength Only (4 Lifts)</option>
+              <option value="aerobic">Aerobic Only (BikeErg 45m)</option>
+              <option value="anaerobic">Anaerobic &amp; HRR (AirBike 3×2m)</option>
+              <option value="conditioning">Full Conditioning (BikeErg + AirBike)</option>
+              <option value="full_eval">Full Checkpoint (All Measures)</option>
             </select>
           </div>
           <div>
             <label>Step Name *</label>
-            <input type="text" id="inlineStepName" placeholder="e.g. Week 4 Weigh-In or Final Re-Test" />
+            <input type="text" id="inlineStepName" placeholder="e.g. Baseline, Week 4 Weigh-In, Aerobic Test" />
           </div>
           <div>
             <label>Goal / Notes *</label>
@@ -2101,16 +2215,18 @@
 
         <div id="inlineTestTargetsWrap" style="display:none; margin-top:10px;">
           <div style="font-size:0.7rem; color:var(--text-muted); font-family:var(--font-mono); margin-bottom:6px;">
-            OPTIONAL TEST TARGETS FOR THIS CHECKPOINT
+            OPTIONAL TEST TARGETS FOR THIS STEP
           </div>
           <div class="form-grid-4">
-            <div><label>Bench e1RM (kg)</label><input type="number" id="inlineTgtBench" step="0.5" placeholder="e.g. 85" /></div>
-            <div><label>Pull-Up e1RM (kg)</label><input type="number" id="inlineTgtPullup" step="0.5" placeholder="e.g. 115" /></div>
-            <div><label>BSS e1RM (kg)</label><input type="number" id="inlineTgtBss" step="0.5" placeholder="e.g. 60" /></div>
-            <div><label>RDL e1RM (kg)</label><input type="number" id="inlineTgtRdl" step="0.5" placeholder="e.g. 95" /></div>
-            <div><label>BikeErg (W)</label><input type="number" id="inlineTgtAerobic" step="1" placeholder="e.g. 185" /></div>
-            <div><label>AirBike Avg (W)</label><input type="number" id="inlineTgtAnaerobic" step="1" placeholder="e.g. 265" /></div>
-            <div><label>HRR-60s (bpm)</label><input type="number" id="inlineTgtHrr60" step="1" placeholder="e.g. 30" /></div>
+            <div id="inlineTgtStrengthGroup" style="display:none;">
+              <div><label>Bench e1RM (kg)</label><input type="number" id="inlineTgtBench" step="0.5" placeholder="e.g. 85" /></div>
+              <div><label>Pull-Up e1RM (kg)</label><input type="number" id="inlineTgtPullup" step="0.5" placeholder="e.g. 115" /></div>
+              <div><label>BSS e1RM (kg)</label><input type="number" id="inlineTgtBss" step="0.5" placeholder="e.g. 60" /></div>
+              <div><label>RDL e1RM (kg)</label><input type="number" id="inlineTgtRdl" step="0.5" placeholder="e.g. 95" /></div>
+            </div>
+            <div id="inlineTgtAerobicWrap" style="display:none;"><label>BikeErg (W)</label><input type="number" id="inlineTgtAerobic" step="1" placeholder="e.g. 185" /></div>
+            <div id="inlineTgtAnaerobicWrap" style="display:none;"><label>AirBike Avg (W)</label><input type="number" id="inlineTgtAnaerobic" step="1" placeholder="e.g. 265" /></div>
+            <div id="inlineTgtHrrWrap" style="display:none;"><label>HRR-60s (bpm)</label><input type="number" id="inlineTgtHrr60" step="1" placeholder="e.g. 30" /></div>
           </div>
         </div>
 
@@ -2122,8 +2238,8 @@
     `;
   }
 
-  function renderCampaigns(list, stepLogs = {}) {
-    const groups = groupChallenges(list);
+  function renderCampaigns(list, stepLogs = {}, emptyChallenges = []) {
+    const groups = groupChallenges(list, emptyChallenges);
     const hasAnyActive = groups.some(g => g.status === "active");
     const container = document.getElementById("campaignList");
     if (!groups.length) {
@@ -2134,37 +2250,40 @@
     container.innerHTML = groups.map((g, gIdx) => {
       const isOpen = g.status === "active"
         || openAddStepCampaign === g.name
+        || g.total === 0
         || (!hasAnyActive && g.status !== "done" && gIdx === 0);
       const badgeCls = g.status === "done" ? "green" : g.status === "active" ? "" : "amber";
       const badgeTxt = g.status === "done" ? "COMPLETED" : g.status === "active" ? "ACTIVE" : "PENDING";
 
-      const stepsHtml = g.items.map(({ step: c, idx }) => {
-        const stepType = normalizeStepType(c.stepType, c.targetWeight, c.targetWaist);
-        const preset = STEP_PRESETS[stepType] || STEP_PRESETS.info;
-        const logs = (c.stepId && stepLogs[c.stepId]) ? stepLogs[c.stepId] : {};
-        const targetsHtml = renderStepTargets(c, stepType, logs);
+      const stepsHtml = g.items.length
+        ? g.items.map(({ step: c, idx }) => {
+            const stepType = normalizeStepType(c.stepType, c.targetWeight, c.targetWaist);
+            const preset = STEP_PRESETS[stepType] || STEP_PRESETS.info;
+            const logs = (c.stepId && stepLogs[c.stepId]) ? stepLogs[c.stepId] : {};
+            const targetsHtml = renderStepTargets(c, stepType, logs);
 
-        return `
-          <div class="cp-item ${c.status}">
-            <div class="cp-top">
-              <div>
-                <div class="cp-meta-row">
-                  ${c.stepId ? `<span class="cp-id-pill">${escapeHtml(c.stepId)}</span>` : ""}
-                  <span class="cp-type-pill ${stepType}">${preset.badge}</span>
+            return `
+              <div class="cp-item ${c.status}">
+                <div class="cp-top">
+                  <div>
+                    <div class="cp-meta-row">
+                      ${c.stepId ? `<span class="cp-id-pill">${escapeHtml(c.stepId)}</span>` : ""}
+                      <span class="cp-type-pill ${stepType}">${preset.badge}</span>
+                    </div>
+                    <div class="cp-title">${escapeHtml(c.title)}</div>
+                    <div class="cp-desc">${escapeHtml(c.desc)}</div>
+                    ${targetsHtml}
+                  </div>
+                  <span class="badge clickable ${c.status === "done" ? "green" : c.status === "active" ? "" : "amber"}"
+                        onclick="cycleChallengeStatus(${idx})" title="Tap to cycle status">
+                    ${c.status === "done" ? "COMPLETED" : c.status === "active" ? "ACTIVE" : "PENDING"}
+                  </span>
                 </div>
-                <div class="cp-title">${escapeHtml(c.title)}</div>
-                <div class="cp-desc">${escapeHtml(c.desc)}</div>
-                ${targetsHtml}
+                ${renderStepMeasuresSection(c, idx, logs)}
               </div>
-              <span class="badge clickable ${c.status === "done" ? "green" : c.status === "active" ? "" : "amber"}"
-                    onclick="cycleChallengeStatus(${idx})" title="Tap to cycle status">
-                ${c.status === "done" ? "COMPLETED" : c.status === "active" ? "ACTIVE" : "PENDING"}
-              </span>
-            </div>
-            ${renderStepMeasuresSection(c, idx, logs)}
-          </div>
-        `;
-      }).join("");
+            `;
+          }).join("")
+        : `<div class="hint" style="margin:0;">No steps yet. Click <strong>+ Add Step</strong> below to add your first step.</div>`;
 
       const inlineFormHtml = (currentMode === "real" && openAddStepCampaign === g.name)
         ? renderInlineAddStepForm(g.name)
@@ -2312,7 +2431,7 @@
     const active = getActiveStep();
     if (!active) { showToast("No active step — activate one in Campaigns first", "err"); return; }
     const stepType = normalizeStepType(active.stepType, active.targetWeight, active.targetWaist);
-    if (stepType !== "full_eval") { showToast(`Active step (${active.stepId}) does not accept strength tests`, "err"); return; }
+    if (!stepAccepts(stepType, "strength")) { showToast(`Active step (${active.stepId}) does not accept strength tests`, "err"); return; }
 
     const { lift, payload, res } = getStrengthFormResult();
     if (!res.valid) {
@@ -2377,7 +2496,7 @@
     const active = getActiveStep();
     if (!active) { showToast("No active step — activate one in Campaigns first", "err"); return; }
     const stepType = normalizeStepType(active.stepType, active.targetWeight, active.targetWaist);
-    if (stepType !== "full_eval") { showToast(`Active step (${active.stepId}) does not accept conditioning tests`, "err"); return; }
+    if (!stepAccepts(stepType, "aerobic")) { showToast(`Active step (${active.stepId}) does not accept aerobic tests`, "err"); return; }
 
     const avgWatts = toNum(document.getElementById("bikeAvgWatts").value);
     const avgHrTotal = toNum(document.getElementById("bikeAvgHr").value);
@@ -2451,7 +2570,7 @@
     const active = getActiveStep();
     if (!active) { showToast("No active step — activate one in Campaigns first", "err"); return; }
     const stepType = normalizeStepType(active.stepType, active.targetWeight, active.targetWaist);
-    if (stepType !== "full_eval") { showToast(`Active step (${active.stepId}) does not accept conditioning tests`, "err"); return; }
+    if (!stepAccepts(stepType, "anaerobic")) { showToast(`Active step (${active.stepId}) does not accept anaerobic tests`, "err"); return; }
 
     const model = document.getElementById("abModel").value;
     const wattsR1 = toNum(document.getElementById("abW1").value);
@@ -2504,15 +2623,15 @@
     const active = getActiveStep();
     if (!active) { showToast("No active step — activate one in Campaigns first", "err"); return; }
     const stepType = normalizeStepType(active.stepType, active.targetWeight, active.targetWaist);
-    if (stepType === "info") { showToast(`Active step (${active.stepId}) is informative only`, "err"); return; }
+    if (!stepAccepts(stepType, "weight")) { showToast(`Active step (${active.stepId}) does not accept weight entries`, "err"); return; }
 
     const weight = toNum(document.getElementById("logWeight").value);
     if (!weight) { showToast("Enter fasted weight in kg", "err"); return; }
-    const isWeightOnly = stepType === "weight";
-    const waist = isWeightOnly ? null : toNum(document.getElementById("logWaist").value);
-    const chest = isWeightOnly ? null : toNum(document.getElementById("logChest").value);
-    const arm = isWeightOnly ? null : toNum(document.getElementById("logArm").value);
-    const thigh = isWeightOnly ? null : toNum(document.getElementById("logThigh").value);
+    const includeTape = stepAccepts(stepType, "body");
+    const waist = includeTape ? toNum(document.getElementById("logWaist").value) : null;
+    const chest = includeTape ? toNum(document.getElementById("logChest").value) : null;
+    const arm = includeTape ? toNum(document.getElementById("logArm").value) : null;
+    const thigh = includeTape ? toNum(document.getElementById("logThigh").value) : null;
     const note = document.getElementById("logWeightNote").value.trim();
     const stepId = active.stepId;
 
@@ -2553,43 +2672,25 @@
     }
   }
 
-  async function createNewChallenge() {
+  function createNewChallenge() {
     const campaign = (document.getElementById("newChallengeName").value || "").trim();
-    const stepType = document.getElementById("newChallengeBaseType").value || "full_eval";
-    const title = (document.getElementById("newChallengeBaseTitle").value || "").trim() || "Checkpoint 1: Baseline";
-    const goal = (document.getElementById("newChallengeGoal").value || "").trim() || "Baseline measurements";
-    const s = document.getElementById("newChallengeStart").value;
-
     if (!campaign) { showToast("Enter a challenge name", "err"); return; }
-    if (realState.campaigns.some(c => (c.campaign || "").trim().toLowerCase() === campaign.toLowerCase())) {
+    const existsInSteps = realState.campaigns.some(c => (c.campaign || "").trim().toLowerCase() === campaign.toLowerCase());
+    const existsEmpty = (realState.emptyChallenges || []).some(n => String(n).trim().toLowerCase() === campaign.toLowerCase());
+    if (existsInSteps || existsEmpty) {
       showToast(`Challenge "${campaign}" already exists`, "err");
       return;
     }
 
-    const stepId = makeStepId(campaign, realState.campaigns);
-    const hasActive = realState.campaigns.some(c => c.status === "active");
-    const status = hasActive ? "pending" : "active";
-    const dates = shortDate(s);
-    const desc = dates ? `${dates} · ${goal}` : goal;
-
-    realState.campaigns.push({
-      stepId, campaign, title, stepType, goal, start: s, end: "", desc, status,
-      targetWeight: null, targetWaist: null, targets: {}
-    });
+    if (!Array.isArray(realState.emptyChallenges)) realState.emptyChallenges = [];
+    realState.emptyChallenges.push(campaign);
+    openAddStepCampaign = campaign;
     saveCache();
     document.getElementById("newChallengeName").value = "";
     toggleNewChallengeBox(false);
     renderAll();
-
-    if (getScriptUrl()) {
-      const ok = await postToAppsScript("addChallenge", {
-        stepId, campaign, title, stepType, goal, start: s, end: "", status,
-        targetWeight: null, targetWaist: null, targets: {}
-      });
-      if (ok) showToast(`Created "${campaign}" (${stepId}) ✓`, "ok");
-    } else {
-      showToast(`Created "${campaign}" locally (${stepId})`);
-    }
+    updateInlineStepFormUI();
+    showToast(`Challenge "${campaign}" created — now add its steps`, "ok");
   }
 
   async function submitInlineStep(campaign) {
@@ -2599,21 +2700,22 @@
     const goal = ((document.getElementById("inlineStepGoal") || {}).value || "").trim();
     const s = (document.getElementById("inlineStepStart") || {}).value || "";
     const e = (document.getElementById("inlineStepEnd") || {}).value || "";
-    const targetWeight = stepType === "info" ? null : toNum((document.getElementById("inlineTargetWeight") || {}).value);
-    const targetWaist = (stepType === "body" || stepType === "full_eval") ? toNum((document.getElementById("inlineTargetWaist") || {}).value) : null;
+    const targetWeight = stepAccepts(stepType, "weight") ? toNum((document.getElementById("inlineTargetWeight") || {}).value) : null;
+    const targetWaist = stepAccepts(stepType, "body") ? toNum((document.getElementById("inlineTargetWaist") || {}).value) : null;
 
     const targets = {};
-    if (stepType === "full_eval") {
-      const mapFields = [
-        ["bench", "inlineTgtBench"],
-        ["pullup", "inlineTgtPullup"],
-        ["bss", "inlineTgtBss"],
-        ["rdl", "inlineTgtRdl"],
-        ["aerobic", "inlineTgtAerobic"],
-        ["anaerobic", "inlineTgtAnaerobic"],
-        ["hrr60", "inlineTgtHrr60"]
-      ];
-      mapFields.forEach(([key, id]) => {
+    if (stepAccepts(stepType, "strength")) {
+      [["bench", "inlineTgtBench"], ["pullup", "inlineTgtPullup"], ["bss", "inlineTgtBss"], ["rdl", "inlineTgtRdl"]].forEach(([key, id]) => {
+        const val = toNum((document.getElementById(id) || {}).value);
+        if (val !== null) targets[key] = val;
+      });
+    }
+    if (stepAccepts(stepType, "aerobic")) {
+      const val = toNum((document.getElementById("inlineTgtAerobic") || {}).value);
+      if (val !== null) targets.aerobic = val;
+    }
+    if (stepAccepts(stepType, "anaerobic")) {
+      [["anaerobic", "inlineTgtAnaerobic"], ["hrr60", "inlineTgtHrr60"]].forEach(([key, id]) => {
         const val = toNum((document.getElementById(id) || {}).value);
         if (val !== null) targets[key] = val;
       });
@@ -2625,19 +2727,22 @@
       return;
     }
 
+    const hasActive = realState.campaigns.some(c => c.status === "active");
+    const status = hasActive ? "pending" : "active";
     const dates = [shortDate(s), shortDate(e)].filter(Boolean).join(" → ");
     const desc = dates ? `${dates} · ${goal}` : goal;
     realState.campaigns.push({
-      stepId, campaign, title, stepType, goal, start: s, end: e, desc, status: "pending",
+      stepId, campaign, title, stepType, goal, start: s, end: e, desc, status,
       targetWeight, targetWaist, targets
     });
+    realState.emptyChallenges = (realState.emptyChallenges || []).filter(n => String(n).trim().toLowerCase() !== campaign.toLowerCase());
     openAddStepCampaign = null;
     saveCache();
     renderAll();
 
     if (getScriptUrl()) {
       const ok = await postToAppsScript("addChallenge", {
-        stepId, campaign, title, stepType, goal, start: s, end: e, status: "pending",
+        stepId, campaign, title, stepType, goal, start: s, end: e, status,
         targetWeight, targetWaist, targets
       });
       if (ok) showToast(`Step ${stepId} saved to Google Sheets ✓`, "ok");
