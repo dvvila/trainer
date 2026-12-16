@@ -292,7 +292,15 @@
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn.secondary { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); }
     .btn.green { background: var(--accent-green); color: #05080d; }
+    .btn.danger { background: rgba(255, 82, 82, 0.12); color: #ff8a80; border: 1px solid rgba(255, 82, 82, 0.4); }
+    .btn.danger:hover { background: rgba(255, 82, 82, 0.24); color: #fff; }
     .btn.sm { padding: 7px 11px; font-size: 0.74rem; }
+    .btn-del-step {
+      background: transparent; border: 1px solid rgba(255, 82, 82, 0.28); color: var(--text-muted);
+      border-radius: 6px; padding: 2px 7px; font-size: 0.68rem; font-family: var(--font-mono);
+      cursor: pointer; line-height: 1.3;
+    }
+    .btn-del-step:hover { border-color: var(--accent-red); color: #ff8a80; background: rgba(255, 82, 82, 0.14); }
 
     .divider { height: 1px; background: var(--border); margin: 14px 0; }
     .hint { font-size: 0.74rem; color: var(--text-muted); margin-top: 6px; }
@@ -1395,80 +1403,31 @@
     } catch (_) {}
   }
 
-  // Build official profile snapshot by scanning COMPLETED (done) steps from latest backwards.
-  // Each parameter/test takes the most recent finalized value found across completed steps.
-  function computeOfficialSnapshot(data) {
-    if (currentMode === "sim") return data;
-
-    const doneSteps = (data.campaigns || []).filter(c => c.status === "done");
-    const stepLogs = data.stepLogs || {};
-    const doneStepIds = new Set(doneSteps.map(c => c.stepId).filter(Boolean));
-
-    const body = { weight: null, waist: null, chest: null, arm: null, thigh: null, lastDate: "" };
-    const metrics = {
-      bench: null,
-      pullup: null,
-      bss: null,
-      rdl: null,
-      aerobic: null,
-      anaerobic: null,
-      hrr60: null
-    };
-
-    // Walk backwards through completed steps to fill each missing field from most recent done step
-    for (let i = doneSteps.length - 1; i >= 0; i--) {
-      const step = doneSteps[i];
-      const logs = step.stepId ? stepLogs[step.stepId] : null;
-      if (!logs) continue;
-
-      if (logs.body) {
-        if (body.weight === null && toNum(logs.body.weight) !== null) {
-          body.weight = toNum(logs.body.weight);
-          if (!body.lastDate && logs.body.date) body.lastDate = logs.body.date;
-        }
-        if (body.waist === null && toNum(logs.body.waist) !== null) {
-          body.waist = toNum(logs.body.waist);
-          if (!body.lastDate && logs.body.date) body.lastDate = logs.body.date;
-        }
-        if (body.chest === null && toNum(logs.body.chest) !== null) body.chest = toNum(logs.body.chest);
-        if (body.arm === null && toNum(logs.body.arm) !== null) body.arm = toNum(logs.body.arm);
-        if (body.thigh === null && toNum(logs.body.thigh) !== null) body.thigh = toNum(logs.body.thigh);
-      }
-
-      ["bench", "pullup", "bss", "rdl", "aerobic", "anaerobic", "hrr60"].forEach(k => {
-        if (metrics[k] === null && logs[k]) {
-          metrics[k] = logs[k];
-        }
-      });
+  function parseTimestampMs(updatedAt, dateStr, rowOrder = 0) {
+    if (updatedAt) {
+      const iso = Date.parse(String(updatedAt).trim());
+      if (Number.isFinite(iso)) return iso;
     }
-
-    // Weight history for chart: standalone entries (no stepId) + entries belonging to completed steps
-    const officialWeightHistory = (data.weightHistory || []).filter(p => !p.stepId || doneStepIds.has(p.stepId));
-
-    // If no completed step has weight yet, fall back to latest standalone weight for baseline display
-    if (body.weight === null && officialWeightHistory.length) {
-      const lastStandalone = officialWeightHistory[officialWeightHistory.length - 1];
-      body.weight = toNum(lastStandalone.w);
-      body.lastDate = lastStandalone.date || "";
+    if (dateStr) {
+      const s = String(dateStr).trim();
+      const gviz = s.match(/^Date\((\d+),(\d+),(\d+)\)/);
+      if (gviz) return new Date(Number(gviz[1]), Number(gviz[2]), Number(gviz[3])).getTime() + rowOrder;
+      const dmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (dmy) return new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1])).getTime() + rowOrder;
+      const ymd = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (ymd) return new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3])).getTime() + rowOrder;
     }
-
-    return {
-      ...data,
-      body,
-      metrics,
-      weightHistory: officialWeightHistory
-    };
+    return rowOrder;
   }
 
   // =========================================================================
   // RENDER DASHBOARD, BENCHMARKS, RADAR & WEIGHT CHART
   // =========================================================================
   function renderAll() {
-    const rawData = getActiveData();
-    const data = computeOfficialSnapshot(rawData);
+    const data = getActiveData();
     const cfg = data.config || realState.config;
     const ev = AthleticEngineV2.evaluateAll(data);
-    const ctx = getActiveCampaignContext(rawData);
+    const ctx = getActiveCampaignContext(data);
 
     // Rank card, emblem & 7-tier progression bar
     const RANK_EMBLEMS = [
@@ -1518,26 +1477,26 @@
       banner.style.display = "none";
     }
 
-    // KPIs (strictly from completed steps snapshot)
-    document.getElementById("kpiPeso").textContent = data.body.weight !== null ? `${data.body.weight.toFixed(1)} kg` : "—";
+    // KPIs (latest saved measurements by date/timestamp)
+    document.getElementById("kpiPeso").textContent = data.body.weight !== null && data.body.weight !== undefined ? `${data.body.weight.toFixed(1)} kg` : "—";
     const firstLogged = data.weightHistory.find(p => !p.target);
     const refW = toNum(cfg.refWeight) ?? (firstLogged ? firstLogged.w : ev.bw);
     const refDate = cfg.refWeightDate || (firstLogged ? firstLogged.date : "base");
-    if (data.body.weight !== null) {
+    if (data.body.weight !== null && data.body.weight !== undefined) {
       const diff = (data.body.weight - refW).toFixed(1);
       document.getElementById("kpiPesoSub").textContent = `${diff >= 0 ? "+" + diff : diff} kg vs ${refDate} (${refW.toFixed(1)})`;
     } else {
-      document.getElementById("kpiPesoSub").textContent = "Complete a weight step to update";
+      document.getElementById("kpiPesoSub").textContent = "No weight logged yet";
     }
 
     const whtr = ev.tests.bodyComp.whtr;
     document.getElementById("kpiWhtr").textContent = whtr !== null ? whtr.toFixed(3) : "—";
-    document.getElementById("kpiCinturaSub").textContent = data.body.waist !== null
+    document.getElementById("kpiCinturaSub").textContent = data.body.waist !== null && data.body.waist !== undefined
       ? `${data.body.waist.toFixed(1)} / ${ev.heightCm} cm · Goal ≤ ${ctx.waistTarget} cm`
-      : `Pending completed waist · Goal ≤ ${ctx.waistTarget} cm`;
+      : `Pending waist · Goal ≤ ${ctx.waistTarget} cm`;
 
     document.getElementById("kpiPerim").textContent = `C:${data.body.chest ?? "—"} · A:${data.body.arm ?? "—"} · T:${data.body.thigh ?? "—"}`;
-    document.getElementById("kpiPerimSub").textContent = data.body.lastDate ? `Last completed: ${data.body.lastDate}` : "No completed body step yet";
+    document.getElementById("kpiPerimSub").textContent = data.body.lastDate ? `Last entry: ${data.body.lastDate}` : "No body entry yet";
 
     document.getElementById("kpiTargetLabel").textContent = `TARGET · ${ctx.campaignName.split(" ")[0]}`;
     if (ctx.weightMilestones.length) {
@@ -1568,7 +1527,7 @@
       ev.tests.hrr60.score
     ]);
     renderWeightChart(chartPoints);
-    renderCampaigns(rawData.campaigns, rawData.stepLogs || {}, rawData.emptyChallenges || []);
+    renderCampaigns(data.campaigns, data.stepLogs || {}, data.emptyChallenges || []);
     syncLabToActiveStep();
   }
 
@@ -1945,19 +1904,20 @@
 
     const todayShort = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit" });
     const todayFull = new Date().toLocaleDateString("en-GB");
+    const updatedAt = new Date().toISOString();
     const note = ch.title || ch.stepId;
 
     realState.body.weight = weight;
     realState.body.lastDate = todayFull;
 
     upsertWeightHistoryForStep(todayShort, weight, note, ch.stepId);
-    recordStepLog(ch.stepId, "body", { date: todayShort, weight, waist: null, chest: null, arm: null, thigh: null, note });
+    recordStepLog(ch.stepId, "body", { date: todayShort, weight, waist: null, chest: null, arm: null, thigh: null, note, updatedAt });
     saveCache();
     setMode("real");
     syncLabToActiveStep(true);
 
     if (getScriptUrl()) {
-      const ok = await postToAppsScript("addWeight", { weight, note, stepId: ch.stepId });
+      const ok = await postToAppsScript("addWeight", { weight, note, stepId: ch.stepId, updatedAt });
       if (ok) showToast(`Saved ${weight.toFixed(1)} kg to ${ch.stepId} ✓`, "ok");
     } else {
       showToast(`Saved ${weight.toFixed(1)} kg locally (${ch.stepId})`);
@@ -2274,10 +2234,13 @@
                     <div class="cp-desc">${escapeHtml(c.desc)}</div>
                     ${targetsHtml}
                   </div>
-                  <span class="badge clickable ${c.status === "done" ? "green" : c.status === "active" ? "" : "amber"}"
-                        onclick="cycleChallengeStatus(${idx})" title="Tap to cycle status">
-                    ${c.status === "done" ? "COMPLETED" : c.status === "active" ? "ACTIVE" : "PENDING"}
-                  </span>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                      <span class="badge clickable ${c.status === "done" ? "green" : c.status === "active" ? "" : "amber"}"
+                            onclick="cycleChallengeStatus(${idx})" title="Tap to cycle status">
+                        ${c.status === "done" ? "COMPLETED" : c.status === "active" ? "ACTIVE" : "PENDING"}
+                      </span>
+                      ${currentMode === "real" ? `<button class="btn-del-step" onclick="deleteStep(${idx})" title="Delete step">✕</button>` : ""}
+                    </div>
                 </div>
                 ${renderStepMeasuresSection(c, idx, logs)}
               </div>
@@ -2285,11 +2248,18 @@
           }).join("")
         : `<div class="hint" style="margin:0;">No steps yet. Click <strong>+ Add Step</strong> below to add your first step.</div>`;
 
+      const safeName = escapeHtml(g.name).replace(/'/g, "\\'");
       const inlineFormHtml = (currentMode === "real" && openAddStepCampaign === g.name)
         ? renderInlineAddStepForm(g.name)
         : "";
       const addBtnHtml = (currentMode === "real" && openAddStepCampaign !== g.name)
-        ? `<div class="ch-footer"><span class="ch-progress">${g.doneCount}/${g.total} steps completed</span><button class="btn sm secondary" onclick="toggleInlineAddStep('${escapeHtml(g.name).replace(/'/g, "\\'")}')">+ Add Step</button></div>`
+        ? `<div class="ch-footer">
+             <span class="ch-progress">${g.doneCount}/${g.total} steps completed</span>
+             <div style="display:flex; gap:8px; flex-wrap:wrap;">
+               <button class="btn sm danger" onclick="deleteChallenge('${safeName}')">Delete Challenge</button>
+               <button class="btn sm secondary" onclick="toggleInlineAddStep('${safeName}')">+ Add Step</button>
+             </div>
+           </div>`
         : "";
 
       return `
@@ -2440,7 +2410,8 @@
     }
     const stepId = active.stepId;
     const testBw = realState.body.weight || 82.5;
-    const savedPayload = { ...payload, bodyweight: testBw };
+    const updatedAt = new Date().toISOString();
+    const savedPayload = { ...payload, bodyweight: testBw, updatedAt };
     realState.metrics[lift] = savedPayload;
     recordStepLog(stepId, lift, savedPayload);
     saveCache();
@@ -2458,7 +2429,8 @@
         meta: lift === "pullup"
           ? { addedWeightKg: payload.addedWeightKg, assistanceKg: payload.assistanceKg }
           : (lift === "rdl" ? { mode: payload.mode } : null),
-        stepId
+        stepId,
+        updatedAt
       });
       if (ok) showToast(`Strength test saved to ${stepId} (${res.score.toFixed(1)} pts) ✓`, "ok");
     } else {
@@ -2503,13 +2475,14 @@
     const avgHrFirstHalf = toNum(document.getElementById("bikeHr1").value);
     const avgHrSecondHalf = toNum(document.getElementById("bikeHr2").value);
     const testBw = realState.body.weight || 82.5;
+    const updatedAt = new Date().toISOString();
     const res = AthleticEngineV2.evaluateAerobic(
       { avgWatts, avgHrTotal, avgHrFirstHalf, avgHrSecondHalf },
       testBw,
       realState.config.restingHr || 58
     );
     const stepId = active.stepId;
-    const aeroPayload = { avgWatts, avgHrTotal, avgHrFirstHalf, avgHrSecondHalf, bodyweight: testBw };
+    const aeroPayload = { avgWatts, avgHrTotal, avgHrFirstHalf, avgHrSecondHalf, bodyweight: testBw, updatedAt };
     realState.metrics.aerobic = aeroPayload;
     if (res.valid) recordStepLog(stepId, "aerobic", aeroPayload);
     saveCache();
@@ -2528,7 +2501,8 @@
         hrFirstHalf: avgHrFirstHalf,
         hrSecondHalf: avgHrSecondHalf,
         bodyweight: testBw,
-        stepId
+        stepId,
+        updatedAt
       });
       if (ok) showToast(`BikeErg saved to ${stepId} (${res.score.toFixed(1)} pts) ✓`, "ok");
     } else {
@@ -2580,19 +2554,21 @@
     const hrAfter60s = toNum(document.getElementById("hrrPost60").value);
 
     const testBw = realState.body.weight || 82.5;
+    const updatedAt = new Date().toISOString();
     const hrMax = AthleticEngineV2.computeHrMax(realState.config.age ?? 32, realState.config.sustained5sPeakHr).hrMax;
     const an = AthleticEngineV2.evaluateAnaerobic({ model, wattsR1, wattsR2, wattsR3 }, testBw);
     const hr = AthleticEngineV2.evaluateHRR60({ peakHrR3, hrAfter60s }, hrMax);
     const stepId = active.stepId;
 
     if (an.status !== "pending") {
-      const anPayload = { model, wattsR1, wattsR2, wattsR3, bodyweight: testBw };
+      const anPayload = { model, wattsR1, wattsR2, wattsR3, bodyweight: testBw, updatedAt };
       realState.metrics.anaerobic = anPayload;
       if (an.valid) recordStepLog(stepId, "anaerobic", anPayload);
     }
     if (hr.status !== "pending") {
-      realState.metrics.hrr60 = { peakHrR3, hrAfter60s };
-      if (hr.valid) recordStepLog(stepId, "hrr60", { peakHrR3, hrAfter60s });
+      const hrPayload = { peakHrR3, hrAfter60s, updatedAt };
+      realState.metrics.hrr60 = hrPayload;
+      if (hr.valid) recordStepLog(stepId, "hrr60", hrPayload);
     }
     saveCache();
     setMode("real");
@@ -2611,7 +2587,8 @@
         peakHrR3,
         hrAfter60s,
         bodyweight: testBw,
-        stepId
+        stepId,
+        updatedAt
       });
       if (ok) showToast(`AirBike & HRR-60s saved to ${stepId} ✓`, "ok");
     } else {
@@ -2637,6 +2614,7 @@
 
     const todayShort = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit" });
     const todayFull = new Date().toLocaleDateString("en-GB");
+    const updatedAt = new Date().toISOString();
 
     realState.body.weight = weight;
     realState.body.lastDate = todayFull;
@@ -2646,12 +2624,12 @@
     if (thigh) realState.body.thigh = thigh;
 
     upsertWeightHistoryForStep(todayShort, weight, note || active.title || "Fasted", stepId);
-    recordStepLog(stepId, "body", { date: todayShort, weight, waist, chest, arm, thigh, note });
+    recordStepLog(stepId, "body", { date: todayShort, weight, waist, chest, arm, thigh, note, updatedAt });
     saveCache();
     setMode("real");
 
     if (getScriptUrl()) {
-      const ok = await postToAppsScript("addWeight", { weight, waist, chest, arm, thigh, note, stepId });
+      const ok = await postToAppsScript("addWeight", { weight, waist, chest, arm, thigh, note, stepId, updatedAt });
       if (ok) showToast(`Saved to ${stepId} ✓`, "ok");
     } else {
       showToast(`Saved locally to ${stepId}`);
@@ -2669,6 +2647,53 @@
     if (getScriptUrl()) {
       const ok = await postToAppsScript("updateChallengeStatus", { stepId: ch.stepId, title: ch.title, status: ch.status });
       if (ok) showToast(`Status updated in Sheets (${ch.status})`, "ok");
+    }
+  }
+
+  async function deleteStep(idx) {
+    const ch = realState.campaigns[idx];
+    if (!ch) return;
+    if (!confirm(`Delete step "${ch.title}" (${ch.stepId})?`)) return;
+
+    const removed = realState.campaigns.splice(idx, 1)[0];
+    if (removed && removed.stepId && realState.stepLogs) {
+      delete realState.stepLogs[removed.stepId];
+    }
+    saveCache();
+    renderAll();
+
+    if (getScriptUrl()) {
+      const ok = await postToAppsScript("deleteChallengeStep", { stepId: removed.stepId, title: removed.title });
+      if (ok) showToast(`Deleted step ${removed.stepId} ✓`, "ok");
+    } else {
+      showToast(`Deleted step ${removed.stepId} locally`);
+    }
+  }
+
+  async function deleteChallenge(campaignName) {
+    if (!campaignName) return;
+    const count = realState.campaigns.filter(c => (c.campaign || "General").trim().toLowerCase() === campaignName.trim().toLowerCase()).length;
+    if (!confirm(`Delete challenge "${campaignName}"${count ? ` and its ${count} step(s)` : ""}?`)) return;
+
+    const key = campaignName.trim().toLowerCase();
+    realState.campaigns.forEach(c => {
+      if ((c.campaign || "General").trim().toLowerCase() === key && c.stepId && realState.stepLogs) {
+        delete realState.stepLogs[c.stepId];
+      }
+    });
+    realState.campaigns = realState.campaigns.filter(c => (c.campaign || "General").trim().toLowerCase() !== key);
+    realState.emptyChallenges = (realState.emptyChallenges || []).filter(n => String(n).trim().toLowerCase() !== key);
+    if (openAddStepCampaign && openAddStepCampaign.trim().toLowerCase() === key) {
+      openAddStepCampaign = null;
+    }
+    saveCache();
+    renderAll();
+
+    if (count > 0 && getScriptUrl()) {
+      const ok = await postToAppsScript("deleteChallenge", { campaign: campaignName });
+      if (ok) showToast(`Deleted challenge "${campaignName}" ✓`, "ok");
+    } else {
+      showToast(`Deleted challenge "${campaignName}"`);
     }
   }
 
@@ -2828,20 +2853,33 @@
     // Rebuild per-step attached logs on sync
     realState.stepLogs = {};
 
-    // 2. Peso_Medidas
+    // 2. Peso_Medidas (pick latest value per body field by Updated_At / Date timestamp)
     const pesoHeaders = buildHeaderIndex(headers.Peso_Medidas);
     const pesoStepIdx = pesoHeaders.step_id !== undefined ? pesoHeaders.step_id : 9;
-    const pesoRows = tabs.Peso_Medidas || [];
-    const validWeights = pesoRows.filter(r => r[0] && toNum(r[2]) !== null);
-    if (validWeights.length) {
-      const last = validWeights[validWeights.length - 1];
+    const pesoUpdIdx = pesoHeaders.updated_at !== undefined ? pesoHeaders.updated_at : 10;
+    const pesoRows = (tabs.Peso_Medidas || [])
+      .map((r, rowIdx) => ({ r, ts: parseTimestampMs(r[pesoUpdIdx], r[0], rowIdx) }))
+      .filter(x => x.r[0] && toNum(x.r[2]) !== null)
+      .sort((a, b) => a.ts - b.ts);
+
+    if (pesoRows.length) {
+      const last = pesoRows[pesoRows.length - 1].r;
       realState.body.weight = toNum(last[2]);
       realState.body.lastDate = String(last[0]);
-      if (toNum(last[5]) !== null) realState.body.waist = toNum(last[5]);
-      if (toNum(last[6]) !== null) realState.body.chest = toNum(last[6]);
-      if (toNum(last[7]) !== null) realState.body.arm = toNum(last[7]);
-      if (toNum(last[8]) !== null) realState.body.thigh = toNum(last[8]);
-      realState.weightHistory = validWeights.map(r => {
+      // For each optional circumference, pick the most recent non-null measurement by timestamp
+      const latestCol = colIdx => {
+        for (let i = pesoRows.length - 1; i >= 0; i--) {
+          const v = toNum(pesoRows[i].r[colIdx]);
+          if (v !== null) return v;
+        }
+        return null;
+      };
+      const wVal = latestCol(5); if (wVal !== null) realState.body.waist = wVal;
+      const cVal = latestCol(6); if (cVal !== null) realState.body.chest = cVal;
+      const aVal = latestCol(7); if (aVal !== null) realState.body.arm = aVal;
+      const tVal = latestCol(8); if (tVal !== null) realState.body.thigh = tVal;
+
+      realState.weightHistory = pesoRows.map(({ r }) => {
         const sid = r[pesoStepIdx] ? String(r[pesoStepIdx]).trim() : "";
         if (sid) {
           recordStepLog(sid, "body", {
@@ -2851,19 +2889,24 @@
             chest: toNum(r[6]),
             arm: toNum(r[7]),
             thigh: toNum(r[8]),
-            note: r[1] ? String(r[1]) : ""
+            note: r[1] ? String(r[1]) : "",
+            updatedAt: r[pesoUpdIdx] ? String(r[pesoUpdIdx]) : ""
           });
         }
         return { date: shortDate(r[0]), w: toNum(r[2]), label: r[1] ? String(r[1]) : "", stepId: sid };
       });
     }
 
-    // 3. Fuerza_Control
+    // 3. Fuerza_Control (pick latest test per lift by Updated_At / Date timestamp)
     const fuerzaHeaders = buildHeaderIndex(headers.Fuerza_Control);
     const fuerzaStepIdx = fuerzaHeaders.step_id !== undefined ? fuerzaHeaders.step_id : 10;
     const fuerzaBwIdx = fuerzaHeaders.bodyweight_kg !== undefined ? fuerzaHeaders.bodyweight_kg : 2;
-    const fuerzaRows = tabs.Fuerza_Control || [];
-    fuerzaRows.forEach(r => {
+    const fuerzaUpdIdx = fuerzaHeaders.updated_at !== undefined ? fuerzaHeaders.updated_at : 11;
+    const fuerzaRows = (tabs.Fuerza_Control || [])
+      .map((r, rowIdx) => ({ r, ts: parseTimestampMs(r[fuerzaUpdIdx], r[0], rowIdx) }))
+      .sort((a, b) => a.ts - b.ts);
+
+    fuerzaRows.forEach(({ r }) => {
       const testBw = toNum(r[fuerzaBwIdx]);
       const lift = String(r[3] || "").toLowerCase();
       const load = toNum(r[4]);
@@ -2873,9 +2916,10 @@
       let meta = {};
       try { if (r[9]) meta = JSON.parse(String(r[9])); } catch (_) {}
       const sid = r[fuerzaStepIdx] ? String(r[fuerzaStepIdx]).trim() : "";
+      const updatedAt = r[fuerzaUpdIdx] ? String(r[fuerzaUpdIdx]) : "";
 
       if (lift.includes("bench") || lift.includes("pecho")) {
-        const val = { totalLoadKg: load, cleanReps: reps, bodyweight: testBw };
+        const val = { totalLoadKg: load, cleanReps: reps, bodyweight: testBw, updatedAt };
         realState.metrics.bench = val;
         if (sid) recordStepLog(sid, "bench", val);
       } else if (lift.includes("pullup") || lift.includes("pull-up") || lift.includes("dominada")) {
@@ -2883,37 +2927,44 @@
           addedWeightKg: toNum(meta.addedWeightKg) || 0,
           assistanceKg: toNum(meta.assistanceKg) || 0,
           cleanReps: reps,
-          bodyweight: testBw
+          bodyweight: testBw,
+          updatedAt
         };
         realState.metrics.pullup = val;
         if (sid) recordStepLog(sid, "pullup", val);
       } else if (lift.includes("bss") || lift.includes("bulgarian")) {
-        const val = { totalLoadKg: load, repsLeft: rL, repsRight: rR, bodyweight: testBw };
+        const val = { totalLoadKg: load, repsLeft: rL, repsRight: rR, bodyweight: testBw, updatedAt };
         realState.metrics.bss = val;
         if (sid) recordStepLog(sid, "bss", val);
       } else if (lift.includes("rdl") || lift.includes("romanian")) {
-        const val = { totalLoadKg: load, cleanReps: reps, mode: meta.mode === "trap_bar" ? "trap_bar" : "dumbbell", bodyweight: testBw };
+        const val = { totalLoadKg: load, cleanReps: reps, mode: meta.mode === "trap_bar" ? "trap_bar" : "dumbbell", bodyweight: testBw, updatedAt };
         realState.metrics.rdl = val;
         if (sid) recordStepLog(sid, "rdl", val);
       }
     });
 
-    // 4. Conditioning
+    // 4. Conditioning (pick latest test per protocol by Updated_At / Date timestamp)
     const condHeaders = buildHeaderIndex(headers.Conditioning);
     const condStepIdx = condHeaders.step_id !== undefined ? condHeaders.step_id : 12;
     const condBwIdx = condHeaders.bodyweight_kg !== undefined ? condHeaders.bodyweight_kg : 13;
-    const condRows = tabs.Conditioning || [];
-    condRows.forEach(r => {
+    const condUpdIdx = condHeaders.updated_at !== undefined ? condHeaders.updated_at : 14;
+    const condRows = (tabs.Conditioning || [])
+      .map((r, rowIdx) => ({ r, ts: parseTimestampMs(r[condUpdIdx], r[0], rowIdx) }))
+      .sort((a, b) => a.ts - b.ts);
+
+    condRows.forEach(({ r }) => {
       const proto = String(r[2] || "").toLowerCase();
       const sid = r[condStepIdx] ? String(r[condStepIdx]).trim() : "";
       const testBw = toNum(r[condBwIdx]);
+      const updatedAt = r[condUpdIdx] ? String(r[condUpdIdx]) : "";
       if (proto.includes("bikeerg") || proto.includes("45 min")) {
         const val = {
           avgWatts: toNum(r[4]),
           avgHrTotal: toNum(r[7]),
           avgHrFirstHalf: toNum(r[8]),
           avgHrSecondHalf: toNum(r[9]),
-          bodyweight: testBw
+          bodyweight: testBw,
+          updatedAt
         };
         realState.metrics.aerobic = val;
         if (sid) recordStepLog(sid, "aerobic", val);
@@ -2924,13 +2975,14 @@
             wattsR1: toNum(r[4]),
             wattsR2: toNum(r[5]),
             wattsR3: toNum(r[6]),
-            bodyweight: testBw
+            bodyweight: testBw,
+            updatedAt
           };
           realState.metrics.anaerobic = val;
           if (sid) recordStepLog(sid, "anaerobic", val);
         }
         if (toNum(r[10]) !== null && toNum(r[11]) !== null) {
-          const val = { peakHrR3: toNum(r[10]), hrAfter60s: toNum(r[11]) };
+          const val = { peakHrR3: toNum(r[10]), hrAfter60s: toNum(r[11]), updatedAt };
           realState.metrics.hrr60 = val;
           if (sid) recordStepLog(sid, "hrr60", val);
         }
