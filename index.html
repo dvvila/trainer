@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Operation Winter — Performance Lab</title>
+  <title>Athletic Evaluation Engine V2 — Performance Lab</title>
   <style>
     :root {
       --bg-base: #090d14;
@@ -95,12 +95,30 @@
     .badge.green { background: rgba(0, 230, 118, 0.12); color: var(--accent-green); border-color: rgba(0, 230, 118, 0.3); }
     .badge.amber { background: rgba(255, 171, 0, 0.12); color: var(--accent-amber); border-color: rgba(255, 171, 0, 0.3); }
     .badge.red { background: rgba(255, 82, 82, 0.12); color: var(--accent-red); border-color: rgba(255, 82, 82, 0.3); }
+    .badge.purple { background: rgba(179, 136, 255, 0.14); color: var(--accent-purple); border-color: rgba(179, 136, 255, 0.35); }
     .badge.clickable { cursor: pointer; user-select: none; }
     .badge.clickable:hover { filter: brightness(1.2); }
 
-    /* RPG Rank Card */
+    /* Alert banners */
+    .alert-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-family: var(--font-mono);
+      border: 1px solid var(--accent-amber);
+      background: rgba(255, 171, 0, 0.1);
+      color: #ffd580;
+    }
+    .alert-box.red {
+      border-color: var(--accent-red);
+      background: rgba(255, 82, 82, 0.1);
+      color: #ffb3b3;
+    }
+
+    /* Athletic Rank Card */
     .rpg-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    @media (min-width: 680px) { .rpg-grid { grid-template-columns: 1.2fr 1fr; } }
+    @media (min-width: 680px) { .rpg-grid { grid-template-columns: 1.25fr 1fr; } }
 
     .rank-box {
       background: linear-gradient(135deg, #131c2b 0%, #0d131f 100%);
@@ -121,26 +139,32 @@
     .rank-emblem-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .rank-label { font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); text-transform: uppercase; }
     .rank-name { font-size: 1.35rem; font-weight: 800; color: var(--accent-cyan); letter-spacing: 0.03em; line-height: 1.15; }
+    .rank-profile { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
     .xp-pill {
       font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700;
       background: rgba(0, 230, 118, 0.14); color: var(--accent-green);
       padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(0, 230, 118, 0.35);
       white-space: nowrap;
     }
-    .xp-bar-bg { width: 100%; height: 10px; background: #090d14; border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+    .xp-bar-bg { position: relative; width: 100%; height: 12px; background: #090d14; border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
     .xp-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green)); transition: width 0.5s ease; }
+    .tier-ticks {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
+      font-size: 0.58rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: 5px; text-align: center;
+    }
+    .tier-ticks span.active-tier { color: var(--accent-cyan); font-weight: 700; }
     .pillars-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
     .pillar-item { background: rgba(9, 13, 20, 0.65); padding: 8px; border-radius: 8px; border: 1px solid var(--border); text-align: center; }
-    .pillar-item span { display: block; font-size: 0.68rem; color: var(--text-muted); }
+    .pillar-item.blocking { border-color: var(--accent-amber); background: rgba(255, 171, 0, 0.08); }
+    .pillar-item span { display: block; font-size: 0.65rem; color: var(--text-muted); }
     .pillar-item strong { font-family: var(--font-mono); font-size: 0.92rem; color: var(--text-main); }
 
     /* KPIs */
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    @media (min-width: 600px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
     .kpi { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 11px; }
-    .kpi-label { font-size: 0.72rem; color: var(--text-muted); }
-    .kpi-val { font-size: 1.25rem; font-weight: 800; font-family: var(--font-mono); margin: 3px 0; }
-    .kpi-sub { font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); }
+    .kpi-label { font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); }
+    .kpi-val { font-size: 1.2rem; font-weight: 800; font-family: var(--font-mono); margin: 3px 0; }
+    .kpi-sub { font-size: 0.69rem; color: var(--text-muted); font-family: var(--font-mono); }
 
     /* Charts */
     .charts-two { display: grid; grid-template-columns: 1fr; gap: 14px; }
@@ -150,23 +174,25 @@
     /* Discipline Bars */
     .disc-list { display: grid; gap: 12px; }
     .disc-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-    .disc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
-    .disc-name { font-weight: 700; font-size: 0.9rem; }
-    .disc-val { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-cyan); font-weight: 700; }
+    .disc-item.invalid { border-color: rgba(255, 82, 82, 0.55); }
+    .disc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .disc-name { font-weight: 700; font-size: 0.88rem; }
+    .disc-val { font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent-cyan); font-weight: 700; }
 
-    .bar-wrap { position: relative; height: 14px; background: #090d14; border-radius: 99px; border: 1px solid var(--border); margin: 14px 0 8px; }
+    .bar-wrap { position: relative; height: 14px; background: #090d14; border-radius: 99px; border: 1px solid var(--border); margin: 16px 0 8px; }
     .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #0091ea, var(--accent-cyan)); transition: width 0.45s ease; }
     .bar-fill.good { background: linear-gradient(90deg, #00b0ff, var(--accent-green)); }
     .bar-fill.elite { background: linear-gradient(90deg, var(--accent-green), var(--accent-purple)); }
+    .bar-fill.invalid { background: var(--accent-red); }
 
     .marker {
-      position: absolute; top: -6px; bottom: -6px; width: 2px; background: rgba(255,255,255,0.45);
+      position: absolute; top: -6px; bottom: -6px; width: 2px; background: rgba(255,255,255,0.4);
     }
     .marker-tag {
       position: absolute; top: -15px; transform: translateX(-50%);
-      font-size: 0.58rem; font-family: var(--font-mono); color: var(--text-muted); white-space: nowrap;
+      font-size: 0.56rem; font-family: var(--font-mono); color: var(--text-muted); white-space: nowrap;
     }
-    .disc-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 0.73rem; color: var(--text-muted); }
+    .disc-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.72rem; color: var(--text-muted); }
 
     /* Campaigns / Challenges */
     .checkpoint-list { display: grid; gap: 10px; }
@@ -184,15 +210,17 @@
     @media (min-width: 600px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
     .form-grid-3 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (min-width: 600px) { .form-grid-3 { grid-template-columns: repeat(3, 1fr); } }
-    label { display: block; font-size: 0.74rem; color: var(--text-muted); margin-bottom: 4px; font-family: var(--font-mono); }
+    .form-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 600px) { .form-grid-4 { grid-template-columns: repeat(4, 1fr); } }
+    label { display: block; font-size: 0.73rem; color: var(--text-muted); margin-bottom: 4px; font-family: var(--font-mono); }
     input, select {
       width: 100%; background: #090d14; border: 1px solid var(--border); color: var(--text-main);
-      padding: 9px 11px; border-radius: 8px; font-size: 0.88rem; font-family: var(--font-mono);
+      padding: 9px 11px; border-radius: 8px; font-size: 0.86rem; font-family: var(--font-mono);
     }
     input:focus, select:focus { outline: none; border-color: var(--accent-cyan); }
     .btn {
       background: var(--accent-cyan); color: #05080d; border: none; border-radius: 8px;
-      padding: 10px 14px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+      padding: 10px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer;
       font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.03em;
     }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -202,6 +230,13 @@
 
     .divider { height: 1px; background: var(--border); margin: 14px 0; }
     .hint { font-size: 0.74rem; color: var(--text-muted); margin-top: 6px; }
+    .live-out {
+      background: #090d14; border: 1px solid var(--border); border-radius: 8px;
+      padding: 9px 11px; font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-green);
+    }
+    .live-out.invalid { border-color: var(--accent-red); color: #ffb3b3; }
+    .live-out.warn { border-color: var(--accent-amber); color: #ffd580; }
+
     details.setup-guide {
       margin-top: 12px; background: #090d14; border: 1px solid var(--border);
       border-radius: 10px; padding: 10px 12px; font-size: 0.76rem; color: var(--text-muted);
@@ -251,7 +286,7 @@
   <div class="brand">
     <div class="pulse-dot" id="statusDot"></div>
     <div>
-      <h1>Performance Lab</h1>
+      <h1>Athletic Eval Engine V2</h1>
       <span id="headerSub">MODE: LIVE DATA · LOCAL</span>
     </div>
   </div>
@@ -266,51 +301,58 @@
   <section id="tab-resumen" class="tab-view active">
     <div class="card">
       <div class="card-header">
-        <span class="card-title">RPG Athlete Sheet &amp; Telemetry</span>
-        <span class="badge" id="archetypeBadge">CALIBRATING BASELINE</span>
+        <span class="card-title">Athletic Evaluation Engine (V2)</span>
+        <span class="badge" id="hrMaxBadge">HR_MAX: 186 BPM</span>
       </div>
       <div class="rpg-grid">
         <div class="rank-box">
           <div class="rank-top">
             <div class="rank-identity">
               <div class="rank-emblem-wrap" id="rankEmblemWrap">
-                <img id="rankEmblem" src="emblems/contender-1.svg" alt="Contender I Emblem" />
+                <img id="rankEmblem" src="emblems/untrained.svg" alt="Untrained Emblem" />
               </div>
               <div>
-                <div class="rank-label">Current System Rank</div>
-                <div class="rank-name" id="rankName">CONTENDER I</div>
+                <div class="rank-label">Official Athletic Tier</div>
+                <div class="rank-name" id="rankName">UNTRAINED</div>
+                <div class="rank-profile" id="rankProfile">Detrained or baseline starting point.</div>
               </div>
             </div>
-            <div class="xp-pill" id="xpValue">28 / 100 XP</div>
+            <div class="xp-pill" id="xpValue">0.0 / 100</div>
           </div>
           <div>
-            <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBar" style="width: 28%;"></div></div>
-            <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); font-family:var(--font-mono); margin-top:4px;">
-              <span>UNTRAINED</span><span>CONTENDER (20)</span><span>ATHLETE (50)</span><span>ELITE (80)</span>
+            <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBar" style="width: 0%;"></div></div>
+            <div class="tier-ticks" id="tierTicks">
+              <span>Untr.<br>0</span>
+              <span>Act II<br>30</span>
+              <span>Act I<br>45</span>
+              <span>Ath II<br>60</span>
+              <span>Ath I<br>73</span>
+              <span>Elt II<br>85</span>
+              <span>Elt I<br>93</span>
             </div>
           </div>
           <div class="pillars-mini">
-            <div class="pillar-item"><span>STRENGTH (40%)</span><strong id="pFuerza">--</strong></div>
-            <div class="pillar-item"><span>ENGINE (40%)</span><strong id="pMotor">--</strong></div>
-            <div class="pillar-item"><span>COMPOSITION (20%)</span><strong id="pComp">42%</strong></div>
+            <div class="pillar-item" id="boxPillarStrength"><span>STRENGTH (40%)</span><strong id="pStrength">0.0</strong></div>
+            <div class="pillar-item" id="boxPillarCond"><span>CONDITIONING (45%)</span><strong id="pCond">0.0</strong></div>
+            <div class="pillar-item" id="boxPillarComp"><span>BODY COMP (15%)</span><strong id="pComp">0.0</strong></div>
           </div>
         </div>
 
-        <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr);">
+        <div class="kpi-grid">
           <div class="kpi">
-            <div class="kpi-label">CURRENT WEIGHT</div>
+            <div class="kpi-label">FASTED WEIGHT</div>
             <div class="kpi-val" id="kpiPeso">82.5 kg</div>
             <div class="kpi-sub" id="kpiPesoSub">+2.7 kg vs 27/11</div>
           </div>
           <div class="kpi">
-            <div class="kpi-label">OFFICIAL WAIST</div>
-            <div class="kpi-val" id="kpiCintura">95.0 cm</div>
-            <div class="kpi-sub" id="kpiCinturaSub">Block goal: ≤ 90 cm</div>
+            <div class="kpi-label">WAIST-TO-HEIGHT (WHtR)</div>
+            <div class="kpi-val" id="kpiWhtr">0.546</div>
+            <div class="kpi-sub" id="kpiCinturaSub">95.0 / 174 cm · Goal ≤ 87 cm</div>
           </div>
           <div class="kpi">
-            <div class="kpi-label">UPPER / LOWER MEASUREMENTS</div>
-            <div class="kpi-val" style="font-size:1rem;" id="kpiPerim">C:101 · A:37 · T:56</div>
-            <div class="kpi-sub" id="kpiPerimSub">Baseline 14/12/2026</div>
+            <div class="kpi-label">TREND MEASURES (UNSCORED)</div>
+            <div class="kpi-val" style="font-size:0.95rem;" id="kpiPerim">C:101 · A:37 · T:56</div>
+            <div class="kpi-sub" id="kpiPerimSub">Last entry: 14/12/2026</div>
           </div>
           <div class="kpi">
             <div class="kpi-label" id="kpiTargetLabel">CAMPAIGN TARGET</div>
@@ -319,15 +361,16 @@
           </div>
         </div>
       </div>
+      <div id="bottleneckBanner" class="alert-box" style="display:none;"></div>
     </div>
 
     <div class="charts-two">
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Capability Radar (6 Axes)</span>
-          <span class="badge">BASE vs CURRENT</span>
+          <span class="card-title">Capability Radar (7 Objective Tests)</span>
+          <span class="badge">0–100 SCALE</span>
         </div>
-        <svg id="radarSvg" class="chart-svg" viewBox="0 0 340 290"></svg>
+        <svg id="radarSvg" class="chart-svg" viewBox="0 0 340 295"></svg>
       </div>
 
       <div class="card">
@@ -335,17 +378,17 @@
           <span class="card-title" id="weightChartTitle">Weight Trajectory</span>
           <span class="badge green" id="weightChartBadge">GOAL 77.0 KG</span>
         </div>
-        <svg id="weightSvg" class="chart-svg" viewBox="0 0 340 290"></svg>
+        <svg id="weightSvg" class="chart-svg" viewBox="0 0 340 295"></svg>
       </div>
     </div>
   </section>
 
-  <!-- TAB 2: DISCIPLINES & BENCHMARKS -->
+  <!-- TAB 2: BENCHMARKS & PROTOCOL DIAGNOSTICS -->
   <section id="tab-disciplinas" class="tab-view">
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Performance Benchmarks (AVG · Good · Elite)</span>
-        <span class="badge">OFFICIAL QUARTET + POLAR</span>
+        <span class="card-title">Objective Benchmarks &amp; Validity Gates</span>
+        <span class="badge">W/KG · KG/BW · ECG · WHtR</span>
       </div>
       <div class="disc-list" id="disciplinesContainer"></div>
     </div>
@@ -369,7 +412,7 @@
       <div class="form-grid">
         <div>
           <label>Campaign / Block</label>
-          <input type="text" id="newChCampaign" placeholder="e.g. CH-02 Winter Lean Bulk" />
+          <input type="text" id="newChCampaign" placeholder="e.g. CH-02 Spring Strength Block" />
         </div>
         <div>
           <label>Challenge / Milestone Name *</label>
@@ -377,7 +420,7 @@
         </div>
         <div style="grid-column: 1 / -1;">
           <label>Primary Goal *</label>
-          <input type="text" id="newChGoal" placeholder="e.g. Lean gain to 79.5 kg (+0.25/wk)" />
+          <input type="text" id="newChGoal" placeholder="e.g. Reach Athlete II (>= 60 pts, all pillars >= 45)" />
         </div>
         <div>
           <label>Start Date</label>
@@ -389,11 +432,11 @@
         </div>
         <div>
           <label>Target Weight (kg, optional)</label>
-          <input type="number" id="newChTargetWeight" step="0.1" placeholder="e.g. 79.5" />
+          <input type="number" id="newChTargetWeight" step="0.1" placeholder="e.g. 77.0" />
         </div>
         <div>
           <label>Target Waist (cm, optional)</label>
-          <input type="number" id="newChTargetWaist" step="0.5" placeholder="e.g. 88" />
+          <input type="number" id="newChTargetWaist" step="0.5" placeholder="e.g. 85" />
         </div>
       </div>
       <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
@@ -402,136 +445,235 @@
     </div>
   </section>
 
-  <!-- TAB 4: LAB & SYNC + REST TIMER -->
+  <!-- TAB 4: LAB & PROTOCOL LOGGERS -->
   <section id="tab-lab" class="tab-view">
+    <!-- Protocol Rest Timer -->
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Gym HUD — Rest Timer</span>
+        <span class="card-title">Gym HUD — Protocol Timer</span>
         <span class="badge">TEST DAY</span>
       </div>
       <div class="timer-box">
         <div>
-          <div style="font-size:0.72rem; color:var(--text-muted); font-family:var(--font-mono);" id="timerLabel">READY FOR SET</div>
+          <div style="font-size:0.72rem; color:var(--text-muted); font-family:var(--font-mono);" id="timerLabel">READY FOR TEST</div>
           <div class="timer-display" id="timerDisplay">03:00</div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn secondary" onclick="startTimer(60, 'ROUND REST / 60S HRR')">60s Box/HRR</button>
-          <button class="btn secondary" onclick="startTimer(90, 'BETWEEN LEGS (BULGARIANS)')">90s Legs</button>
-          <button class="btn" onclick="startTimer(180, 'STRENGTH REST RIR 1')">3:00 Strength</button>
+          <button class="btn secondary" onclick="startTimer(60, '60S PASSIVE REST / HRR-60S')">60s HRR/Rest</button>
+          <button class="btn secondary" onclick="startTimer(90, '90S UNILATERAL REST (BSS)')">90s BSS</button>
+          <button class="btn" onclick="startTimer(180, '3:00 STRENGTH REST')">3:00 Strength</button>
+          <button class="btn secondary" onclick="startTimer(300, '5:00 BIKEERG → AIRBIKE HYDRATION')">5:00 Transition</button>
           <button class="btn secondary" onclick="stopTimer()">Stop</button>
         </div>
       </div>
     </div>
 
-    <!-- Log Weight & Measurements -->
+    <!-- Athlete Profile & Physiology Config -->
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Log Weight &amp; Measurements</span>
+        <span class="card-title">Athlete Profile &amp; Physiology (Config)</span>
+        <span class="badge" id="profileHrMaxInfo">TANAKA HR_MAX: 186 BPM</span>
+      </div>
+      <div class="form-grid-4">
+        <div>
+          <label>Age (years)</label>
+          <input type="number" id="cfgAge" value="32" min="14" max="90" oninput="previewProfileConfig()" />
+        </div>
+        <div>
+          <label>Height (cm)</label>
+          <input type="number" id="cfgHeight" value="174" step="0.5" min="120" max="230" oninput="previewProfileConfig()" />
+        </div>
+        <div>
+          <label>Resting HR (bpm)</label>
+          <input type="number" id="cfgRestingHr" value="58" min="30" max="110" oninput="previewProfileConfig()" />
+        </div>
+        <div>
+          <label>Sustained 5s Peak HR</label>
+          <input type="number" id="cfgSustainedPeakHr" placeholder="Optional override" min="140" max="220" oninput="previewProfileConfig()" />
+        </div>
+      </div>
+      <div style="margin-top:10px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <button class="btn sm green" onclick="saveProfileConfig()">Save Profile to Config</button>
+        <span class="hint" style="margin:0;">Polar H10 peak only overrides Tanaka if sustained ≥ 5s.</span>
+      </div>
+    </div>
+
+    <!-- Pillar 3: Fasted Weight & Body Composition -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Pillar 3 — Fasted Weight &amp; WHtR (Body Comp 15%)</span>
         <span class="badge green">PESO_MEDIDAS</span>
       </div>
       <div class="form-grid-3">
         <div>
-          <label>Weight (kg) *</label>
+          <label>Fasted Bodyweight (kg) *</label>
           <input type="number" id="logWeight" step="0.1" placeholder="e.g. 81.4" />
         </div>
         <div>
-          <label>Waist (cm)</label>
-          <input type="number" id="logWaist" step="0.1" placeholder="e.g. 93.5" />
+          <label>Fasted Waist (cm) — Scored</label>
+          <input type="number" id="logWaist" step="0.1" placeholder="e.g. 92.0" />
         </div>
         <div>
-          <label>Chest (cm)</label>
-          <input type="number" id="logChest" step="0.1" placeholder="e.g. 101" />
+          <label>Chest (cm) — Trend only</label>
+          <input type="number" id="logChest" step="0.1" placeholder="Unscored" />
         </div>
         <div>
-          <label>Arm (cm)</label>
-          <input type="number" id="logArm" step="0.1" placeholder="e.g. 37" />
+          <label>Arm (cm) — Trend only</label>
+          <input type="number" id="logArm" step="0.1" placeholder="Unscored" />
         </div>
         <div>
-          <label>Thigh (cm)</label>
-          <input type="number" id="logThigh" step="0.1" placeholder="e.g. 56" />
+          <label>Thigh (cm) — Trend only</label>
+          <input type="number" id="logThigh" step="0.1" placeholder="Unscored" />
         </div>
         <div>
           <label>Note / Block</label>
-          <input type="text" id="logWeightNote" placeholder="e.g. Monday check-in" />
+          <input type="text" id="logWeightNote" placeholder="e.g. Fasted Monday" />
         </div>
       </div>
       <div style="margin-top:12px;">
-        <button class="btn green" onclick="logWeightEntry()">Save Weight to Sheets</button>
+        <button class="btn green" onclick="logWeightEntry()">Save Fasted Entry</button>
       </div>
     </div>
 
-    <!-- Calculators & Strength / Cardio / Boxing Logger -->
+    <!-- Pillar 1: Relative Strength Test Logger (5-10 clean reps, no RIR) -->
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Calculator &amp; Logger — Strength, Cardio &amp; Boxing</span>
-        <span class="badge">TELEMETRY</span>
+        <span class="card-title">Pillar 1 — Relative Strength Test (40% Global)</span>
+        <span class="badge">5–10 CLEAN REPS · NO RIR</span>
       </div>
       <div class="form-grid">
         <div>
-          <label>Benchmark Lift</label>
-          <select id="calcEx" onchange="toggleBulgarianFields()">
-            <option value="Bulgarian Split Squats">1. Bulgarian Split Squats (total both hands)</option>
-            <option value="Flat Dumbbell Bench Press">2. Flat Dumbbell Bench Press (total both hands)</option>
-            <option value="Lat Pulldown">3. Lat Pulldown</option>
-            <option value="Seated Dumbbell Shoulder Press">4. Seated Dumbbell Shoulder Press (total both hands)</option>
+          <label>Benchmark Lift (10% Global Each)</label>
+          <select id="strLift" onchange="updateStrengthFormUI(); previewStrength();">
+            <option value="bench">1. Flat Dumbbell Bench Press (total both DBs)</option>
+            <option value="pullup">2. Strict Pull-Ups (BW + added - assistance)</option>
+            <option value="bss">3. Bulgarian Split Squats (Unilateral L/R)</option>
+            <option value="rdl">4. Bilateral Romanian Deadlift (RDL)</option>
           </select>
         </div>
-        <div>
-          <label>Total Load (kg) &amp; Clean Reps (RIR 1)</label>
+
+        <div id="rdlModeWrap" style="display:none;">
+          <label>RDL Mode</label>
+          <select id="strRdlMode" onchange="previewStrength()">
+            <option value="dumbbell">Dumbbell RDL (Floor 0.50 → Ceiling 1.45)</option>
+            <option value="trap_bar">Trap Bar RDL (Floor 0.85 → Ceiling 2.10)</option>
+          </select>
+        </div>
+
+        <div id="standardLoadWrap">
+          <label id="strLoadLabel">Total Load (kg, both dumbbells)</label>
+          <input type="number" id="strLoadKg" step="0.5" placeholder="e.g. 50" oninput="previewStrength()" />
+        </div>
+
+        <div id="pullupLoadWrap" style="display:none;">
+          <label>Added Weight (kg) / Assistance (kg)</label>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <input type="number" id="calcKg" placeholder="kg (e.g. 40)" step="0.5" oninput="runCalc()" />
-            <input type="number" id="calcReps" placeholder="Reps (e.g. 10)" oninput="runCalc()" />
+            <input type="number" id="strAddedKg" step="0.5" value="0" placeholder="Added kg" oninput="previewStrength()" />
+            <input type="number" id="strAssistKg" step="0.5" value="0" placeholder="Assist kg" oninput="previewStrength()" />
           </div>
         </div>
-        <div id="bulgarianSymWrap">
-          <label>Bulgarian Symmetry (optional): Left / Right Reps</label>
+
+        <div id="standardRepsWrap">
+          <label>Clean Reps (Strict 5–10 Window)</label>
+          <input type="number" id="strCleanReps" min="1" max="30" placeholder="5–10 reps" oninput="previewStrength()" />
+        </div>
+
+        <div id="bssRepsWrap" style="display:none;">
+          <label>Clean Reps Left / Right (Both 5–10)</label>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <input type="number" id="calcLeftReps" placeholder="Left (e.g. 10)" />
-            <input type="number" id="calcRightReps" placeholder="Right (e.g. 11)" />
+            <input type="number" id="strRepsLeft" min="1" max="30" placeholder="Left (5–10)" oninput="previewStrength()" />
+            <input type="number" id="strRepsRight" min="1" max="30" placeholder="Right (5–10)" oninput="previewStrength()" />
           </div>
         </div>
-        <div>
-          <label>Live Calculated Result</label>
-          <div id="calcOutput" style="background:#090d14; border:1px solid var(--border); border-radius:8px; padding:9px 11px; font-family:var(--font-mono); font-size:0.8rem; color:var(--accent-green);">
-            Enter weight/reps or Polar heart rate...
-          </div>
+
+        <div style="grid-column: 1 / -1;">
+          <label>Live Evaluation &amp; Validity Gate</label>
+          <div id="strPreview" class="live-out">Enter load and 5–10 clean reps to evaluate...</div>
         </div>
       </div>
       <div style="margin-top:10px;">
-        <button class="btn sm" onclick="logStrengthEntry()">Save to Fuerza_Control</button>
+        <button class="btn sm" onclick="logStrengthEntry()">Save Strength Test</button>
+      </div>
+    </div>
+
+    <!-- Pillar 2: Conditioning Session Logger (BikeErg -> 5m Rest -> AirBike + 60s HRR) -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Pillar 2 — Conditioning Session (45% Global)</span>
+        <span class="badge">POLAR H10 ECG</span>
+      </div>
+      <p class="hint" style="margin-top:0; margin-bottom:10px;">
+        Strict order: 45 min Concept2 BikeErg → 5 min rest &amp; hydration → 3×2 min AirBike + 60s stillness.
+      </p>
+
+      <!-- 2A: 45 min BikeErg -->
+      <div style="font-size:0.74rem; color:var(--accent-cyan); font-family:var(--font-mono); font-weight:700; margin-bottom:6px;">
+        1. AEROBIC ENGINE — 45 MIN CONCEPT2 BIKEERG (20% GLOBAL · HR GATE 133–142 BPM)
+      </div>
+      <div class="form-grid-4">
+        <div>
+          <label>Avg Watts *</label>
+          <input type="number" id="bikeAvgWatts" step="1" placeholder="e.g. 175" oninput="previewBikeErg()" />
+        </div>
+        <div>
+          <label>Avg HR Total (133–142) *</label>
+          <input type="number" id="bikeAvgHr" step="1" placeholder="e.g. 138" oninput="previewBikeErg()" />
+        </div>
+        <div>
+          <label>1st Half HR (optional)</label>
+          <input type="number" id="bikeHr1" step="1" placeholder="Drift diag." oninput="previewBikeErg()" />
+        </div>
+        <div>
+          <label>2nd Half HR (optional)</label>
+          <input type="number" id="bikeHr2" step="1" placeholder="Drift diag." oninput="previewBikeErg()" />
+        </div>
+      </div>
+      <div id="bikePreview" class="live-out" style="margin-top:8px;">Enter 45-min BikeErg average watts and Polar H10 average HR...</div>
+      <div style="margin-top:8px;">
+        <button class="btn sm secondary" onclick="logBikeErgEntry()">Save 45-min BikeErg Test</button>
       </div>
 
       <div class="divider"></div>
 
+      <!-- 2B + 2C: AirBike 3x2 min + Post-Anaerobic HRR-60s -->
+      <div style="font-size:0.74rem; color:var(--accent-cyan); font-family:var(--font-mono); font-weight:700; margin-bottom:6px;">
+        2. ANAEROBIC POWER (15%) &amp; HRR-60S (10%) — 3×2 MIN AIRBIKE + 60S STILLNESS
+      </div>
       <div class="form-grid">
         <div>
-          <label>Boxing 3×2 min: R3 Peak HR &amp; Post-60s HR (bpm)</label>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <input type="number" id="boxPeak" placeholder="Peak (e.g. 180)" oninput="runBoxCalc()" />
-            <input type="number" id="boxPost" placeholder="60s (e.g. 154)" oninput="runBoxCalc()" />
-          </div>
-          <div style="margin-top:8px;">
-            <button class="btn sm secondary" onclick="logBoxingEntry()">Save Boxing to Cardio_Boxeo</button>
+          <label>AirBike Model (Multiplier k)</label>
+          <select id="abModel" onchange="previewAirBike()">
+            <option value="assault">Assault Bike / Schwinn Airdyne (1.00×)</option>
+            <option value="echo">Rogue Echo Bike (1.11×)</option>
+          </select>
+        </div>
+        <div>
+          <label>3-Round Average Watts (R1 / R2 / R3)</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+            <input type="number" id="abW1" placeholder="R1 W" oninput="previewAirBike()" />
+            <input type="number" id="abW2" placeholder="R2 W" oninput="previewAirBike()" />
+            <input type="number" id="abW3" placeholder="R3 W" oninput="previewAirBike()" />
           </div>
         </div>
         <div>
-          <label>45-min Polar Cardio: Drift (%), Watts, 60s HRR</label>
-          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
-            <input type="number" id="cardioDrift" step="0.1" placeholder="Drift %" />
-            <input type="number" id="cardioWatts" placeholder="Watts" />
-            <input type="number" id="cardioHrr" placeholder="HRR 60s" />
-          </div>
-          <div style="margin-top:8px;">
-            <button class="btn sm secondary" onclick="logCardio45Entry()">Save 45m Cardio</button>
-          </div>
+          <label>Round 3 Peak HR (≥ 85% HR_max Gate)</label>
+          <input type="number" id="hrrPeakR3" placeholder="e.g. 176" oninput="previewAirBike()" />
         </div>
+        <div>
+          <label>HR After 60s Complete Stillness (9:00 mark)</label>
+          <input type="number" id="hrrPost60" placeholder="e.g. 148" oninput="previewAirBike()" />
+        </div>
+      </div>
+      <div id="airbikePreview" class="live-out" style="margin-top:8px;">Enter 3-round AirBike watts and Round 3 peak / post-60s HR...</div>
+      <div style="margin-top:8px;">
+        <button class="btn sm secondary" onclick="logAirBikeEntry()">Save AirBike &amp; HRR-60s Test</button>
       </div>
     </div>
 
     <!-- Google Sheets Sync -->
     <div class="card">
       <div class="card-header">
-        <span class="card-title">2-Way Google Sheets Sync (David-Laboratorio-Datos)</span>
+        <span class="card-title">2-Way Google Sheets Sync</span>
         <span class="badge" id="syncStatus">NOT CONFIGURED</span>
       </div>
       <div class="form-grid">
@@ -540,7 +682,7 @@
           <input type="url" id="appsScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div>
-          <label>Secret Token (optional, only if SECRET_TOKEN is set)</label>
+          <label>Secret Token (optional, if SECRET_TOKEN is set)</label>
           <input type="password" id="apiTokenInput" placeholder="Leave blank if no token is set" />
         </div>
         <div>
@@ -557,11 +699,11 @@
       </p>
 
       <details class="setup-guide">
-        <summary>How to connect your Google Sheet in 2 minutes (2-way)</summary>
+        <summary>How to connect your Google Sheet (V2 5-tab schema)</summary>
         <ol>
-          <li>Open your <strong>David-Laboratorio-Datos</strong> sheet (or a blank Google Sheet).</li>
-          <li>Go to <strong>Extensions → Apps Script</strong> and paste <code>apps-script/Code.gs</code> from the repo.</li>
-          <li>Select <code>setupDefaults</code> in the top dropdown and click <strong>Run</strong> (creates all 5 tabs &amp; headers without overwriting existing data).</li>
+          <li>Open your Google Sheet → <strong>Extensions → Apps Script</strong>.</li>
+          <li>Paste <code>apps-script/Code.gs</code> from the repo and save.</li>
+          <li>Select <code>setupDefaults</code> in the dropdown and click <strong>Run</strong> (creates <code>Config</code>, <code>Challenges</code>, <code>Peso_Medidas</code>, <code>Fuerza_Control</code>, <code>Conditioning</code> safely).</li>
           <li>Click <strong>Deploy → New deployment → Web app</strong> (<em>Execute as: Me</em>, <em>Who has access: Anyone</em>).</li>
           <li>Copy the URL <code>https://script.google.com/macros/s/.../exec</code> and paste it above.</li>
         </ol>
@@ -574,7 +716,7 @@
 
 <nav class="bottom-nav">
   <button class="nav-item active" onclick="switchTab('resumen', this)"><span class="nav-icon">◈</span>Overview</button>
-  <button class="nav-item" onclick="switchTab('disciplinas', this)"><span class="nav-icon">⚡</span>Levels</button>
+  <button class="nav-item" onclick="switchTab('disciplinas', this)"><span class="nav-icon">⚡</span>Benchmarks</button>
   <button class="nav-item" onclick="switchTab('campanas', this)"><span class="nav-icon">⚑</span>Campaigns</button>
   <button class="nav-item" onclick="switchTab('lab', this)"><span class="nav-icon">⚙</span>Lab &amp; HUD</button>
 </nav>
@@ -585,74 +727,368 @@
     scriptUrl: "lab_apps_script_url",
     token: "lab_api_token",
     sheetId: "lab_sheet_id",
-    cache: "lab_real_state_cache",
+    cache: "lab_v2_real_state_cache",
     lastSync: "lab_last_sync"
   };
 
   let currentMode = "real";
   let timerInterval = null;
 
-  // Initial local fallback data (replaced automatically once synced with Sheets)
+  function toNum(v) {
+    if (v === null || v === undefined || v === "") return null;
+    const n = Number(String(v).replace(",", "."));
+    return Number.isFinite(n) ? n : null;
+  }
+
+  // =========================================================================
+  // ATHLETIC EVALUATION ENGINE (V2) — PURE SCORING & VALIDATION FUNCTIONS
+  // =========================================================================
+  const AthleticEngineV2 = (() => {
+    const RANK_LADDER = [
+      { name: "Untrained",  threshold: 0,  minPillar: null, profile: "Detrained or baseline starting point." },
+      { name: "Active II",  threshold: 30, minPillar: null, profile: "Early conditioning and foundational habit building." },
+      { name: "Active I",   threshold: 45, minPillar: null, profile: "Solid general fitness and above-average capacity." },
+      { name: "Athlete II", threshold: 60, minPillar: 45,   profile: "Well-rounded hybrid fitness across strength, engine, and lean mass." },
+      { name: "Athlete I",  threshold: 73, minPillar: 58,   profile: "Competitive amateur hybrid standard with strong relative output." },
+      { name: "Elite II",   threshold: 85, minPillar: 70,   profile: "High-performance natural athlete; advanced strength and aerobic/anaerobic capacity." },
+      { name: "Elite I",    threshold: 93, minPillar: 78,   profile: "Natural physiological ceiling achievable on 1–2 h/day of disciplined training." }
+    ];
+
+    function linearScore(value, floor0, ceiling100) {
+      if (value === null || value === undefined || !Number.isFinite(value)) return null;
+      return Math.min(100, Math.max(0, ((value - floor0) / (ceiling100 - floor0)) * 100));
+    }
+
+    function computeHrMax(age = 32, sustained5sPeakHr = null) {
+      const safeAge = toNum(age) ?? 32;
+      const tanaka = Math.round(208 - 0.7 * safeAge);
+      const peak = toNum(sustained5sPeakHr);
+      const hrMax = peak !== null ? Math.max(tanaka, peak) : tanaka;
+      return { hrMax, tanaka, overridden: peak !== null && peak > tanaka };
+    }
+
+    function computeE1RM(totalLoadKg, cleanReps) {
+      const load = toNum(totalLoadKg);
+      const reps = toNum(cleanReps);
+      if (load === null || reps === null) {
+        return { status: "pending", valid: false, e1RM: null, reason: "Pending test" };
+      }
+      if (load <= 0) {
+        return { status: "invalid", valid: false, e1RM: null, reason: "Total load must be > 0 kg" };
+      }
+      if (reps < 5 || reps > 10) {
+        return { status: "invalid", valid: false, e1RM: null, reason: `Invalid reps (${reps}): re-test within 5–10 clean reps` };
+      }
+      return { status: "valid", valid: true, e1RM: load * (1 + reps / 30), reason: null };
+    }
+
+    function evaluateBench(input, bw) {
+      if (!input || (input.totalLoadKg === null && input.cleanReps === null)) {
+        return { status: "pending", valid: false, score: 0, e1RM: null, ratio: null, reason: "Pending 5–10 rep test" };
+      }
+      const calc = computeE1RM(input.totalLoadKg, input.cleanReps);
+      if (!calc.valid) {
+        return { status: calc.status, valid: false, score: 0, e1RM: null, ratio: null, reason: calc.reason };
+      }
+      const ratio = calc.e1RM / bw;
+      const score = linearScore(ratio, 0.45, 1.25);
+      return { status: "valid", valid: true, score, e1RM: calc.e1RM, ratio, reason: null };
+    }
+
+    function evaluatePullUp(input, bw) {
+      if (!input || input.cleanReps === null || input.cleanReps === undefined) {
+        return { status: "pending", valid: false, score: 0, e1RM: null, ratio: null, totalLoadKg: null, reason: "Pending 5–10 rep test" };
+      }
+      const added = toNum(input.addedWeightKg) || 0;
+      const assist = toNum(input.assistanceKg) || 0;
+      const totalLoadKg = bw + added - assist;
+      const calc = computeE1RM(totalLoadKg, input.cleanReps);
+      if (!calc.valid) {
+        return { status: calc.status, valid: false, score: 0, e1RM: null, ratio: null, totalLoadKg, reason: calc.reason };
+      }
+      const ratio = calc.e1RM / bw;
+      const score = linearScore(ratio, 0.65, 1.55);
+      return { status: "valid", valid: true, score, e1RM: calc.e1RM, ratio, totalLoadKg, reason: null };
+    }
+
+    function evaluateBSS(input, bw) {
+      if (!input || (input.totalLoadKg === null && input.repsLeft === null && input.repsRight === null)) {
+        return { status: "pending", valid: false, score: 0, baseScore: 0, e1RM: null, ratio: null, asymmetryPct: null, asymmetryAlert: false, reason: "Pending L/R 5–10 rep test" };
+      }
+      const load = toNum(input.totalLoadKg);
+      const rL = toNum(input.repsLeft);
+      const rR = toNum(input.repsRight);
+      if (load === null || rL === null || rR === null) {
+        return { status: "invalid", valid: false, score: 0, baseScore: 0, e1RM: null, ratio: null, asymmetryPct: null, asymmetryAlert: false, reason: "Provide load, left reps, and right reps" };
+      }
+      if (load <= 0 || rL < 5 || rL > 10 || rR < 5 || rR > 10) {
+        return { status: "invalid", valid: false, score: 0, baseScore: 0, e1RM: null, ratio: null, asymmetryPct: null, asymmetryAlert: false, reason: `Invalid reps (L:${rL}, R:${rR}): both legs must be 5–10 clean reps` };
+      }
+      const repsMin = Math.min(rL, rR);
+      const repsMax = Math.max(rL, rR);
+      const asymmetryPct = ((repsMax - repsMin) / repsMax) * 100;
+      const e1RM = load * (1 + repsMin / 30);
+      const ratio = e1RM / bw;
+      const baseScore = linearScore(ratio, 0.25, 0.95);
+      const asymmetryAlert = asymmetryPct > 10;
+      const score = asymmetryAlert ? Math.max(0, baseScore - 5) : baseScore;
+      return { status: "valid", valid: true, score, baseScore, e1RM, ratio, repsMin, repsMax, asymmetryPct, asymmetryAlert, reason: null };
+    }
+
+    function evaluateRDL(input, bw) {
+      if (!input || (input.totalLoadKg === null && input.cleanReps === null)) {
+        return { status: "pending", valid: false, score: 0, e1RM: null, ratio: null, mode: "dumbbell", reason: "Pending 5–10 rep test" };
+      }
+      const mode = input.mode === "trap_bar" ? "trap_bar" : "dumbbell";
+      const calc = computeE1RM(input.totalLoadKg, input.cleanReps);
+      if (!calc.valid) {
+        return { status: calc.status, valid: false, score: 0, e1RM: null, ratio: null, mode, reason: calc.reason };
+      }
+      const ratio = calc.e1RM / bw;
+      const score = mode === "trap_bar"
+        ? linearScore(ratio, 0.85, 2.10)
+        : linearScore(ratio, 0.50, 1.45);
+      return { status: "valid", valid: true, score, e1RM: calc.e1RM, ratio, mode, reason: null };
+    }
+
+    function evaluateAerobic(input, bw, restingHr = 58) {
+      if (!input || (input.avgWatts === null && input.avgHrTotal === null)) {
+        return { status: "pending", valid: false, score: 0, effectiveWatts: null, ratio: null, hrrFactor: null, driftPct: null, driftStable: null, reason: "Pending 45-min BikeErg test" };
+      }
+      const watts = toNum(input.avgWatts);
+      const hr = toNum(input.avgHrTotal);
+      const hr1 = toNum(input.avgHrFirstHalf);
+      const hr2 = toNum(input.avgHrSecondHalf);
+      const driftPct = (hr1 && hr2 && hr1 > 0) ? ((hr2 - hr1) / hr1) * 100 : null;
+      const driftStable = driftPct !== null ? driftPct < 5 : null;
+
+      if (watts === null || hr === null || watts <= 0) {
+        return { status: "invalid", valid: false, score: 0, effectiveWatts: null, ratio: null, hrrFactor: null, driftPct, driftStable, reason: "Provide average watts and average HR" };
+      }
+      if (hr < 133 || hr > 142) {
+        return { status: "invalid", valid: false, score: 0, effectiveWatts: null, ratio: null, hrrFactor: null, driftPct, driftStable, reason: `Invalid avg HR (${hr} bpm): must be strictly 133–142 bpm` };
+      }
+      if (hr <= restingHr) {
+        return { status: "invalid", valid: false, score: 0, effectiveWatts: null, ratio: null, hrrFactor: null, driftPct, driftStable, reason: "Avg HR must exceed resting HR" };
+      }
+      const hrrFactor = (140 - restingHr) / (hr - restingHr);
+      const effectiveWatts = watts * hrrFactor;
+      const ratio = effectiveWatts / bw;
+      const score = linearScore(ratio, 1.20, 2.95);
+      return { status: "valid", valid: true, score, effectiveWatts, ratio, hrrFactor, driftPct, driftStable, reason: null };
+    }
+
+    function evaluateAnaerobic(input, bw) {
+      if (!input || (input.wattsR1 === null && input.wattsR2 === null && input.wattsR3 === null)) {
+        return { status: "pending", valid: false, score: 0, avgWatts3: null, ratio: null, kModel: 1.0, model: "assault", reason: "Pending 3×2 min AirBike test" };
+      }
+      const w1 = toNum(input.wattsR1);
+      const w2 = toNum(input.wattsR2);
+      const w3 = toNum(input.wattsR3);
+      const model = input.model === "echo" ? "echo" : "assault";
+      const kModel = model === "echo" ? 1.11 : 1.00;
+      if (w1 === null || w2 === null || w3 === null || w1 <= 0 || w2 <= 0 || w3 <= 0) {
+        return { status: "invalid", valid: false, score: 0, avgWatts3: null, ratio: null, kModel, model, reason: "Provide positive watts for all 3 rounds" };
+      }
+      const avgWatts3 = (w1 + w2 + w3) / 3;
+      const ratio = (avgWatts3 * kModel) / bw;
+      const score = linearScore(ratio, 2.20, 4.50);
+      return { status: "valid", valid: true, score, avgWatts3, ratio, kModel, model, reason: null };
+    }
+
+    function evaluateHRR60(input, hrMax) {
+      if (!input || (input.peakHrR3 === null && input.hrAfter60s === null)) {
+        return { status: "pending", valid: false, score: 0, hrr60: null, minEffortHr: Math.ceil(0.85 * hrMax), reason: "Pending post-R3 HRR-60s test" };
+      }
+      const peak = toNum(input.peakHrR3);
+      const post = toNum(input.hrAfter60s);
+      const minEffortHr = 0.85 * hrMax;
+      if (peak === null || post === null) {
+        return { status: "invalid", valid: false, score: 0, hrr60: null, minEffortHr, reason: "Provide Round 3 peak HR and 60s HR" };
+      }
+      if (peak < minEffortHr) {
+        return { status: "invalid", valid: false, score: 0, hrr60: peak - post, minEffortHr, reason: `Effort gate failed (${peak} bpm < ${minEffortHr.toFixed(1)} bpm / 85% HR_max)` };
+      }
+      const hrr60 = peak - post;
+      const score = linearScore(hrr60, 10, 36);
+      return { status: "valid", valid: true, score, hrr60, minEffortHr, reason: null };
+    }
+
+    function evaluateBodyComp(waistCm, heightCm = 174) {
+      const w = toNum(waistCm);
+      const h = toNum(heightCm) || 174;
+      if (w === null || w <= 0) {
+        return { status: "pending", valid: false, score: 0, whtr: null, reason: "Pending fasted waist measurement" };
+      }
+      const whtr = w / h;
+      const score = Math.min(100, Math.max(0, ((0.560 - whtr) / 0.105) * 100));
+      return { status: "valid", valid: true, score, whtr, reason: null };
+    }
+
+    function evaluateRank(globalScore, strengthScore, conditioningScore, bodyCompScore) {
+      const pillars = [
+        { key: "strength", label: "Relative Strength", score: strengthScore },
+        { key: "conditioning", label: "Conditioning", score: conditioningScore },
+        { key: "bodyComp", label: "Body Composition", score: bodyCompScore }
+      ];
+      const minPillarScore = Math.min(strengthScore, conditioningScore, bodyCompScore);
+
+      let globalTierIdx = 0;
+      let achievedTierIdx = 0;
+      for (let i = 0; i < RANK_LADDER.length; i++) {
+        const tier = RANK_LADDER[i];
+        if (globalScore >= tier.threshold) {
+          globalTierIdx = i;
+          if (tier.minPillar === null || minPillarScore >= tier.minPillar) {
+            achievedTierIdx = i;
+          }
+        }
+      }
+
+      const achievedRank = RANK_LADDER[achievedTierIdx];
+      const globalQualifyingRank = RANK_LADDER[globalTierIdx];
+      let bottleneck = null;
+
+      if (achievedTierIdx < globalTierIdx) {
+        const nextBlockedRank = RANK_LADDER[achievedTierIdx + 1];
+        const blockers = pillars
+          .filter(p => p.score < nextBlockedRank.minPillar)
+          .map(p => ({
+            key: p.key,
+            label: p.label,
+            current: p.score,
+            required: nextBlockedRank.minPillar,
+            pointsNeeded: +(nextBlockedRank.minPillar - p.score).toFixed(1)
+          }));
+        bottleneck = {
+          cappedAt: achievedRank.name,
+          qualifiesByGlobalFor: globalQualifyingRank.name,
+          nextRank: nextBlockedRank.name,
+          requiredMinPillar: nextBlockedRank.minPillar,
+          blockers
+        };
+      }
+
+      return { achievedRank, achievedTierIdx, globalQualifyingRank, bottleneck, minPillarScore };
+    }
+
+    function evaluateAll(state) {
+      const cfg = state.config || {};
+      const bw = toNum(state.body && state.body.weight) || 82.5;
+      const heightCm = toNum(cfg.heightCm) || 174;
+      const restingHr = toNum(cfg.restingHr) || 58;
+      const hrInfo = computeHrMax(cfg.age ?? 32, cfg.sustained5sPeakHr);
+
+      const m = state.metrics || {};
+      const bench = evaluateBench(m.bench, bw);
+      const pullup = evaluatePullUp(m.pullup, bw);
+      const bss = evaluateBSS(m.bss, bw);
+      const rdl = evaluateRDL(m.rdl, bw);
+
+      const aerobic = evaluateAerobic(m.aerobic, bw, restingHr);
+      const anaerobic = evaluateAnaerobic(m.anaerobic, bw);
+      const hrr60 = evaluateHRR60(m.hrr60, hrInfo.hrMax);
+
+      const bodyComp = evaluateBodyComp(state.body && state.body.waist, heightCm);
+
+      const strengthScore = (bench.score + pullup.score + bss.score + rdl.score) / 4;
+      const conditioningScore = (20 * aerobic.score + 15 * anaerobic.score + 10 * hrr60.score) / 45;
+      const bodyCompScore = bodyComp.score;
+      const globalScore = (0.40 * strengthScore) + (0.45 * conditioningScore) + (0.15 * bodyCompScore);
+
+      const rank = evaluateRank(globalScore, strengthScore, conditioningScore, bodyCompScore);
+
+      return {
+        hrInfo,
+        bw,
+        heightCm,
+        restingHr,
+        tests: { bench, pullup, bss, rdl, aerobic, anaerobic, hrr60, bodyComp },
+        pillars: { strength: strengthScore, conditioning: conditioningScore, bodyComp: bodyCompScore },
+        globalScore,
+        rank
+      };
+    }
+
+    return {
+      RANK_LADDER,
+      linearScore,
+      computeHrMax,
+      computeE1RM,
+      evaluateBench,
+      evaluatePullUp,
+      evaluateBSS,
+      evaluateRDL,
+      evaluateAerobic,
+      evaluateAnaerobic,
+      evaluateHRR60,
+      evaluateBodyComp,
+      evaluateRank,
+      evaluateAll
+    };
+  })();
+
+  // =========================================================================
+  // APPLICATION STATE (LIVE & DEMO)
+  // =========================================================================
   const realState = {
     config: {
-      maxHr: 190,
+      age: 32,
+      heightCm: 174,
+      restingHr: 58,
+      sustained5sPeakHr: null,
       refWeight: 79.8,
       refWeightDate: "27/11",
-      defaultWaistTarget: 90
+      defaultWaistTarget: 87
     },
     weightHistory: [
       { date: "06/11", w: 81.8, label: "Start" },
       { date: "27/11", w: 79.8, label: "Block" },
-      { date: "14/12", w: 82.5, label: "Base" }
+      { date: "14/12", w: 82.5, label: "Fasted Base" }
     ],
     body: { weight: 82.5, waist: 95.0, chest: 101.0, arm: 37.0, thigh: 56.0, lastDate: "14/12/2026" },
     metrics: {
-      bulgarian1RM: null,
-      bulgarianLeft: null,
-      bulgarianRight: null,
-      bench1RM: null,
-      pulldown1RM: null,
-      ohp1RM: null,
-      driftPct: null,
-      watts45m: null,
-      hrr60s: null,
-      boxPeak: null,
-      boxPost: null
+      bench: { totalLoadKg: null, cleanReps: null },
+      pullup: { addedWeightKg: 0, assistanceKg: 0, cleanReps: null },
+      bss: { totalLoadKg: null, repsLeft: null, repsRight: null },
+      rdl: { totalLoadKg: null, cleanReps: null, mode: "dumbbell" },
+      aerobic: { avgWatts: null, avgHrTotal: null, avgHrFirstHalf: null, avgHrSecondHalf: null },
+      anaerobic: { model: "assault", wattsR1: null, wattsR2: null, wattsR3: null },
+      hrr60: { peakHrR3: null, hrAfter60s: null }
     },
     campaigns: [
-      { campaign: "CH-01 Operation Winter", title: "Checkpoint 1: Complete Baseline", goal: "Weight + Measurements + Polar + Strength", start: "14/12", end: "16/12", desc: "14/12 → 16/12 · Weight + Measurements + Polar + Strength", status: "active", targetWeight: null, targetWaist: null },
-      { campaign: "CH-01 Operation Winter", title: "Phase 2: Christmas in Spain", goal: "3 strength sessions/wk, 10k steps & clean plate rule", start: "18/12", end: "10/01", desc: "18/12 → 10/01 · 3 strength sessions/wk, 10k steps & clean plate rule", status: "pending", targetWeight: 80.0, targetWaist: null },
-      { campaign: "CH-01 Operation Winter", title: "Checkpoint 3: Final Evaluation", goal: "Beat December benchmarks across all tests", start: "15/01", end: "20/01", desc: "15/01 → 20/01 · Beat December benchmarks across all tests", status: "pending", targetWeight: 77.0, targetWaist: 90 }
+      { campaign: "CH-01 Winter Block", title: "Checkpoint 1: V2 Baseline", goal: "Fasted weight/waist + 5–10 rep lifts + BikeErg/AirBike", start: "14/12", end: "16/12", desc: "14/12 → 16/12 · Fasted weight/waist + 5–10 rep lifts + BikeErg/AirBike", status: "active", targetWeight: null, targetWaist: null },
+      { campaign: "CH-01 Winter Block", title: "Phase 2: Holiday Maintenance", goal: "3 strength sessions/wk + aerobic maintenance", start: "18/12", end: "10/01", desc: "18/12 → 10/01 · 3 strength sessions/wk + aerobic maintenance", status: "pending", targetWeight: 80.0, targetWaist: null },
+      { campaign: "CH-01 Winter Block", title: "Checkpoint 3: Block Re-Test", goal: "Improve W/kg, e1RM/BW, and WHtR across all 3 pillars", start: "15/01", end: "20/01", desc: "15/01 → 20/01 · Improve W/kg, e1RM/BW, and WHtR across all 3 pillars", status: "pending", targetWeight: 77.0, targetWaist: 87 }
     ]
   };
 
-  // Demo simulation data to preview full dashboard potential
+  // Demo state demonstrating Athlete II / Weakest-Link & full V2 telemetry
   const simState = {
-    config: { maxHr: 190, refWeight: 79.8, refWeightDate: "27/11", defaultWaistTarget: 90 },
+    config: { age: 32, heightCm: 174, restingHr: 58, sustained5sPeakHr: 188, refWeight: 79.8, refWeightDate: "27/11", defaultWaistTarget: 87 },
     weightHistory: [
       { date: "06/11", w: 81.8, label: "Start" },
       { date: "27/11", w: 79.8, label: "Block" },
       { date: "14/12", w: 82.5, label: "Base" },
-      { date: "10/01", w: 79.6, label: "Return" },
-      { date: "20/01", w: 77.2, label: "Finish" }
+      { date: "10/01", w: 79.4, label: "Mid" },
+      { date: "20/01", w: 77.0, label: "Finish" }
     ],
-    body: { weight: 77.2, waist: 88.5, chest: 101.5, arm: 37.5, thigh: 56.5, lastDate: "20/01/2027" },
+    body: { weight: 77.0, waist: 84.5, chest: 101.5, arm: 37.5, thigh: 56.5, lastDate: "20/01/2027" },
     metrics: {
-      bulgarian1RM: 46.0,
-      bulgarianLeft: 11,
-      bulgarianRight: 12,
-      bench1RM: 68.0,
-      pulldown1RM: 78.0,
-      ohp1RM: 48.0,
-      driftPct: 3.6,
-      watts45m: 182,
-      hrr60s: 26,
-      boxPeak: 184,
-      boxPost: 156
+      bench: { totalLoadKg: 64, cleanReps: 8 },
+      pullup: { addedWeightKg: 10, assistanceKg: 0, cleanReps: 7 },
+      bss: { totalLoadKg: 44, repsLeft: 8, repsRight: 9 },
+      rdl: { totalLoadKg: 72, cleanReps: 8, mode: "dumbbell" },
+      aerobic: { avgWatts: 186, avgHrTotal: 138, avgHrFirstHalf: 136, avgHrSecondHalf: 140 },
+      anaerobic: { model: "echo", wattsR1: 270, wattsR2: 262, wattsR3: 254 },
+      hrr60: { peakHrR3: 178, hrAfter60s: 150 }
     },
     campaigns: realState.campaigns
   };
 
+  // =========================================================================
+  // UI HELPERS
+  // =========================================================================
   function showToast(msg, type = "") {
     const el = document.getElementById("toast");
     el.textContent = msg;
@@ -661,34 +1097,16 @@
     el._t = setTimeout(() => el.classList.remove("show"), 3200);
   }
 
-  function toNum(v) {
-    if (v === null || v === undefined || v === "") return null;
-    const n = Number(String(v).replace(",", "."));
-    return Number.isFinite(n) ? n : null;
-  }
-
   function shortDate(val) {
     if (!val) return "";
     const s = String(val).trim();
     const gviz = s.match(/^Date\((\d+),(\d+),(\d+)\)/);
-    if (gviz) {
-      const d = String(gviz[3]).padStart(2, "0");
-      const m = String(Number(gviz[2]) + 1).padStart(2, "0");
-      return `${d}/${m}`;
-    }
+    if (gviz) return `${String(gviz[3]).padStart(2, "0")}/${String(Number(gviz[2]) + 1).padStart(2, "0")}`;
     const dmy = s.match(/^(\d{1,2})\/(\d{1,2})/);
     if (dmy) return `${dmy[1].padStart(2, "0")}/${dmy[2].padStart(2, "0")}`;
     const ymd = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
     if (ymd) return `${ymd[3]}/${ymd[2]}`;
     return s.slice(0, 5);
-  }
-
-  function calcBoxingScore(peak, post, maxHr = 190) {
-    if (!peak || !post) return null;
-    const drop = peak - post;
-    const effectiveMax = Math.max(maxHr, peak);
-    const intensity = peak / effectiveMax;
-    return +(drop * Math.pow(intensity, 1.5)).toFixed(1);
   }
 
   function getActiveCampaignContext(data) {
@@ -710,7 +1128,7 @@
       }));
 
     const waistItem = [...openInCampaign].reverse().find(c => toNum(c.targetWaist) !== null);
-    const waistTarget = waistItem ? toNum(waistItem.targetWaist) : (toNum(cfg.defaultWaistTarget) || 90);
+    const waistTarget = waistItem ? toNum(waistItem.targetWaist) : (toNum(cfg.defaultWaistTarget) || 87);
     const finalWeightTarget = weightMilestones.length ? weightMilestones[weightMilestones.length - 1].w : null;
 
     return { campaignName, weightMilestones, waistTarget, finalWeightTarget };
@@ -727,7 +1145,7 @@
   function updateHeaderSub() {
     const lastSync = localStorage.getItem(STORAGE_KEYS.lastSync);
     if (currentMode === "sim") {
-      document.getElementById("headerSub").textContent = "MODE: PROGRESS SIMULATION";
+      document.getElementById("headerSub").textContent = "MODE: V2 DEMO SIMULATION";
     } else if (lastSync) {
       document.getElementById("headerSub").textContent = `MODE: LIVE DATA · SYNC ${lastSync}`;
     } else {
@@ -746,16 +1164,8 @@
     return currentMode === "real" ? realState : simState;
   }
 
-  function normScore(val, min, max, invert = false) {
-    if (val === null || val === undefined || isNaN(val)) return 0;
-    let ratio = invert ? (max - val) / (max - min) : (val - min) / (max - min);
-    return Math.max(5, Math.min(100, Math.round(ratio * 100)));
-  }
-
   function saveCache() {
-    try {
-      localStorage.setItem(STORAGE_KEYS.cache, JSON.stringify(realState));
-    } catch (_) {}
+    try { localStorage.setItem(STORAGE_KEYS.cache, JSON.stringify(realState)); } catch (_) {}
   }
 
   function loadCache() {
@@ -765,7 +1175,11 @@
       const parsed = JSON.parse(raw);
       if (parsed.config) Object.assign(realState.config, parsed.config);
       if (parsed.body) Object.assign(realState.body, parsed.body);
-      if (parsed.metrics) Object.assign(realState.metrics, parsed.metrics);
+      if (parsed.metrics) {
+        Object.keys(realState.metrics).forEach(k => {
+          if (parsed.metrics[k]) Object.assign(realState.metrics[k], parsed.metrics[k]);
+        });
+      }
       if (Array.isArray(parsed.weightHistory) && parsed.weightHistory.length) {
         realState.weightHistory = parsed.weightHistory.filter(p => !p.target);
       }
@@ -775,37 +1189,90 @@
     } catch (_) {}
   }
 
+  // =========================================================================
+  // RENDER DASHBOARD, BENCHMARKS, RADAR & WEIGHT CHART
+  // =========================================================================
   function renderAll() {
     const data = getActiveData();
     const cfg = data.config || realState.config;
-    const m = data.metrics;
-    const bw = data.body.weight || 82.5;
-    const maxHr = toNum(cfg.maxHr) || 190;
+    const ev = AthleticEngineV2.evaluateAll(data);
     const ctx = getActiveCampaignContext(data);
 
-    // Dynamic KPIs from Config + Challenges
-    document.getElementById("kpiPeso").textContent = `${bw.toFixed(1)} kg`;
+    // Header HR_max badge
+    document.getElementById("hrMaxBadge").textContent =
+      `HR_MAX: ${ev.hrInfo.hrMax} BPM (${ev.hrInfo.overridden ? "5S PEAK" : "TANAKA"})`;
+
+    // Rank card, emblem & 7-tier progression bar
+    const RANK_EMBLEMS = [
+      { emblem: "emblems/untrained.svg",   color: "#8a9bb5", glow: "rgba(138, 155, 181, 0.14)" },
+      { emblem: "emblems/contender-1.svg", color: "#ffab00", glow: "rgba(255, 171, 0, 0.20)" },
+      { emblem: "emblems/contender-2.svg", color: "#ffab00", glow: "rgba(255, 171, 0, 0.28)" },
+      { emblem: "emblems/athlete-1.svg",   color: "#00e5ff", glow: "rgba(0, 229, 255, 0.22)" },
+      { emblem: "emblems/athlete-2.svg",   color: "#00e5ff", glow: "rgba(0, 229, 255, 0.30)" },
+      { emblem: "emblems/elite-1.svg",     color: "#00e676", glow: "rgba(0, 230, 118, 0.30)" },
+      { emblem: "emblems/elite-2.svg",     color: "#b388ff", glow: "rgba(179, 136, 255, 0.35)" }
+    ];
+    const rankVisual = RANK_EMBLEMS[ev.rank.achievedTierIdx] || RANK_EMBLEMS[0];
+    const rankNameEl = document.getElementById("rankName");
+    rankNameEl.textContent = ev.rank.achievedRank.name.toUpperCase();
+    rankNameEl.style.color = rankVisual.color;
+    const rankEmblemEl = document.getElementById("rankEmblem");
+    rankEmblemEl.src = rankVisual.emblem;
+    rankEmblemEl.alt = `${ev.rank.achievedRank.name} Emblem`;
+    const rankEmblemWrapEl = document.getElementById("rankEmblemWrap");
+    rankEmblemWrapEl.style.borderColor = rankVisual.color;
+    rankEmblemWrapEl.style.boxShadow = `0 0 18px ${rankVisual.glow}`;
+    rankEmblemWrapEl.style.background = `radial-gradient(circle at 50% 45%, ${rankVisual.glow} 0%, #090d14 76%)`;
+    document.getElementById("rankProfile").textContent = ev.rank.achievedRank.profile;
+    document.getElementById("xpValue").textContent = `${ev.globalScore.toFixed(1)} / 100`;
+    document.getElementById("xpBar").style.width = `${Math.min(100, Math.max(0, ev.globalScore))}%`;
+
+    const tickEls = document.querySelectorAll("#tierTicks span");
+    tickEls.forEach((el, idx) => el.classList.toggle("active-tier", idx === ev.rank.achievedTierIdx));
+
+    // Pillar scores + bottleneck highlighting
+    document.getElementById("pStrength").textContent = `${ev.pillars.strength.toFixed(1)}`;
+    document.getElementById("pCond").textContent = `${ev.pillars.conditioning.toFixed(1)}`;
+    document.getElementById("pComp").textContent = `${ev.pillars.bodyComp.toFixed(1)}`;
+
+    const blockingKeys = new Set(ev.rank.bottleneck ? ev.rank.bottleneck.blockers.map(b => b.key) : []);
+    document.getElementById("boxPillarStrength").classList.toggle("blocking", blockingKeys.has("strength"));
+    document.getElementById("boxPillarCond").classList.toggle("blocking", blockingKeys.has("conditioning"));
+    document.getElementById("boxPillarComp").classList.toggle("blocking", blockingKeys.has("bodyComp"));
+
+    const banner = document.getElementById("bottleneckBanner");
+    if (ev.rank.bottleneck) {
+      const b = ev.rank.bottleneck;
+      const details = b.blockers.map(x => `${x.label} (${x.current.toFixed(1)} pts — needs +${x.pointsNeeded.toFixed(1)} pts to reach ${x.required})`).join("; ");
+      banner.style.display = "block";
+      banner.textContent = `WEAKEST-LINK CAP: Global Score (${ev.globalScore.toFixed(1)}) qualifies for ${b.qualifiesByGlobalFor}, but rank is capped at ${b.cappedAt}. Unlock ${b.nextRank} by raising: ${details}.`;
+    } else {
+      banner.style.display = "none";
+    }
+
+    // KPIs
+    document.getElementById("kpiPeso").textContent = `${ev.bw.toFixed(1)} kg`;
     const firstLogged = data.weightHistory.find(p => !p.target);
-    const refW = toNum(cfg.refWeight) ?? (firstLogged ? firstLogged.w : bw);
+    const refW = toNum(cfg.refWeight) ?? (firstLogged ? firstLogged.w : ev.bw);
     const refDate = cfg.refWeightDate || (firstLogged ? firstLogged.date : "base");
-    const diff = (bw - refW).toFixed(1);
+    const diff = (ev.bw - refW).toFixed(1);
     document.getElementById("kpiPesoSub").textContent = `${diff >= 0 ? "+" + diff : diff} kg vs ${refDate} (${refW.toFixed(1)})`;
 
-    document.getElementById("kpiCintura").textContent = `${(data.body.waist || 95).toFixed(1)} cm`;
-    document.getElementById("kpiCinturaSub").textContent = `Block goal: ≤ ${ctx.waistTarget} cm`;
-    document.getElementById("kpiPerim").textContent = `C:${data.body.chest} · A:${data.body.arm} · T:${data.body.thigh}`;
+    const whtr = ev.tests.bodyComp.whtr;
+    document.getElementById("kpiWhtr").textContent = whtr !== null ? whtr.toFixed(3) : "—";
+    document.getElementById("kpiCinturaSub").textContent =
+      `${(data.body.waist || 0).toFixed(1)} / ${ev.heightCm} cm · Goal ≤ ${ctx.waistTarget} cm`;
+
+    document.getElementById("kpiPerim").textContent = `C:${data.body.chest ?? "—"} · A:${data.body.arm ?? "—"} · T:${data.body.thigh ?? "—"}`;
     document.getElementById("kpiPerimSub").textContent = `Last entry: ${data.body.lastDate || "—"}`;
 
-    // Dynamic target from active/pending Challenges
     document.getElementById("kpiTargetLabel").textContent = `TARGET · ${ctx.campaignName.split(" ")[0]}`;
     if (ctx.weightMilestones.length) {
-      document.getElementById("kpiTargetVal").textContent =
-        ctx.weightMilestones.map(t => t.w.toFixed(1)).join(" → ") + " kg";
-      document.getElementById("kpiTargetSub").textContent =
-        ctx.weightMilestones.map(t => t.date).join(" · ");
+      document.getElementById("kpiTargetVal").textContent = ctx.weightMilestones.map(t => t.w.toFixed(1)).join(" → ") + " kg";
+      document.getElementById("kpiTargetSub").textContent = ctx.weightMilestones.map(t => t.date).join(" · ");
     } else {
       document.getElementById("kpiTargetVal").textContent = "No weight goal";
-      document.getElementById("kpiTargetSub").textContent = "Add Meta_Peso_kg in Challenges";
+      document.getElementById("kpiTargetSub").textContent = "Add Target_Weight_kg in Challenges";
     }
 
     document.getElementById("weightChartTitle").textContent = `Trajectory · ${ctx.campaignName}`;
@@ -813,141 +1280,109 @@
       ctx.finalWeightTarget !== null ? `GOAL ${ctx.finalWeightTarget.toFixed(1)} KG` : "HISTORY";
     document.getElementById("activeCampaignTitle").textContent = `Active Campaign: ${ctx.campaignName}`;
 
-    // Discipline scores (0 - 100) — fixed benchmarks
-    const sBulg = normScore(m.bulgarian1RM ? m.bulgarian1RM / bw : null, 0.25, 0.70);
-    const sBench = normScore(m.bench1RM ? m.bench1RM / bw : null, 0.45, 1.00);
-    const sPull = normScore(m.pulldown1RM ? m.pulldown1RM / bw : null, 0.60, 1.15);
-    const sOhp = normScore(m.ohp1RM ? m.ohp1RM / bw : null, 0.35, 0.75);
-    const sDrift = normScore(m.driftPct, 2.0, 9.0, true);
-    const sHrr = normScore(m.hrr60s, 10, 32);
-    const boxIdx = calcBoxingScore(m.boxPeak, m.boxPost, maxHr);
-    const sBox = normScore(boxIdx, 12, 30);
-
-    const strengthArr = [sBulg, sBench, sPull, sOhp].filter(v => v > 0);
-    const motorArr = [sDrift, sHrr, sBox].filter(v => v > 0);
-
-    const avgStrength = strengthArr.length ? Math.round(strengthArr.reduce((a, b) => a + b, 0) / strengthArr.length) : 0;
-    const avgMotor = motorArr.length ? Math.round(motorArr.reduce((a, b) => a + b, 0) / motorArr.length) : 0;
-    const compScore = normScore(data.body.waist, 84, 98, true);
-
-    const totalXp = Math.round(avgStrength * 0.4 + avgMotor * 0.4 + compScore * 0.2);
-
-    document.getElementById("pFuerza").textContent = strengthArr.length ? `${avgStrength}%` : "PEND.";
-    document.getElementById("pMotor").textContent = motorArr.length ? `${avgMotor}%` : "PEND.";
-    document.getElementById("pComp").textContent = `${compScore}%`;
-    document.getElementById("xpValue").textContent = `${totalXp} / 100 XP`;
-    document.getElementById("xpBar").style.width = `${totalXp}%`;
-
-    const RANK_TIERS = [
-      { minXp: 92, name: "ELITE II",     emblem: "emblems/elite-2.svg",     color: "#b388ff", glow: "rgba(179, 136, 255, 0.35)" },
-      { minXp: 80, name: "ELITE I",      emblem: "emblems/elite-1.svg",     color: "#00e676", glow: "rgba(0, 230, 118, 0.30)" },
-      { minXp: 65, name: "ATHLETE II",   emblem: "emblems/athlete-2.svg",   color: "#00e5ff", glow: "rgba(0, 229, 255, 0.30)" },
-      { minXp: 50, name: "ATHLETE I",    emblem: "emblems/athlete-1.svg",   color: "#00e5ff", glow: "rgba(0, 229, 255, 0.22)" },
-      { minXp: 35, name: "CONTENDER II", emblem: "emblems/contender-2.svg", color: "#ffab00", glow: "rgba(255, 171, 0, 0.28)" },
-      { minXp: 20, name: "CONTENDER I",  emblem: "emblems/contender-1.svg", color: "#ffab00", glow: "rgba(255, 171, 0, 0.20)" },
-      { minXp: 0,  name: "UNTRAINED",    emblem: "emblems/untrained.svg",   color: "#8a9bb5", glow: "rgba(138, 155, 181, 0.14)" }
-    ];
-    const currentRank = RANK_TIERS.find(t => totalXp >= t.minXp) || RANK_TIERS[RANK_TIERS.length - 1];
-    const rankNameEl = document.getElementById("rankName");
-    rankNameEl.textContent = currentRank.name;
-    rankNameEl.style.color = currentRank.color;
-    const rankEmblemEl = document.getElementById("rankEmblem");
-    rankEmblemEl.src = currentRank.emblem;
-    rankEmblemEl.alt = `${currentRank.name} Emblem`;
-    const rankEmblemWrapEl = document.getElementById("rankEmblemWrap");
-    rankEmblemWrapEl.style.borderColor = currentRank.color;
-    rankEmblemWrapEl.style.boxShadow = `0 0 18px ${currentRank.glow}`;
-    rankEmblemWrapEl.style.background = `radial-gradient(circle at 50% 45%, ${currentRank.glow} 0%, #090d14 76%)`;
-
-    document.getElementById("archetypeBadge").textContent =
-      currentMode === "real" && !strengthArr.length && !motorArr.length
-        ? "AWAITING POLAR & STRENGTH TESTS"
-        : avgMotor > avgStrength ? "PROFILE: DIESEL ENGINE / ENDURANCE" : "PROFILE: PUNCHER / POWER";
-
     const chartPoints = currentMode === "sim"
       ? data.weightHistory
       : [...data.weightHistory.filter(p => !p.target), ...ctx.weightMilestones];
 
-    renderDisciplines(data, bw, boxIdx, maxHr);
-    renderRadar([sBulg, sBench, sPull, sOhp, sDrift, sBox]);
+    renderBenchmarks(ev);
+    renderRadar([
+      ev.tests.bench.score,
+      ev.tests.pullup.score,
+      ev.tests.bss.score,
+      ev.tests.rdl.score,
+      ev.tests.aerobic.score,
+      ev.tests.anaerobic.score,
+      ev.tests.hrr60.score
+    ]);
     renderWeightChart(chartPoints);
     renderCampaigns(data.campaigns);
   }
 
-  function renderDisciplines(data, bw, boxIdx, maxHr = 190) {
-    const m = data.metrics;
-    const asymPct = (m.bulgarianLeft && m.bulgarianRight)
-      ? Math.round((Math.abs(m.bulgarianLeft - m.bulgarianRight) / Math.max(m.bulgarianLeft, m.bulgarianRight)) * 100)
-      : null;
+  function statusBadgeHtml(test, extraBadge = "") {
+    let b = `<span class="badge amber">PENDING</span>`;
+    if (test.status === "valid") b = `<span class="badge green">VALID</span>`;
+    else if (test.status === "invalid") b = `<span class="badge red">INVALID</span>`;
+    return `${extraBadge}${b}`;
+  }
 
-    const items = [
+  function renderBenchmarks(ev) {
+    const t = ev.tests;
+    const rows = [
       {
-        name: "1. Bulgarian Split Squats (est. total 1RM)",
-        valText: m.bulgarian1RM ? `${m.bulgarian1RM.toFixed(1)} kg (${(m.bulgarian1RM / bw).toFixed(2)}× BW)` : "Pending test",
-        pct: normScore(m.bulgarian1RM ? m.bulgarian1RM / bw : null, 0.20, 0.72),
-        avgMark: 28, goodMark: 58, eliteMark: 86,
-        note: asymPct !== null ? `L/R Symmetry: ${asymPct}% difference (${asymPct <= 10 ? "Balanced" : "Check hip stability"})` : "90s rest between legs · RIR 1"
+        title: "1. Flat Dumbbell Bench Press (10% Global)",
+        test: t.bench,
+        valText: t.bench.valid ? `${t.bench.e1RM.toFixed(1)} kg e1RM (${t.bench.ratio.toFixed(2)}× BW)` : t.bench.reason,
+        note: "Scale: 0.45× BW (0) → 1.25× BW (100) · 5–10 clean reps"
       },
       {
-        name: "2. Flat Dumbbell Bench Press (est. total 1RM)",
-        valText: m.bench1RM ? `${m.bench1RM.toFixed(1)} kg (${(m.bench1RM / bw).toFixed(2)}× BW)` : "Pending test",
-        pct: normScore(m.bench1RM ? m.bench1RM / bw : null, 0.40, 1.05),
-        avgMark: 30, goodMark: 62, eliteMark: 88,
-        note: "Full range of motion on flat bench · Ribs braced"
+        title: "2. Strict Pull-Ups (10% Global)",
+        test: t.pullup,
+        valText: t.pullup.valid ? `${t.pullup.e1RM.toFixed(1)} kg e1RM (${t.pullup.ratio.toFixed(2)}× BW)` : t.pullup.reason,
+        note: "Total = BW + added - assist · Scale: 0.65× → 1.55× BW"
       },
       {
-        name: "3. Lat Pulldown (est. 1RM)",
-        valText: m.pulldown1RM ? `${m.pulldown1RM.toFixed(1)} kg (${(m.pulldown1RM / bw).toFixed(2)}× BW)` : "Pending test",
-        pct: normScore(m.pulldown1RM ? m.pulldown1RM / bw : null, 0.55, 1.20),
-        avgMark: 30, goodMark: 62, eliteMark: 88,
-        note: "Vertical pull · Strict pull-up proxy"
+        title: "3. Bulgarian Split Squats — Unilateral (10% Global)",
+        test: t.bss,
+        valText: t.bss.valid ? `${t.bss.e1RM.toFixed(1)} kg weak-leg e1RM (${t.bss.ratio.toFixed(2)}× BW)` : t.bss.reason,
+        extraBadge: t.bss.asymmetryAlert ? `<span class="badge red" style="margin-right:4px;">ASYMMETRY ${t.bss.asymmetryPct.toFixed(1)}% (-5 PTS)</span>` : "",
+        note: t.bss.valid
+          ? `L/R Asymmetry: ${t.bss.asymmetryPct.toFixed(1)}% (${t.bss.asymmetryAlert ? "Bilateral imbalance alert > 10%" : "Balanced ≤ 10%"}) · Scale: 0.25× → 0.95×`
+          : "Both legs must be 5–10 clean reps · Penalty -5 pts if asymmetry > 10%"
       },
       {
-        name: "4. Seated Dumbbell Shoulder Press (est. 1RM)",
-        valText: m.ohp1RM ? `${m.ohp1RM.toFixed(1)} kg (${(m.ohp1RM / bw).toFixed(2)}× BW)` : "Pending test",
-        pct: normScore(m.ohp1RM ? m.ohp1RM / bw : null, 0.30, 0.80),
-        avgMark: 30, goodMark: 62, eliteMark: 88,
-        note: "Bench back at 80–85° · Guard endurance"
+        title: `4. Romanian Deadlift — ${t.rdl.mode === "trap_bar" ? "Trap Bar" : "Dumbbell"} (10% Global)`,
+        test: t.rdl,
+        valText: t.rdl.valid ? `${t.rdl.e1RM.toFixed(1)} kg e1RM (${t.rdl.ratio.toFixed(2)}× BW)` : t.rdl.reason,
+        note: t.rdl.mode === "trap_bar"
+          ? "Trap Bar scale: 0.85× BW (0) → 2.10× BW (100) · 5–10 clean reps"
+          : "Dumbbell scale: 0.50× BW (0) → 1.45× BW (100) · 5–10 clean reps"
       },
       {
-        name: "5. 45-min Cardiac Drift (~135–140 bpm Polar)",
-        valText: m.driftPct !== null ? `${m.driftPct.toFixed(1)}% drift${m.watts45m ? ` · ${m.watts45m} W` : ""}` : "Pending test",
-        pct: normScore(m.driftPct, 1.5, 9.5, true),
-        avgMark: 32, goodMark: 64, eliteMark: 85,
-        note: "Good benchmark: < 5.0% drift between 1st and 2nd half"
+        title: "5. Aerobic Engine — 45 min Concept2 BikeErg (20% Global)",
+        test: t.aerobic,
+        valText: t.aerobic.valid ? `${t.aerobic.ratio.toFixed(2)} W/kg eff. (${t.aerobic.effectiveWatts.toFixed(0)} W · HRR×${t.aerobic.hrrFactor.toFixed(2)})` : t.aerobic.reason,
+        extraBadge: t.aerobic.driftPct !== null
+          ? `<span class="badge ${t.aerobic.driftStable ? "green" : "amber"}" style="margin-right:4px;">${t.aerobic.driftStable ? "STABLE" : "ELEVATED DRIFT"} ${t.aerobic.driftPct.toFixed(1)}%</span>`
+          : "",
+        note: "HR gate: 133–142 bpm · Scale: 1.20 → 2.95 W/kg · Drift is diagnostic (unscored)"
       },
       {
-        name: "6. Heart Rate Recovery (HRR 60s)",
-        valText: m.hrr60s !== null ? `-${m.hrr60s} bpm in 60s` : "Pending test",
-        pct: normScore(m.hrr60s, 8, 34),
-        avgMark: 28, goodMark: 58, eliteMark: 86,
-        note: "1 minute completely still after finishing the 45-min block"
+        title: `6. Anaerobic Power — 3×2 min AirBike (${t.anaerobic.model === "echo" ? "Rogue Echo 1.11×" : "Assault/Schwinn 1.00×"}) (15% Global)`,
+        test: t.anaerobic,
+        valText: t.anaerobic.valid ? `${t.anaerobic.ratio.toFixed(2)} W/kg (${t.anaerobic.avgWatts3.toFixed(0)} W avg × ${t.anaerobic.kModel.toFixed(2)})` : t.anaerobic.reason,
+        note: "3×2 min max sustainable / 1 min passive rest · Scale: 2.20 → 4.50 W/kg"
       },
       {
-        name: "7. Weighted Boxing Index (3×2 min)",
-        valText: boxIdx !== null ? `${boxIdx} pts (${m.boxPeak} → ${m.boxPost} bpm)` : "Pending test",
-        pct: normScore(boxIdx, 10, 31),
-        avgMark: 30, goodMark: 62, eliteMark: 88,
-        note: `Formula: (HR_peak - HR_60s) × (HR_peak / ${maxHr})^1.5`
+        title: "7. Post-Anaerobic HRR-60s (10% Global)",
+        test: t.hrr60,
+        valText: t.hrr60.valid ? `-${t.hrr60.hrr60} bpm in 60s` : t.hrr60.reason,
+        note: `Effort gate: Peak HR ≥ ${t.hrr60.minEffortHr.toFixed(0)} bpm (85% HR_max) · Scale: 10 → 36 bpm`
+      },
+      {
+        title: "8. Body Composition — Waist-to-Height Ratio (15% Global)",
+        test: t.bodyComp,
+        valText: t.bodyComp.valid ? `WHtR ${t.bodyComp.whtr.toFixed(3)}` : t.bodyComp.reason,
+        note: "Fasted waist / height · Scale: 0.560 (0) → ≤ 0.455 (100) · Other measures unscored"
       }
     ];
 
-    const container = document.getElementById("disciplinesContainer");
-    container.innerHTML = items.map(it => {
-      const cls = it.pct >= it.eliteMark ? "elite" : it.pct >= it.goodMark ? "good" : "";
+    document.getElementById("disciplinesContainer").innerHTML = rows.map(r => {
+      const pct = Math.round(r.test.score || 0);
+      const cls = r.test.status === "invalid" ? "invalid" : pct >= 85 ? "elite" : pct >= 60 ? "good" : "";
       return `
-        <div class="disc-item">
+        <div class="disc-item ${r.test.status === "invalid" ? "invalid" : ""}">
           <div class="disc-top">
-            <span class="disc-name">${it.name}</span>
-            <span class="disc-val">${it.valText}</span>
+            <span class="disc-name">${r.title}</span>
+            <div>${statusBadgeHtml(r.test, r.extraBadge || "")}</div>
           </div>
+          <div class="disc-val" style="margin-bottom:4px;">${r.valText}</div>
           <div class="bar-wrap">
-            <div class="bar-fill ${cls}" style="width:${it.pct}%;"></div>
-            <div class="marker" style="left:${it.avgMark}%;"><span class="marker-tag">AVG</span></div>
-            <div class="marker" style="left:${it.goodMark}%;"><span class="marker-tag">GOOD</span></div>
-            <div class="marker" style="left:${it.eliteMark}%;"><span class="marker-tag">ELITE</span></div>
+            <div class="bar-fill ${cls}" style="width:${pct}%;"></div>
+            <div class="marker" style="left:45%;"><span class="marker-tag">ACT I</span></div>
+            <div class="marker" style="left:60%;"><span class="marker-tag">ATH II</span></div>
+            <div class="marker" style="left:85%;"><span class="marker-tag">ELT II</span></div>
           </div>
-          <div class="disc-meta"><span>${it.note}</span><span>Level: ${it.pct}%</span></div>
+          <div class="disc-meta"><span>${r.note}</span><strong>Score: ${(r.test.score || 0).toFixed(1)} / 100</strong></div>
         </div>
       `;
     }).join("");
@@ -955,9 +1390,8 @@
 
   function renderRadar(values) {
     const svg = document.getElementById("radarSvg");
-    const cx = 170, cy = 148, r = 95;
-    const labels = ["Legs", "Chest", "Pull", "Shoulders", "45m Engine", "Boxing"];
-    const baseSim = [42, 48, 45, 44, 40, 46];
+    const cx = 170, cy = 150, r = 92;
+    const labels = ["Bench", "Pull-Up", "BSS", "RDL", "BikeErg 45m", "AirBike", "HRR-60s"];
 
     let grid = "";
     [0.33, 0.66, 1].forEach(lvl => {
@@ -973,31 +1407,27 @@
       const ang = (Math.PI * 2 * i) / labels.length - Math.PI / 2;
       const x2 = cx + r * Math.cos(ang);
       const y2 = cy + r * Math.sin(ang);
-      const lx = cx + (r + 22) * Math.cos(ang);
-      const ly = cy + (r + 16) * Math.sin(ang);
+      const lx = cx + (r + 24) * Math.cos(ang);
+      const ly = cy + (r + 17) * Math.sin(ang);
       axes += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#243249" stroke-width="1"/>`;
-      axes += `<text x="${lx}" y="${ly}" fill="#8a9bb5" font-size="10" font-family="monospace" text-anchor="middle" dominant-baseline="middle">${lbl}</text>`;
+      axes += `<text x="${lx}" y="${ly}" fill="#8a9bb5" font-size="9.5" font-family="monospace" text-anchor="middle" dominant-baseline="middle">${lbl}</text>`;
     });
 
     const toPoly = arr => arr.map((v, i) => {
       const ang = (Math.PI * 2 * i) / labels.length - Math.PI / 2;
-      const dist = r * (Math.max(8, v) / 100);
+      const dist = r * (Math.max(6, v || 0) / 100);
       return `${cx + dist * Math.cos(ang)},${cy + dist * Math.sin(ang)}`;
     }).join(" ");
 
-    const refPoly = currentMode === "sim"
-      ? `<polygon points="${toPoly(baseSim)}" fill="rgba(138,155,181,0.18)" stroke="#8a9bb5" stroke-dasharray="4 3" stroke-width="1.5"/>`
-      : "";
-
     const activePoly = `<polygon points="${toPoly(values)}" fill="rgba(0,229,255,0.22)" stroke="#00e5ff" stroke-width="2"/>`;
-    svg.innerHTML = grid + axes + refPoly + activePoly;
+    svg.innerHTML = grid + axes + activePoly;
   }
 
   function renderWeightChart(history) {
     const svg = document.getElementById("weightSvg");
     if (!history || !history.length) return;
     const padL = 38, padR = 20, padT = 26, padB = 36;
-    const w = 340 - padL - padR, h = 290 - padT - padB;
+    const w = 340 - padL - padR, h = 295 - padT - padB;
 
     const weights = history.map(p => p.w);
     const minW = Math.floor(Math.min(...weights, 76) - 1);
@@ -1028,7 +1458,7 @@
     let dots = coords.map(c => `
       <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="${c.target ? "#090d14" : "#00e5ff"}" stroke="${c.target ? "#00e676" : "#00e5ff"}" stroke-width="2"/>
       <text x="${c.x}" y="${c.y - 9}" fill="#edf2f7" font-size="9.5" font-weight="bold" font-family="monospace" text-anchor="middle">${c.w}</text>
-      <text x="${c.x}" y="${290 - 12}" fill="#8a9bb5" font-size="9" font-family="monospace" text-anchor="middle">${c.date}</text>
+      <text x="${c.x}" y="${295 - 12}" fill="#8a9bb5" font-size="9" font-family="monospace" text-anchor="middle">${c.date}</text>
     `).join("");
 
     svg.innerHTML = grid + lines + dots;
@@ -1057,6 +1487,313 @@
     }).join("");
   }
 
+  // =========================================================================
+  // FORM PREVIEWS & LOGGING HANDLERS
+  // =========================================================================
+  function loadProfileInputs() {
+    document.getElementById("cfgAge").value = realState.config.age ?? 32;
+    document.getElementById("cfgHeight").value = realState.config.heightCm ?? 174;
+    document.getElementById("cfgRestingHr").value = realState.config.restingHr ?? 58;
+    document.getElementById("cfgSustainedPeakHr").value = realState.config.sustained5sPeakHr ?? "";
+    previewProfileConfig();
+  }
+
+  function previewProfileConfig() {
+    const age = toNum(document.getElementById("cfgAge").value) ?? 32;
+    const peak = toNum(document.getElementById("cfgSustainedPeakHr").value);
+    const info = AthleticEngineV2.computeHrMax(age, peak);
+    document.getElementById("profileHrMaxInfo").textContent =
+      `${info.overridden ? "5S PEAK OVERRIDE" : "TANAKA"} HR_MAX: ${info.hrMax} BPM`;
+  }
+
+  async function saveProfileConfig() {
+    const age = toNum(document.getElementById("cfgAge").value) ?? 32;
+    const heightCm = toNum(document.getElementById("cfgHeight").value) ?? 174;
+    const restingHr = toNum(document.getElementById("cfgRestingHr").value) ?? 58;
+    const sustained5sPeakHr = toNum(document.getElementById("cfgSustainedPeakHr").value);
+
+    realState.config.age = age;
+    realState.config.heightCm = heightCm;
+    realState.config.restingHr = restingHr;
+    realState.config.sustained5sPeakHr = sustained5sPeakHr;
+    saveCache();
+    renderAll();
+
+    if (getScriptUrl()) {
+      const ok = await postToAppsScript("updateConfig", {
+        entries: [
+          { key: "age", value: age },
+          { key: "height_cm", value: heightCm },
+          { key: "resting_hr", value: restingHr },
+          { key: "sustained_5s_peak_hr", value: sustained5sPeakHr ?? "" }
+        ]
+      });
+      if (ok) showToast("Athlete profile saved to Config ✓", "ok");
+    } else {
+      showToast("Profile updated locally");
+    }
+  }
+
+  function updateStrengthFormUI() {
+    const lift = document.getElementById("strLift").value;
+    document.getElementById("rdlModeWrap").style.display = lift === "rdl" ? "block" : "none";
+    document.getElementById("pullupLoadWrap").style.display = lift === "pullup" ? "block" : "none";
+    document.getElementById("standardLoadWrap").style.display = lift === "pullup" ? "none" : "block";
+    document.getElementById("bssRepsWrap").style.display = lift === "bss" ? "block" : "none";
+    document.getElementById("standardRepsWrap").style.display = lift === "bss" ? "none" : "block";
+
+    const loadLabel = document.getElementById("strLoadLabel");
+    if (lift === "rdl") {
+      loadLabel.textContent = document.getElementById("strRdlMode").value === "trap_bar"
+        ? "Total Trap Bar Load (kg)"
+        : "Total Load (kg, both dumbbells)";
+    } else {
+      loadLabel.textContent = "Total Load (kg, both dumbbells)";
+    }
+  }
+
+  function getStrengthFormResult() {
+    const lift = document.getElementById("strLift").value;
+    const bw = realState.body.weight || 82.5;
+    if (lift === "bench") {
+      const totalLoadKg = toNum(document.getElementById("strLoadKg").value);
+      const cleanReps = toNum(document.getElementById("strCleanReps").value);
+      return { lift, payload: { totalLoadKg, cleanReps }, res: AthleticEngineV2.evaluateBench({ totalLoadKg, cleanReps }, bw) };
+    }
+    if (lift === "pullup") {
+      const addedWeightKg = toNum(document.getElementById("strAddedKg").value) || 0;
+      const assistanceKg = toNum(document.getElementById("strAssistKg").value) || 0;
+      const cleanReps = toNum(document.getElementById("strCleanReps").value);
+      return { lift, payload: { addedWeightKg, assistanceKg, cleanReps }, res: AthleticEngineV2.evaluatePullUp({ addedWeightKg, assistanceKg, cleanReps }, bw) };
+    }
+    if (lift === "bss") {
+      const totalLoadKg = toNum(document.getElementById("strLoadKg").value);
+      const repsLeft = toNum(document.getElementById("strRepsLeft").value);
+      const repsRight = toNum(document.getElementById("strRepsRight").value);
+      return { lift, payload: { totalLoadKg, repsLeft, repsRight }, res: AthleticEngineV2.evaluateBSS({ totalLoadKg, repsLeft, repsRight }, bw) };
+    }
+    const mode = document.getElementById("strRdlMode").value;
+    const totalLoadKg = toNum(document.getElementById("strLoadKg").value);
+    const cleanReps = toNum(document.getElementById("strCleanReps").value);
+    return { lift: "rdl", payload: { totalLoadKg, cleanReps, mode }, res: AthleticEngineV2.evaluateRDL({ totalLoadKg, cleanReps, mode }, bw) };
+  }
+
+  function previewStrength() {
+    const { res } = getStrengthFormResult();
+    const out = document.getElementById("strPreview");
+    if (res.status === "pending") {
+      out.className = "live-out";
+      out.textContent = "Enter load and 5–10 clean reps to evaluate...";
+      return;
+    }
+    if (!res.valid) {
+      out.className = "live-out invalid";
+      out.textContent = `INVALID TEST — ${res.reason}`;
+      return;
+    }
+    if (res.asymmetryAlert) {
+      out.className = "live-out warn";
+      out.textContent = `VALID WITH PENALTY: Weak-leg e1RM ${res.e1RM.toFixed(1)} kg (${res.ratio.toFixed(2)}× BW) · Asymmetry ${res.asymmetryPct.toFixed(1)}% (-5 pts) → Score ${res.score.toFixed(1)}/100`;
+      return;
+    }
+    out.className = "live-out";
+    out.textContent = `VALID: e1RM ${res.e1RM.toFixed(1)} kg (${res.ratio.toFixed(2)}× BW) → Score ${res.score.toFixed(1)} / 100`;
+  }
+
+  async function logStrengthEntry() {
+    const { lift, payload, res } = getStrengthFormResult();
+    if (!res.valid) {
+      showToast(res.reason || "Invalid lift test (must be 5–10 clean reps)", "err");
+      return;
+    }
+    realState.metrics[lift] = { ...payload };
+    saveCache();
+    setMode("real");
+
+    if (getScriptUrl()) {
+      const ok = await postToAppsScript("addStrength", {
+        lift,
+        bodyweight: realState.body.weight,
+        totalLoadKg: res.totalLoadKg ?? payload.totalLoadKg,
+        cleanReps: payload.cleanReps ?? res.repsMin,
+        repsLeft: payload.repsLeft ?? null,
+        repsRight: payload.repsRight ?? null,
+        e1RM: +res.e1RM.toFixed(1),
+        meta: lift === "pullup"
+          ? { addedWeightKg: payload.addedWeightKg, assistanceKg: payload.assistanceKg }
+          : (lift === "rdl" ? { mode: payload.mode } : null)
+      });
+      if (ok) showToast(`Strength test saved (${res.score.toFixed(1)} pts) ✓`, "ok");
+    } else {
+      showToast(`Saved locally (${res.score.toFixed(1)} pts)`);
+    }
+  }
+
+  function previewBikeErg() {
+    const avgWatts = toNum(document.getElementById("bikeAvgWatts").value);
+    const avgHrTotal = toNum(document.getElementById("bikeAvgHr").value);
+    const avgHrFirstHalf = toNum(document.getElementById("bikeHr1").value);
+    const avgHrSecondHalf = toNum(document.getElementById("bikeHr2").value);
+    const res = AthleticEngineV2.evaluateAerobic(
+      { avgWatts, avgHrTotal, avgHrFirstHalf, avgHrSecondHalf },
+      realState.body.weight || 82.5,
+      realState.config.restingHr || 58
+    );
+    const out = document.getElementById("bikePreview");
+    if (res.status === "pending") {
+      out.className = "live-out";
+      out.textContent = "Enter 45-min BikeErg average watts and Polar H10 average HR...";
+      return;
+    }
+    if (!res.valid) {
+      out.className = "live-out invalid";
+      out.textContent = `INVALID TEST — ${res.reason}`;
+      return;
+    }
+    const driftTxt = res.driftPct !== null ? ` · Drift: ${res.driftPct.toFixed(1)}% (${res.driftStable ? "Stable" : "Elevated"})` : "";
+    out.className = "live-out";
+    out.textContent = `VALID: ${res.ratio.toFixed(2)} W/kg eff. (${res.effectiveWatts.toFixed(0)} W) → Score ${res.score.toFixed(1)}/100${driftTxt}`;
+  }
+
+  async function logBikeErgEntry() {
+    const avgWatts = toNum(document.getElementById("bikeAvgWatts").value);
+    const avgHrTotal = toNum(document.getElementById("bikeAvgHr").value);
+    const avgHrFirstHalf = toNum(document.getElementById("bikeHr1").value);
+    const avgHrSecondHalf = toNum(document.getElementById("bikeHr2").value);
+    const res = AthleticEngineV2.evaluateAerobic(
+      { avgWatts, avgHrTotal, avgHrFirstHalf, avgHrSecondHalf },
+      realState.body.weight || 82.5,
+      realState.config.restingHr || 58
+    );
+    realState.metrics.aerobic = { avgWatts, avgHrTotal, avgHrFirstHalf, avgHrSecondHalf };
+    saveCache();
+    setMode("real");
+
+    if (!res.valid) {
+      showToast(res.reason, "err");
+      return;
+    }
+    if (getScriptUrl()) {
+      const ok = await postToAppsScript("addConditioning", {
+        protocol: "BikeErg 45 min",
+        model: "Concept2 BikeErg",
+        watts1: avgWatts,
+        avgHr: avgHrTotal,
+        hrFirstHalf: avgHrFirstHalf,
+        hrSecondHalf: avgHrSecondHalf
+      });
+      if (ok) showToast(`BikeErg saved (${res.score.toFixed(1)} pts) ✓`, "ok");
+    } else {
+      showToast(`Saved locally (${res.score.toFixed(1)} pts)`);
+    }
+  }
+
+  function previewAirBike() {
+    const model = document.getElementById("abModel").value;
+    const wattsR1 = toNum(document.getElementById("abW1").value);
+    const wattsR2 = toNum(document.getElementById("abW2").value);
+    const wattsR3 = toNum(document.getElementById("abW3").value);
+    const peakHrR3 = toNum(document.getElementById("hrrPeakR3").value);
+    const hrAfter60s = toNum(document.getElementById("hrrPost60").value);
+
+    const bw = realState.body.weight || 82.5;
+    const hrMax = AthleticEngineV2.computeHrMax(realState.config.age ?? 32, realState.config.sustained5sPeakHr).hrMax;
+    const an = AthleticEngineV2.evaluateAnaerobic({ model, wattsR1, wattsR2, wattsR3 }, bw);
+    const hr = AthleticEngineV2.evaluateHRR60({ peakHrR3, hrAfter60s }, hrMax);
+
+    const out = document.getElementById("airbikePreview");
+    if (an.status === "pending" && hr.status === "pending") {
+      out.className = "live-out";
+      out.textContent = "Enter 3-round AirBike watts and Round 3 peak / post-60s HR...";
+      return;
+    }
+    const parts = [];
+    if (an.valid) parts.push(`AirBike: ${an.ratio.toFixed(2)} W/kg (${an.score.toFixed(1)} pts)`);
+    else if (an.status === "invalid") parts.push(`AirBike INVALID: ${an.reason}`);
+
+    if (hr.valid) parts.push(`HRR-60s: -${hr.hrr60} bpm (${hr.score.toFixed(1)} pts)`);
+    else if (hr.status === "invalid") parts.push(`HRR-60s INVALID: ${hr.reason}`);
+
+    out.className = (an.status === "invalid" || hr.status === "invalid") ? "live-out invalid" : "live-out";
+    out.textContent = parts.join(" · ");
+  }
+
+  async function logAirBikeEntry() {
+    const model = document.getElementById("abModel").value;
+    const wattsR1 = toNum(document.getElementById("abW1").value);
+    const wattsR2 = toNum(document.getElementById("abW2").value);
+    const wattsR3 = toNum(document.getElementById("abW3").value);
+    const peakHrR3 = toNum(document.getElementById("hrrPeakR3").value);
+    const hrAfter60s = toNum(document.getElementById("hrrPost60").value);
+
+    const bw = realState.body.weight || 82.5;
+    const hrMax = AthleticEngineV2.computeHrMax(realState.config.age ?? 32, realState.config.sustained5sPeakHr).hrMax;
+    const an = AthleticEngineV2.evaluateAnaerobic({ model, wattsR1, wattsR2, wattsR3 }, bw);
+    const hr = AthleticEngineV2.evaluateHRR60({ peakHrR3, hrAfter60s }, hrMax);
+
+    if (an.status !== "pending") realState.metrics.anaerobic = { model, wattsR1, wattsR2, wattsR3 };
+    if (hr.status !== "pending") realState.metrics.hrr60 = { peakHrR3, hrAfter60s };
+    saveCache();
+    setMode("real");
+
+    if (an.status === "invalid" || hr.status === "invalid") {
+      showToast(an.status === "invalid" ? an.reason : hr.reason, "err");
+      return;
+    }
+    if (getScriptUrl()) {
+      const ok = await postToAppsScript("addConditioning", {
+        protocol: "AirBike 3x2 min",
+        model,
+        watts1: wattsR1,
+        watts2: wattsR2,
+        watts3: wattsR3,
+        peakHrR3,
+        hrAfter60s
+      });
+      if (ok) showToast("AirBike & HRR-60s saved to Conditioning ✓", "ok");
+    } else {
+      showToast("Saved locally");
+    }
+  }
+
+  async function logWeightEntry() {
+    const weight = toNum(document.getElementById("logWeight").value);
+    if (!weight) { showToast("Enter fasted weight in kg", "err"); return; }
+    const waist = toNum(document.getElementById("logWaist").value);
+    const chest = toNum(document.getElementById("logChest").value);
+    const arm = toNum(document.getElementById("logArm").value);
+    const thigh = toNum(document.getElementById("logThigh").value);
+    const note = document.getElementById("logWeightNote").value.trim();
+
+    const todayShort = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit" });
+    const todayFull = new Date().toLocaleDateString("en-GB");
+
+    realState.body.weight = weight;
+    realState.body.lastDate = todayFull;
+    if (waist) realState.body.waist = waist;
+    if (chest) realState.body.chest = chest;
+    if (arm) realState.body.arm = arm;
+    if (thigh) realState.body.thigh = thigh;
+
+    const nonTargets = realState.weightHistory.filter(p => !p.target);
+    nonTargets.push({ date: todayShort, w: weight, label: note || "Fasted" });
+    realState.weightHistory = nonTargets;
+    saveCache();
+    setMode("real");
+
+    if (getScriptUrl()) {
+      const ok = await postToAppsScript("addWeight", { weight, waist, chest, arm, thigh, note });
+      if (ok) {
+        showToast("Fasted entry saved to Google Sheets ✓", "ok");
+        ["logWeight", "logWaist", "logChest", "logArm", "logThigh", "logWeightNote"].forEach(id => {
+          document.getElementById(id).value = "";
+        });
+      }
+    } else {
+      showToast("Saved locally");
+    }
+  }
+
   async function cycleChallengeStatus(idx) {
     const ch = realState.campaigns[idx];
     if (!ch) return;
@@ -1065,8 +1802,7 @@
     saveCache();
     renderAll();
 
-    const url = getScriptUrl();
-    if (url) {
+    if (getScriptUrl()) {
       const ok = await postToAppsScript("updateChallengeStatus", { title: ch.title, status: ch.status });
       if (ok) showToast(`Status updated in Sheets (${ch.status})`, "ok");
     }
@@ -1081,24 +1817,12 @@
     const targetWeight = toNum(document.getElementById("newChTargetWeight").value);
     const targetWaist = toNum(document.getElementById("newChTargetWaist").value);
 
-    if (!name || !goal) {
-      showToast("Enter both a name and a goal", "err");
-      return;
-    }
+    if (!name || !goal) { showToast("Enter both a name and a goal", "err"); return; }
     const dates = [shortDate(s), shortDate(e)].filter(Boolean).join(" → ");
     const desc = dates ? `${dates} · ${goal}` : goal;
-    const item = {
-      campaign,
-      title: name,
-      goal,
-      start: s,
-      end: e,
-      desc,
-      status: "pending",
-      targetWeight,
-      targetWaist
-    };
-    realState.campaigns.push(item);
+    realState.campaigns.push({
+      campaign, title: name, goal, start: s, end: e, desc, status: "pending", targetWeight, targetWaist
+    });
     saveCache();
     ["newChName", "newChGoal", "newChTargetWeight", "newChTargetWaist"].forEach(id => {
       document.getElementById(id).value = "";
@@ -1111,7 +1835,7 @@
       });
       if (ok) showToast("Challenge saved to Google Sheets ✓", "ok");
     } else {
-      showToast("Added locally (configure Apps Script URL to save to Sheets)");
+      showToast("Added locally");
     }
   }
 
@@ -1142,155 +1866,11 @@
     document.getElementById("timerDisplay").textContent = `${m}:${s}`;
   }
 
-  // Quick Calculators
-  function toggleBulgarianFields() {
-    const ex = document.getElementById("calcEx").value;
-    document.getElementById("bulgarianSymWrap").style.display = ex.includes("Bulgarian") ? "block" : "none";
-  }
-
-  function runCalc() {
-    const kg = parseFloat(document.getElementById("calcKg").value);
-    const reps = parseInt(document.getElementById("calcReps").value, 10);
-    if (!kg || !reps) return;
-    const est1RM = kg * (1 + (reps + 1) / 30);
-    const ratio = est1RM / (realState.body.weight || 82.5);
-    document.getElementById("calcOutput").textContent =
-      `Est. 1RM (RIR 1): ${est1RM.toFixed(1)} kg · Ratio: ${ratio.toFixed(2)}× BW`;
-  }
-
-  function runBoxCalc() {
-    const peak = parseInt(document.getElementById("boxPeak").value, 10);
-    const post = parseInt(document.getElementById("boxPost").value, 10);
-    if (!peak || !post || peak <= post) return;
-    const maxHr = toNum(realState.config.maxHr) || 190;
-    const score = calcBoxingScore(peak, post, maxHr);
-    const drop = peak - post;
-    document.getElementById("calcOutput").textContent =
-      `Boxing Index: ${score} pts · Drop: -${drop} bpm (${Math.round((peak / maxHr) * 100)}% max HR)`;
-  }
-
-  // Direct 2-way write to Google Sheets
-  async function logWeightEntry() {
-    const weight = toNum(document.getElementById("logWeight").value);
-    if (!weight) { showToast("Enter weight in kg", "err"); return; }
-    const waist = toNum(document.getElementById("logWaist").value);
-    const chest = toNum(document.getElementById("logChest").value);
-    const arm = toNum(document.getElementById("logArm").value);
-    const thigh = toNum(document.getElementById("logThigh").value);
-    const note = document.getElementById("logWeightNote").value.trim();
-
-    const todayShort = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit" });
-    const todayFull = new Date().toLocaleDateString("en-GB");
-
-    realState.body.weight = weight;
-    realState.body.lastDate = todayFull;
-    if (waist) realState.body.waist = waist;
-    if (chest) realState.body.chest = chest;
-    if (arm) realState.body.arm = arm;
-    if (thigh) realState.body.thigh = thigh;
-
-    const nonTargets = realState.weightHistory.filter(p => !p.target);
-    nonTargets.push({ date: todayShort, w: weight, label: note || "Today" });
-    realState.weightHistory = nonTargets;
-    saveCache();
-    setMode("real");
-
-    if (getScriptUrl()) {
-      const ok = await postToAppsScript("addWeight", { weight, waist, chest, arm, thigh, note });
-      if (ok) {
-        showToast("Weight & measurements saved to Google Sheets ✓", "ok");
-        ["logWeight", "logWaist", "logChest", "logArm", "logThigh", "logWeightNote"].forEach(id => {
-          document.getElementById(id).value = "";
-        });
-      }
-    } else {
-      showToast("Saved locally (paste Apps Script URL to sync with Sheets)");
-    }
-  }
-
-  async function logStrengthEntry() {
-    const exercise = document.getElementById("calcEx").value;
-    const kg = toNum(document.getElementById("calcKg").value);
-    const reps = toNum(document.getElementById("calcReps").value);
-    if (!kg || !reps) { showToast("Enter load (kg) and reps", "err"); return; }
-    const leftReps = toNum(document.getElementById("calcLeftReps").value);
-    const rightReps = toNum(document.getElementById("calcRightReps").value);
-    const est1RM = Number((kg * (1 + (reps + 1) / 30)).toFixed(1));
-    const lower = exercise.toLowerCase();
-
-    if (lower.includes("bulgarian")) {
-      realState.metrics.bulgarian1RM = est1RM;
-      if (leftReps) realState.metrics.bulgarianLeft = leftReps;
-      if (rightReps) realState.metrics.bulgarianRight = rightReps;
-    } else if (lower.includes("bench") || lower.includes("pecho")) {
-      realState.metrics.bench1RM = est1RM;
-    } else if (lower.includes("pulldown") || lower.includes("jalón")) {
-      realState.metrics.pulldown1RM = est1RM;
-    } else if (lower.includes("shoulder") || lower.includes("hombro")) {
-      realState.metrics.ohp1RM = est1RM;
-    }
-    saveCache();
-    setMode("real");
-
-    if (getScriptUrl()) {
-      const ok = await postToAppsScript("addStrength", {
-        exercise, kg, reps, leftReps, rightReps, est1RM, bodyweight: realState.body.weight
-      });
-      if (ok) showToast(`${exercise} saved to Sheets (${est1RM} kg 1RM) ✓`, "ok");
-    } else {
-      showToast("Saved locally (configure Apps Script URL for Sheets)");
-    }
-  }
-
-  async function logBoxingEntry() {
-    const boxPeak = toNum(document.getElementById("boxPeak").value);
-    const boxPost = toNum(document.getElementById("boxPost").value);
-    if (!boxPeak || !boxPost || boxPeak <= boxPost) {
-      showToast("Enter valid peak HR and post-60s HR", "err");
-      return;
-    }
-    realState.metrics.boxPeak = boxPeak;
-    realState.metrics.boxPost = boxPost;
-    saveCache();
-    setMode("real");
-
-    if (getScriptUrl()) {
-      const ok = await postToAppsScript("addCardio", { type: "boxeo", boxPeak, boxPost });
-      if (ok) showToast("Boxing saved to Cardio_Boxeo ✓", "ok");
-    } else {
-      showToast("Saved locally (configure Apps Script URL for Sheets)");
-    }
-  }
-
-  async function logCardio45Entry() {
-    const driftPct = toNum(document.getElementById("cardioDrift").value);
-    const watts = toNum(document.getElementById("cardioWatts").value);
-    const hrr60s = toNum(document.getElementById("cardioHrr").value);
-    if (driftPct === null && hrr60s === null) {
-      showToast("Enter at least Drift % or 60s HRR", "err");
-      return;
-    }
-    if (driftPct !== null) realState.metrics.driftPct = driftPct;
-    if (watts !== null) realState.metrics.watts45m = watts;
-    if (hrr60s !== null) realState.metrics.hrr60s = hrr60s;
-    saveCache();
-    setMode("real");
-
-    if (getScriptUrl()) {
-      const ok = await postToAppsScript("addCardio", { type: "45min", driftPct, watts, hrr60s });
-      if (ok) showToast("45-min cardio saved to Cardio_Boxeo ✓", "ok");
-    } else {
-      showToast("Saved locally (configure Apps Script URL for Sheets)");
-    }
-  }
-
-  // Config & network helpers
-  function getScriptUrl() {
-    return (document.getElementById("appsScriptUrlInput").value || "").trim();
-  }
-  function getApiToken() {
-    return (document.getElementById("apiTokenInput").value || "").trim();
-  }
+  // =========================================================================
+  // GOOGLE SHEETS 2-WAY SYNC
+  // =========================================================================
+  function getScriptUrl() { return (document.getElementById("appsScriptUrlInput").value || "").trim(); }
+  function getApiToken() { return (document.getElementById("apiTokenInput").value || "").trim(); }
 
   function loadSyncConfig() {
     const savedUrl = localStorage.getItem(STORAGE_KEYS.scriptUrl) || "";
@@ -1337,15 +1917,19 @@
   }
 
   function applySheetTabs(tabs) {
-    // 1. Config (Key / Value)
+    // 1. Config
     const cfgRows = (tabs.Config || []).filter(r => r[0]);
     if (cfgRows.length) {
       const map = {};
       cfgRows.forEach(r => { map[String(r[0]).trim().toLowerCase()] = r[1]; });
-      if (toNum(map.max_hr_bpm) !== null) realState.config.maxHr = toNum(map.max_hr_bpm);
+      if (toNum(map.age) !== null) realState.config.age = toNum(map.age);
+      if (toNum(map.height_cm) !== null) realState.config.heightCm = toNum(map.height_cm);
+      if (toNum(map.resting_hr) !== null) realState.config.restingHr = toNum(map.resting_hr);
+      if ("sustained_5s_peak_hr" in map) realState.config.sustained5sPeakHr = toNum(map.sustained_5s_peak_hr);
       if ("ref_weight_kg" in map) realState.config.refWeight = toNum(map.ref_weight_kg);
       if ("ref_weight_date" in map) realState.config.refWeightDate = map.ref_weight_date ? String(map.ref_weight_date) : "";
       if (toNum(map.default_waist_target_cm) !== null) realState.config.defaultWaistTarget = toNum(map.default_waist_target_cm);
+      loadProfileInputs();
     }
 
     // 2. Peso_Medidas
@@ -1359,52 +1943,64 @@
       if (toNum(last[6]) !== null) realState.body.chest = toNum(last[6]);
       if (toNum(last[7]) !== null) realState.body.arm = toNum(last[7]);
       if (toNum(last[8]) !== null) realState.body.thigh = toNum(last[8]);
-
       realState.weightHistory = validWeights.map(r => ({
-        date: shortDate(r[0]),
-        w: toNum(r[2]),
-        label: r[1] ? String(r[1]) : ""
+        date: shortDate(r[0]), w: toNum(r[2]), label: r[1] ? String(r[1]) : ""
       }));
     }
 
-    // 3. Cardio_Boxeo (matches both English and Spanish labels)
-    const cardioRows = tabs.Cardio_Boxeo || [];
-    cardioRows.forEach(r => {
-      const tipo = String(r[2] || "").toLowerCase();
-      if (tipo.includes("45 min") && toNum(r[7]) !== null) {
-        realState.metrics.driftPct = toNum(r[7]);
-        if (toNum(r[4]) !== null) realState.metrics.watts45m = toNum(r[4]);
-        if (toNum(r[8]) !== null) realState.metrics.hrr60s = toNum(r[8]);
+    // 3. Fuerza_Control
+    const fuerzaRows = tabs.Fuerza_Control || [];
+    fuerzaRows.forEach(r => {
+      const lift = String(r[3] || "").toLowerCase();
+      const load = toNum(r[4]);
+      const reps = toNum(r[5]);
+      const rL = toNum(r[6]);
+      const rR = toNum(r[7]);
+      let meta = {};
+      try { if (r[9]) meta = JSON.parse(String(r[9])); } catch (_) {}
+
+      if (lift.includes("bench") || lift.includes("pecho")) {
+        realState.metrics.bench = { totalLoadKg: load, cleanReps: reps };
+      } else if (lift.includes("pullup") || lift.includes("pull-up") || lift.includes("dominada")) {
+        realState.metrics.pullup = {
+          addedWeightKg: toNum(meta.addedWeightKg) || 0,
+          assistanceKg: toNum(meta.assistanceKg) || 0,
+          cleanReps: reps
+        };
+      } else if (lift.includes("bss") || lift.includes("bulgarian")) {
+        realState.metrics.bss = { totalLoadKg: load, repsLeft: rL, repsRight: rR };
+      } else if (lift.includes("rdl") || lift.includes("romanian")) {
+        realState.metrics.rdl = { totalLoadKg: load, cleanReps: reps, mode: meta.mode === "trap_bar" ? "trap_bar" : "dumbbell" };
       }
-      if ((tipo.includes("boxeo") || tipo.includes("boxing")) && r[9]) {
-        const peaks = String(r[9]).split("/").map(toNum);
-        const recs = String(r[10] || "").split("/").map(toNum);
-        const pk = peaks[2] || peaks.filter(Boolean).pop();
-        const rc = recs[2] || recs.filter(Boolean).pop();
-        if (pk && rc) {
-          realState.metrics.boxPeak = pk;
-          realState.metrics.boxPost = rc;
+    });
+
+    // 4. Conditioning
+    const condRows = tabs.Conditioning || [];
+    condRows.forEach(r => {
+      const proto = String(r[2] || "").toLowerCase();
+      if (proto.includes("bikeerg") || proto.includes("45 min")) {
+        realState.metrics.aerobic = {
+          avgWatts: toNum(r[4]),
+          avgHrTotal: toNum(r[7]),
+          avgHrFirstHalf: toNum(r[8]),
+          avgHrSecondHalf: toNum(r[9])
+        };
+      } else if (proto.includes("airbike") || proto.includes("3x2")) {
+        if (toNum(r[4]) !== null && toNum(r[5]) !== null && toNum(r[6]) !== null) {
+          realState.metrics.anaerobic = {
+            model: String(r[3] || "").toLowerCase().includes("echo") ? "echo" : "assault",
+            wattsR1: toNum(r[4]),
+            wattsR2: toNum(r[5]),
+            wattsR3: toNum(r[6])
+          };
+        }
+        if (toNum(r[10]) !== null && toNum(r[11]) !== null) {
+          realState.metrics.hrr60 = { peakHrR3: toNum(r[10]), hrAfter60s: toNum(r[11]) };
         }
       }
     });
 
-    // 4. Fuerza_Control (matches both English and Spanish lift names)
-    const fuerzaRows = tabs.Fuerza_Control || [];
-    fuerzaRows.forEach(r => {
-      const ex = String(r[3] || "").toLowerCase();
-      const est = toNum(r[8]);
-      if (est === null) return;
-      if (ex.includes("bulgarian")) {
-        realState.metrics.bulgarian1RM = est;
-        if (toNum(r[6]) !== null) realState.metrics.bulgarianLeft = toNum(r[6]);
-        if (toNum(r[7]) !== null) realState.metrics.bulgarianRight = toNum(r[7]);
-      }
-      if (ex.includes("bench") || ex.includes("pecho")) realState.metrics.bench1RM = est;
-      if (ex.includes("pulldown") || ex.includes("jalón")) realState.metrics.pulldown1RM = est;
-      if (ex.includes("shoulder") || ex.includes("hombro")) realState.metrics.ohp1RM = est;
-    });
-
-    // 5. Challenges (supports 8-col schema [Campaña, Nombre, Objetivo, Inicio, Fin, Estado, Meta_Peso_kg, Meta_Cintura_cm] and legacy 5-col schema)
+    // 5. Challenges
     const chRows = (tabs.Challenges || []).filter(r => r[0] || r[1]);
     if (chRows.length) {
       const isNewSchema = chRows.some(r => r.length >= 6);
@@ -1458,16 +2054,15 @@
           const json = JSON.parse(txt.substring(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
           return json.table.rows.map(r => r.c.map(cell => (cell ? cell.v : null)));
         };
-
-        const [Peso_Medidas, Cardio_Boxeo, Fuerza_Control] = await Promise.all([
-          fetchTab("Peso_Medidas"),
-          fetchTab("Cardio_Boxeo"),
-          fetchTab("Fuerza_Control")
+        const safeFetch = async tab => { try { return await fetchTab(tab); } catch (_) { return []; } };
+        const [Config, Peso_Medidas, Fuerza_Control, Conditioning, Challenges] = await Promise.all([
+          safeFetch("Config"),
+          safeFetch("Peso_Medidas"),
+          safeFetch("Fuerza_Control"),
+          safeFetch("Conditioning"),
+          safeFetch("Challenges")
         ]);
-        let Challenges = [], Config = [];
-        try { Challenges = await fetchTab("Challenges"); } catch (_) {}
-        try { Config = await fetchTab("Config"); } catch (_) {}
-        applySheetTabs({ Config, Peso_Medidas, Cardio_Boxeo, Fuerza_Control, Challenges });
+        applySheetTabs({ Config, Peso_Medidas, Fuerza_Control, Conditioning, Challenges });
       }
 
       const nowStr = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
@@ -1491,7 +2086,8 @@
   // Initialization
   loadCache();
   loadSyncConfig();
-  toggleBulgarianFields();
+  loadProfileInputs();
+  updateStrengthFormUI();
   updateHeaderSub();
   renderAll();
   if (getScriptUrl()) {

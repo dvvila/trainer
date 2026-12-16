@@ -1,34 +1,31 @@
-# Operación Invierno — Lab de Rendimiento
+# Athletic Evaluation Engine (V2) — Performance Lab
 
-Static performance dashboard hosted on GitHub Pages with **2-way Google Sheets sync** via Google Apps Script.
+Objective athletic performance dashboard hosted on GitHub Pages with **2-way Google Sheets sync** via Google Apps Script.
 
 - **Live site:** https://dvvila.github.io/trainer/
 
+## V2 Evaluation Model
+- **Pillar 1 — Relative Strength (40%):** Flat Dumbbell Bench Press (10%), Strict Pull-Ups (10%), Unilateral Bulgarian Split Squats with weaker-leg scoring & >10% asymmetry penalty (10%), and Bilateral RDL Dumbbell/Trap Bar (10%). Standardized Epley e1RM (no RIR) with strict **5–10 clean rep** validity gate.
+- **Pillar 2 — Conditioning (45%):** 45-min Concept2 BikeErg with 133–142 bpm HR gate & HRR normalization (20%), 3×2 min AirBike with model multiplier `1.00×` / `1.11×` (15%), and post-Round 3 HRR-60s with 85% `HR_max` effort gate (10%).
+- **Pillar 3 — Body Composition (15%):** Fasted Waist-to-Height Ratio (`WHtR`, 0.560 → ≤ 0.455). Other circumferences are trend-only and unscored.
+- **7-Tier Rank Ladder + Weakest-Link Rule:** `Untrained` → `Active II` → `Active I` → `Athlete II` → `Athlete I` → `Elite II` → `Elite I`, enforcing `min(pillars) >= rank_threshold - 15` from 60.0 pts upward.
+
 ## Connect Your Google Sheet (2-way Read + Write)
 
-Your Google Sheet can stay **private**. You can edit rows directly in Google Sheets or log new entries straight from the web app.
+1. Open your Google Sheet (or a blank sheet) → **Extensions → Apps Script**.
+2. Paste [`apps-script/Code.gs`](apps-script/Code.gs) and save.
+3. Select **`setupDefaults`** in the function dropdown and click **Run** (safely creates all 5 V2 tabs with headers without overwriting existing data).
+4. Click **Deploy → New deployment → Web app** (or **Manage deployments → Edit → New version** if updating an existing deployment):
+   - **Execute as:** Me
+   - **Who has access:** Anyone
+5. Paste the Web App URL in the **Lab & HUD** tab and click **Save Config & Sync**.
 
-1. Open your Google Sheet (`David-Laboratorio-Datos` or a brand-new blank sheet).
-2. Go to **Extensions → Apps Script**.
-3. Replace the default editor contents with [`apps-script/Code.gs`](apps-script/Code.gs) and save (`Ctrl+S` / `Cmd+S`).
-   - *(Optional)* Set `SECRET_TOKEN = "your-passphrase"` at the top of `Code.gs` if you want to require a token.
-4. Select **`setupDefaults`** in the function dropdown and click **Run**.
-   - This safely creates all 5 tabs (`Config`, `Challenges`, `Peso_Medidas`, `Cardio_Boxeo`, `Fuerza_Control`) with headers and default seed rows if empty—never overwriting existing data.
-5. Click **Deploy → New deployment**:
-   - Type: **Web app**
-   - Execute as: **Me**
-   - Who has access: **Anyone**
-6. Copy the Web App URL (`https://script.google.com/macros/s/.../exec`).
-7. Open https://dvvila.github.io/trainer/ → **Lab & HUD** tab → paste the URL into **URL de Google Apps Script** and click **Guardar Config y Sincronizar**.
+## Sheet Tabs & Columns (V2)
 
-> If you already deployed an earlier version of `Code.gs`, go to **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy** so the updated script goes live on the same URL.
-
-## Sheet Tabs & Columns (auto-created by `setupDefaults`)
-
-| Tab | Columns | Purpose |
-| :--- | :--- | :--- |
-| `Config` | `Key`, `Value`, `Nota` | Global settings: `max_hr_bpm`, `ref_weight_kg`, `ref_weight_date`, `default_waist_target_cm` |
-| `Challenges` | `Campaña`, `Nombre`, `Objetivo`, `Inicio`, `Fin`, `Estado`, `Meta_Peso_kg`, `Meta_Cintura_cm` | Drives active campaign title, KPI targets, waist goal, and the weight chart's dashed target milestones |
-| `Peso_Medidas` | `Fecha`, `Nota`, `Peso_kg`, `Delta`, `Pct`, `Cintura_cm`, `Pecho_cm`, `Brazo_cm`, `Muslo_cm` | Body weight history & circumference measurements |
-| `Cardio_Boxeo` | `Fecha`, `Nota`, `Tipo`, `Duracion`, `Watts`, `FC_1M`, `FC_2M`, `Deriva_pct`, `HRR_60s`, `Boxeo_Picos`, `Boxeo_Post60s` | 45-min Polar drift/HRR & Boxing 3×2 min HR recovery |
-| `Fuerza_Control` | `Fecha`, `Nota`, `Peso_Corp`, `Ejercicio`, `Carga_kg`, `Reps_RIR1`, `Reps_Izq`, `Reps_Der`, `Est_1RM` | Control lifts & estimated 1RM (RIR 1) |
+| Tab | Columns |
+| :--- | :--- |
+| `Config` | `Key`, `Value`, `Note` (`age`, `height_cm`, `resting_hr`, `sustained_5s_peak_hr`, `ref_weight_kg`, `ref_weight_date`, `default_waist_target_cm`) |
+| `Challenges` | `Campaign`, `Name`, `Goal`, `Start`, `End`, `Status`, `Target_Weight_kg`, `Target_Waist_cm` |
+| `Peso_Medidas` | `Date`, `Note`, `Bodyweight_kg`, `Delta`, `Pct`, `Waist_cm`, `Chest_cm`, `Arm_cm`, `Thigh_cm` |
+| `Fuerza_Control` | `Date`, `Note`, `Bodyweight_kg`, `Lift`, `Load_kg`, `Clean_Reps`, `Reps_Left`, `Reps_Right`, `e1RM_kg`, `Meta_JSON` |
+| `Conditioning` | `Date`, `Note`, `Protocol`, `Model`, `Watts_1`, `Watts_2`, `Watts_3`, `Avg_HR`, `HR_First_Half`, `HR_Second_Half`, `Peak_HR_R3`, `HR_After_60s` |
