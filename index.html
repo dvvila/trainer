@@ -276,12 +276,6 @@
     }
     details.setup-guide ol { margin: 8px 0 0 18px; display: grid; gap: 4px; }
 
-    .timer-box {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-      background: #090d14; border: 1px solid var(--border); border-radius: 12px; padding: 12px;
-    }
-    .timer-display { font-family: var(--font-mono); font-size: 1.8rem; font-weight: 800; color: var(--accent-cyan); }
-
     /* Toast */
     .toast {
       position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%) translateY(20px);
@@ -333,7 +327,6 @@
     <div class="card">
       <div class="card-header">
         <span class="card-title">Athletic Evaluation Engine (V2)</span>
-        <span class="badge" id="hrMaxBadge">HR_MAX: 186 BPM</span>
       </div>
       <div class="rpg-grid">
         <div class="rank-box">
@@ -491,27 +484,6 @@
 
   <!-- TAB 4: LAB & PROTOCOL LOGGERS -->
   <section id="tab-lab" class="tab-view">
-    <!-- Protocol Rest Timer -->
-    <div class="card">
-      <div class="card-header">
-        <span class="card-title">Gym HUD — Protocol Timer</span>
-        <span class="badge">TEST DAY</span>
-      </div>
-      <div class="timer-box">
-        <div>
-          <div style="font-size:0.72rem; color:var(--text-muted); font-family:var(--font-mono);" id="timerLabel">READY FOR TEST</div>
-          <div class="timer-display" id="timerDisplay">03:00</div>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn secondary" onclick="startTimer(60, '60S PASSIVE REST / HRR-60S')">60s HRR/Rest</button>
-          <button class="btn secondary" onclick="startTimer(90, '90S UNILATERAL REST (BSS)')">90s BSS</button>
-          <button class="btn" onclick="startTimer(180, '3:00 STRENGTH REST')">3:00 Strength</button>
-          <button class="btn secondary" onclick="startTimer(300, '5:00 BIKEERG → AIRBIKE HYDRATION')">5:00 Transition</button>
-          <button class="btn secondary" onclick="stopTimer()">Stop</button>
-        </div>
-      </div>
-    </div>
-
     <!-- Athlete Profile & Physiology Config -->
     <div class="card">
       <div class="card-header">
@@ -797,7 +769,6 @@
   };
 
   let currentMode = "real";
-  let timerInterval = null;
 
   function toNum(v) {
     if (v === null || v === undefined || v === "") return null;
@@ -1114,13 +1085,21 @@
       const hrInfo = computeHrMax(cfg.age ?? 32, cfg.sustained5sPeakHr);
 
       const m = state.metrics || {};
-      const bench = evaluateBench(m.bench, bw);
-      const pullup = evaluatePullUp(m.pullup, bw);
-      const bss = evaluateBSS(m.bss, bw);
-      const rdl = evaluateRDL(m.rdl, bw);
+      const bwFor = item => toNum(item && item.bodyweight) || bw;
+      const benchBw = bwFor(m.bench);
+      const pullupBw = bwFor(m.pullup);
+      const bssBw = bwFor(m.bss);
+      const rdlBw = bwFor(m.rdl);
+      const aerobicBw = bwFor(m.aerobic);
+      const anaerobicBw = bwFor(m.anaerobic);
 
-      const aerobic = evaluateAerobic(m.aerobic, bw, restingHr);
-      const anaerobic = evaluateAnaerobic(m.anaerobic, bw);
+      const bench = { ...evaluateBench(m.bench, benchBw), bwUsed: benchBw };
+      const pullup = { ...evaluatePullUp(m.pullup, pullupBw), bwUsed: pullupBw };
+      const bss = { ...evaluateBSS(m.bss, bssBw), bwUsed: bssBw };
+      const rdl = { ...evaluateRDL(m.rdl, rdlBw), bwUsed: rdlBw };
+
+      const aerobic = { ...evaluateAerobic(m.aerobic, aerobicBw, restingHr), bwUsed: aerobicBw };
+      const anaerobic = { ...evaluateAnaerobic(m.anaerobic, anaerobicBw), bwUsed: anaerobicBw };
       const hrr60 = evaluateHRR60(m.hrr60, hrInfo.hrMax);
 
       const bodyComp = evaluateBodyComp(state.body && state.body.waist, heightCm);
@@ -1399,10 +1378,6 @@
     const cfg = data.config || realState.config;
     const ev = AthleticEngineV2.evaluateAll(data);
     const ctx = getActiveCampaignContext(data);
-
-    // Header HR_max badge
-    document.getElementById("hrMaxBadge").textContent =
-      `HR_MAX: ${ev.hrInfo.hrMax} BPM (${ev.hrInfo.overridden ? "5S PEAK" : "TANAKA"})`;
 
     // Rank card, emblem & 7-tier progression bar
     const RANK_EMBLEMS = [
@@ -2117,15 +2092,17 @@
       return;
     }
     const stepId = active.stepId;
-    realState.metrics[lift] = { ...payload };
-    recordStepLog(stepId, lift, { ...payload });
+    const testBw = realState.body.weight || 82.5;
+    const savedPayload = { ...payload, bodyweight: testBw };
+    realState.metrics[lift] = savedPayload;
+    recordStepLog(stepId, lift, savedPayload);
     saveCache();
     setMode("real");
 
     if (getScriptUrl()) {
       const ok = await postToAppsScript("addStrength", {
         lift,
-        bodyweight: realState.body.weight,
+        bodyweight: testBw,
         totalLoadKg: res.totalLoadKg ?? payload.totalLoadKg,
         cleanReps: payload.cleanReps ?? res.repsMin,
         repsLeft: payload.repsLeft ?? null,
@@ -2178,14 +2155,16 @@
     const avgHrTotal = toNum(document.getElementById("bikeAvgHr").value);
     const avgHrFirstHalf = toNum(document.getElementById("bikeHr1").value);
     const avgHrSecondHalf = toNum(document.getElementById("bikeHr2").value);
+    const testBw = realState.body.weight || 82.5;
     const res = AthleticEngineV2.evaluateAerobic(
       { avgWatts, avgHrTotal, avgHrFirstHalf, avgHrSecondHalf },
-      realState.body.weight || 82.5,
+      testBw,
       realState.config.restingHr || 58
     );
     const stepId = active.stepId;
-    realState.metrics.aerobic = { avgWatts, avgHrTotal, avgHrFirstHalf, avgHrSecondHalf };
-    if (res.valid) recordStepLog(stepId, "aerobic", { avgWatts, avgHrTotal, avgHrFirstHalf, avgHrSecondHalf });
+    const aeroPayload = { avgWatts, avgHrTotal, avgHrFirstHalf, avgHrSecondHalf, bodyweight: testBw };
+    realState.metrics.aerobic = aeroPayload;
+    if (res.valid) recordStepLog(stepId, "aerobic", aeroPayload);
     saveCache();
     setMode("real");
 
@@ -2201,6 +2180,7 @@
         avgHr: avgHrTotal,
         hrFirstHalf: avgHrFirstHalf,
         hrSecondHalf: avgHrSecondHalf,
+        bodyweight: testBw,
         stepId
       });
       if (ok) showToast(`BikeErg saved to ${stepId} (${res.score.toFixed(1)} pts) ✓`, "ok");
@@ -2252,15 +2232,16 @@
     const peakHrR3 = toNum(document.getElementById("hrrPeakR3").value);
     const hrAfter60s = toNum(document.getElementById("hrrPost60").value);
 
-    const bw = realState.body.weight || 82.5;
+    const testBw = realState.body.weight || 82.5;
     const hrMax = AthleticEngineV2.computeHrMax(realState.config.age ?? 32, realState.config.sustained5sPeakHr).hrMax;
-    const an = AthleticEngineV2.evaluateAnaerobic({ model, wattsR1, wattsR2, wattsR3 }, bw);
+    const an = AthleticEngineV2.evaluateAnaerobic({ model, wattsR1, wattsR2, wattsR3 }, testBw);
     const hr = AthleticEngineV2.evaluateHRR60({ peakHrR3, hrAfter60s }, hrMax);
     const stepId = active.stepId;
 
     if (an.status !== "pending") {
-      realState.metrics.anaerobic = { model, wattsR1, wattsR2, wattsR3 };
-      if (an.valid) recordStepLog(stepId, "anaerobic", { model, wattsR1, wattsR2, wattsR3 });
+      const anPayload = { model, wattsR1, wattsR2, wattsR3, bodyweight: testBw };
+      realState.metrics.anaerobic = anPayload;
+      if (an.valid) recordStepLog(stepId, "anaerobic", anPayload);
     }
     if (hr.status !== "pending") {
       realState.metrics.hrr60 = { peakHrR3, hrAfter60s };
@@ -2282,6 +2263,7 @@
         watts3: wattsR3,
         peakHrR3,
         hrAfter60s,
+        bodyweight: testBw,
         stepId
       });
       if (ok) showToast(`AirBike & HRR-60s saved to ${stepId} ✓`, "ok");
@@ -2382,33 +2364,6 @@
     } else {
       showToast(`Added ${stepId} locally`);
     }
-  }
-
-  // Rest Timer
-  function startTimer(seconds, label) {
-    clearInterval(timerInterval);
-    let rem = seconds;
-    document.getElementById("timerLabel").textContent = label;
-    updateTimerText(rem);
-    timerInterval = setInterval(() => {
-      rem--;
-      updateTimerText(rem);
-      if (rem <= 0) {
-        clearInterval(timerInterval);
-        document.getElementById("timerLabel").textContent = "TIME'S UP!";
-      }
-    }, 1000);
-  }
-
-  function stopTimer() {
-    clearInterval(timerInterval);
-    document.getElementById("timerLabel").textContent = "PAUSED";
-  }
-
-  function updateTimerText(sec) {
-    const m = String(Math.floor(Math.max(0, sec) / 60)).padStart(2, "0");
-    const s = String(Math.max(0, sec) % 60).padStart(2, "0");
-    document.getElementById("timerDisplay").textContent = `${m}:${s}`;
   }
 
   // =========================================================================
@@ -2521,8 +2476,10 @@
     // 3. Fuerza_Control
     const fuerzaHeaders = buildHeaderIndex(headers.Fuerza_Control);
     const fuerzaStepIdx = fuerzaHeaders.step_id !== undefined ? fuerzaHeaders.step_id : 10;
+    const fuerzaBwIdx = fuerzaHeaders.bodyweight_kg !== undefined ? fuerzaHeaders.bodyweight_kg : 2;
     const fuerzaRows = tabs.Fuerza_Control || [];
     fuerzaRows.forEach(r => {
+      const testBw = toNum(r[fuerzaBwIdx]);
       const lift = String(r[3] || "").toLowerCase();
       const load = toNum(r[4]);
       const reps = toNum(r[5]);
@@ -2533,23 +2490,24 @@
       const sid = r[fuerzaStepIdx] ? String(r[fuerzaStepIdx]).trim() : "";
 
       if (lift.includes("bench") || lift.includes("pecho")) {
-        const val = { totalLoadKg: load, cleanReps: reps };
+        const val = { totalLoadKg: load, cleanReps: reps, bodyweight: testBw };
         realState.metrics.bench = val;
         if (sid) recordStepLog(sid, "bench", val);
       } else if (lift.includes("pullup") || lift.includes("pull-up") || lift.includes("dominada")) {
         const val = {
           addedWeightKg: toNum(meta.addedWeightKg) || 0,
           assistanceKg: toNum(meta.assistanceKg) || 0,
-          cleanReps: reps
+          cleanReps: reps,
+          bodyweight: testBw
         };
         realState.metrics.pullup = val;
         if (sid) recordStepLog(sid, "pullup", val);
       } else if (lift.includes("bss") || lift.includes("bulgarian")) {
-        const val = { totalLoadKg: load, repsLeft: rL, repsRight: rR };
+        const val = { totalLoadKg: load, repsLeft: rL, repsRight: rR, bodyweight: testBw };
         realState.metrics.bss = val;
         if (sid) recordStepLog(sid, "bss", val);
       } else if (lift.includes("rdl") || lift.includes("romanian")) {
-        const val = { totalLoadKg: load, cleanReps: reps, mode: meta.mode === "trap_bar" ? "trap_bar" : "dumbbell" };
+        const val = { totalLoadKg: load, cleanReps: reps, mode: meta.mode === "trap_bar" ? "trap_bar" : "dumbbell", bodyweight: testBw };
         realState.metrics.rdl = val;
         if (sid) recordStepLog(sid, "rdl", val);
       }
@@ -2558,16 +2516,19 @@
     // 4. Conditioning
     const condHeaders = buildHeaderIndex(headers.Conditioning);
     const condStepIdx = condHeaders.step_id !== undefined ? condHeaders.step_id : 12;
+    const condBwIdx = condHeaders.bodyweight_kg !== undefined ? condHeaders.bodyweight_kg : 13;
     const condRows = tabs.Conditioning || [];
     condRows.forEach(r => {
       const proto = String(r[2] || "").toLowerCase();
       const sid = r[condStepIdx] ? String(r[condStepIdx]).trim() : "";
+      const testBw = toNum(r[condBwIdx]);
       if (proto.includes("bikeerg") || proto.includes("45 min")) {
         const val = {
           avgWatts: toNum(r[4]),
           avgHrTotal: toNum(r[7]),
           avgHrFirstHalf: toNum(r[8]),
-          avgHrSecondHalf: toNum(r[9])
+          avgHrSecondHalf: toNum(r[9]),
+          bodyweight: testBw
         };
         realState.metrics.aerobic = val;
         if (sid) recordStepLog(sid, "aerobic", val);
@@ -2577,7 +2538,8 @@
             model: String(r[3] || "").toLowerCase().includes("echo") ? "echo" : "assault",
             wattsR1: toNum(r[4]),
             wattsR2: toNum(r[5]),
-            wattsR3: toNum(r[6])
+            wattsR3: toNum(r[6]),
+            bodyweight: testBw
           };
           realState.metrics.anaerobic = val;
           if (sid) recordStepLog(sid, "anaerobic", val);

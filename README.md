@@ -28,4 +28,4 @@ Objective athletic performance dashboard hosted on GitHub Pages with **2-way Goo
 | `Challenges` | `Step_ID`, `Campaign`, `Name`, `Step_Type` (`info`, `weight`, `body`, `full_eval`), `Goal`, `Start`, `End`, `Status`, `Target_Weight_kg`, `Target_Waist_cm` |
 | `Peso_Medidas` | `Date`, `Note`, `Bodyweight_kg`, `Delta`, `Pct`, `Waist_cm`, `Chest_cm`, `Arm_cm`, `Thigh_cm`, `Step_ID` |
 | `Fuerza_Control` | `Date`, `Note`, `Bodyweight_kg`, `Lift`, `Load_kg`, `Clean_Reps`, `Reps_Left`, `Reps_Right`, `e1RM_kg`, `Meta_JSON`, `Step_ID` |
-| `Conditioning` | `Date`, `Note`, `Protocol`, `Model`, `Watts_1`, `Watts_2`, `Watts_3`, `Avg_HR`, `HR_First_Half`, `HR_Second_Half`, `Peak_HR_R3`, `HR_After_60s`, `Step_ID` |
+| `Conditioning` | `Date`, `Note`, `Protocol`, `Model`, `Watts_1`, `Watts_2`, `Watts_3`, `Avg_HR`, `HR_First_Half`, `HR_Second_Half`, `Peak_HR_R3`, `HR_After_60s`, `Step_ID`, `Bodyweight_kg` |

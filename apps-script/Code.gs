@@ -7,7 +7,7 @@
  *  - Challenges      : [Step_ID, Campaign, Name, Step_Type, Goal, Start, End, Status, Target_Weight_kg, Target_Waist_cm]
  *  - Peso_Medidas    : [Date, Note, Bodyweight_kg, Delta, Pct, Waist_cm, Chest_cm, Arm_cm, Thigh_cm, Step_ID]
  *  - Fuerza_Control  : [Date, Note, Bodyweight_kg, Lift, Load_kg, Clean_Reps, Reps_Left, Reps_Right, e1RM_kg, Meta_JSON, Step_ID]
- *  - Conditioning    : [Date, Note, Protocol, Model, Watts_1, Watts_2, Watts_3, Avg_HR, HR_First_Half, HR_Second_Half, Peak_HR_R3, HR_After_60s, Step_ID]
+ *  - Conditioning    : [Date, Note, Protocol, Model, Watts_1, Watts_2, Watts_3, Avg_HR, HR_First_Half, HR_Second_Half, Peak_HR_R3, HR_After_60s, Step_ID, Bodyweight_kg]
  *
  * Setup:
  *  1. Open your Google Sheet -> Extensions -> Apps Script
@@ -54,7 +54,7 @@ const SCHEMAS = {
     seedRows: []
   },
   Conditioning: {
-    headers: ["Date", "Note", "Protocol", "Model", "Watts_1", "Watts_2", "Watts_3", "Avg_HR", "HR_First_Half", "HR_Second_Half", "Peak_HR_R3", "HR_After_60s", "Step_ID"],
+    headers: ["Date", "Note", "Protocol", "Model", "Watts_1", "Watts_2", "Watts_3", "Avg_HR", "HR_First_Half", "HR_Second_Half", "Peak_HR_R3", "HR_After_60s", "Step_ID", "Bodyweight_kg"],
     seedRows: []
   }
 };
@@ -283,7 +283,8 @@ function doPost(e) {
         hr_second_half: d.hrSecondHalf !== null && d.hrSecondHalf !== undefined ? Number(d.hrSecondHalf) : "",
         peak_hr_r3: d.peakHrR3 !== null && d.peakHrR3 !== undefined ? Number(d.peakHrR3) : "",
         hr_after_60s: d.hrAfter60s !== null && d.hrAfter60s !== undefined ? Number(d.hrAfter60s) : "",
-        step_id: stepId
+        step_id: stepId,
+        bodyweight_kg: d.bodyweight ? Number(d.bodyweight) : ""
       }, stepId ? ["step_id", "protocol"] : []);
       return jsonResponse({ ok: true, action: action });
     }
