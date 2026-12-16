@@ -5,9 +5,9 @@
  * Tabs managed:
  *  - Config          : [Key, Value, Note]
  *  - Challenges      : [Step_ID, Campaign, Name, Step_Type, Goal, Start, End, Status, Target_Weight_kg, Target_Waist_cm, Targets_JSON]
- *  - Peso_Medidas    : [Date, Note, Bodyweight_kg, Delta, Pct, Waist_cm, Chest_cm, Arm_cm, Thigh_cm, Step_ID]
- *  - Fuerza_Control  : [Date, Note, Bodyweight_kg, Lift, Load_kg, Clean_Reps, Reps_Left, Reps_Right, e1RM_kg, Meta_JSON, Step_ID]
- *  - Conditioning    : [Date, Note, Protocol, Model, Watts_1, Watts_2, Watts_3, Avg_HR, HR_First_Half, HR_Second_Half, Peak_HR_R3, HR_After_60s, Step_ID, Bodyweight_kg]
+ *  - Peso_Medidas    : [Date, Note, Bodyweight_kg, Delta, Pct, Waist_cm, Chest_cm, Arm_cm, Thigh_cm, Step_ID, Updated_At]
+ *  - Fuerza_Control  : [Date, Note, Bodyweight_kg, Lift, Load_kg, Clean_Reps, Reps_Left, Reps_Right, e1RM_kg, Meta_JSON, Step_ID, Updated_At]
+ *  - Conditioning    : [Date, Note, Protocol, Model, Watts_1, Watts_2, Watts_3, Avg_HR, HR_First_Half, HR_Second_Half, Peak_HR_R3, HR_After_60s, Step_ID, Bodyweight_kg, Updated_At]
  *
  * Setup:
  *  1. Open your Google Sheet -> Extensions -> Apps Script
@@ -42,19 +42,19 @@ const SCHEMAS = {
     ]
   },
   Peso_Medidas: {
-    headers: ["Date", "Note", "Bodyweight_kg", "Delta", "Pct", "Waist_cm", "Chest_cm", "Arm_cm", "Thigh_cm", "Step_ID"],
+    headers: ["Date", "Note", "Bodyweight_kg", "Delta", "Pct", "Waist_cm", "Chest_cm", "Arm_cm", "Thigh_cm", "Step_ID", "Updated_At"],
     seedRows: [
-      ["06/11/2026", "Start", 81.8, "", "", "", "", "", "", ""],
-      ["27/11/2026", "Block", 79.8, "", "", "", "", "", "", ""],
-      ["14/12/2026", "Fasted Baseline", 82.5, "", "", 95.0, 101.0, 37.0, 56.0, "CH01-S1"]
+      ["06/11/2026", "Start", 81.8, "", "", "", "", "", "", "", "2026-11-06T08:00:00.000Z"],
+      ["27/11/2026", "Block", 79.8, "", "", "", "", "", "", "", "2026-11-27T08:00:00.000Z"],
+      ["14/12/2026", "Fasted Baseline", 82.5, "", "", 95.0, 101.0, 37.0, 56.0, "CH01-S1", "2026-12-14T08:00:00.000Z"]
     ]
   },
   Fuerza_Control: {
-    headers: ["Date", "Note", "Bodyweight_kg", "Lift", "Load_kg", "Clean_Reps", "Reps_Left", "Reps_Right", "e1RM_kg", "Meta_JSON", "Step_ID"],
+    headers: ["Date", "Note", "Bodyweight_kg", "Lift", "Load_kg", "Clean_Reps", "Reps_Left", "Reps_Right", "e1RM_kg", "Meta_JSON", "Step_ID", "Updated_At"],
     seedRows: []
   },
   Conditioning: {
-    headers: ["Date", "Note", "Protocol", "Model", "Watts_1", "Watts_2", "Watts_3", "Avg_HR", "HR_First_Half", "HR_Second_Half", "Peak_HR_R3", "HR_After_60s", "Step_ID", "Bodyweight_kg"],
+    headers: ["Date", "Note", "Protocol", "Model", "Watts_1", "Watts_2", "Watts_3", "Avg_HR", "HR_First_Half", "HR_Second_Half", "Peak_HR_R3", "HR_After_60s", "Step_ID", "Bodyweight_kg", "Updated_At"],
     seedRows: []
   }
 };
@@ -229,6 +229,7 @@ function doPost(e) {
     const action = body.action;
     const d = body.data || {};
     const today = d.date || Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), "dd/MM/yyyy");
+    const nowIso = d.updatedAt || new Date().toISOString();
 
     if (action === "addWeight") {
       const sheet = getOrCreateSheet(ss, "Peso_Medidas");
@@ -243,9 +244,10 @@ function doPost(e) {
         chest_cm: d.chest ? Number(d.chest) : "",
         arm_cm: d.arm ? Number(d.arm) : "",
         thigh_cm: d.thigh ? Number(d.thigh) : "",
-        step_id: stepId
+        step_id: stepId,
+        updated_at: nowIso
       }, stepId ? ["step_id"] : []);
-      return jsonResponse({ ok: true, action: action });
+      return jsonResponse({ ok: true, action: action, updatedAt: nowIso });
     }
 
     if (action === "addStrength") {
@@ -262,9 +264,10 @@ function doPost(e) {
         reps_right: d.repsRight !== null && d.repsRight !== undefined ? Number(d.repsRight) : "",
         e1rm_kg: d.e1RM !== null && d.e1RM !== undefined ? Number(d.e1RM) : "",
         meta_json: d.meta ? JSON.stringify(d.meta) : "",
-        step_id: stepId
+        step_id: stepId,
+        updated_at: nowIso
       }, stepId ? ["step_id", "lift"] : []);
-      return jsonResponse({ ok: true, action: action });
+      return jsonResponse({ ok: true, action: action, updatedAt: nowIso });
     }
 
     if (action === "addConditioning") {
@@ -284,9 +287,10 @@ function doPost(e) {
         peak_hr_r3: d.peakHrR3 !== null && d.peakHrR3 !== undefined ? Number(d.peakHrR3) : "",
         hr_after_60s: d.hrAfter60s !== null && d.hrAfter60s !== undefined ? Number(d.hrAfter60s) : "",
         step_id: stepId,
-        bodyweight_kg: d.bodyweight ? Number(d.bodyweight) : ""
+        bodyweight_kg: d.bodyweight ? Number(d.bodyweight) : "",
+        updated_at: nowIso
       }, stepId ? ["step_id", "protocol"] : []);
-      return jsonResponse({ ok: true, action: action });
+      return jsonResponse({ ok: true, action: action, updatedAt: nowIso });
     }
 
     if (action === "addChallenge") {
@@ -338,6 +342,57 @@ function doPost(e) {
         }
       }
       return jsonResponse({ ok: false, error: "Challenge step not found" });
+    }
+
+    if (action === "deleteChallengeStep") {
+      const sheet = ss.getSheetByName("Challenges");
+      if (!sheet) return jsonResponse({ ok: false, error: "Challenges tab not found" });
+      const lastRow = sheet.getLastRow();
+      if (lastRow < 2) return jsonResponse({ ok: true, action: action });
+
+      const { map } = getHeaderMap(sheet);
+      const idCol = map["step_id"] !== undefined ? map["step_id"] + 1 : -1;
+      const titleCol = map["name"] !== undefined ? map["name"] + 1
+        : (map["nombre"] !== undefined ? map["nombre"] + 1 : 2);
+
+      if (d.stepId && idCol > 0) {
+        const ids = sheet.getRange(2, idCol, lastRow - 1, 1).getValues();
+        for (let i = ids.length - 1; i >= 0; i--) {
+          if (String(ids[i][0]).trim() === String(d.stepId).trim()) {
+            sheet.deleteRow(i + 2);
+            return jsonResponse({ ok: true, action: action });
+          }
+        }
+      }
+
+      if (d.title) {
+        const titles = sheet.getRange(2, titleCol, lastRow - 1, 1).getValues();
+        for (let i = titles.length - 1; i >= 0; i--) {
+          if (String(titles[i][0]).trim() === String(d.title).trim()) {
+            sheet.deleteRow(i + 2);
+            return jsonResponse({ ok: true, action: action });
+          }
+        }
+      }
+      return jsonResponse({ ok: true, action: action });
+    }
+
+    if (action === "deleteChallenge") {
+      const sheet = ss.getSheetByName("Challenges");
+      if (!sheet) return jsonResponse({ ok: false, error: "Challenges tab not found" });
+      const lastRow = sheet.getLastRow();
+      if (lastRow < 2 || !d.campaign) return jsonResponse({ ok: true, action: action });
+
+      const { map } = getHeaderMap(sheet);
+      const campCol = map["campaign"] !== undefined ? map["campaign"] + 1 : 2;
+      const target = String(d.campaign).trim().toLowerCase();
+      const vals = sheet.getRange(2, campCol, lastRow - 1, 1).getValues();
+      for (let i = vals.length - 1; i >= 0; i--) {
+        if (String(vals[i][0]).trim().toLowerCase() === target) {
+          sheet.deleteRow(i + 2);
+        }
+      }
+      return jsonResponse({ ok: true, action: action });
     }
 
     if (action === "updateConfig") {
