@@ -8,7 +8,7 @@ Objective athletic performance dashboard hosted on GitHub Pages with **2-way Goo
 - **Pillar 1 — Relative Strength (40%):** Flat Dumbbell Bench Press (10%), Strict Pull-Ups (10%), Unilateral Bulgarian Split Squats with weaker-leg scoring & >10% asymmetry penalty (10%), and Bilateral RDL Dumbbell/Trap Bar (10%). Standardized Epley e1RM (no RIR) with strict **5–10 clean rep** validity gate.
 - **Pillar 2 — Conditioning (45%):** 45-min Concept2 BikeErg with 133–142 bpm HR gate & HRR normalization (20%), 3×2 min AirBike with model multiplier `1.00×` / `1.11×` (15%), and post-Round 3 HRR-60s with 85% `HR_max` effort gate (10%).
 - **Pillar 3 — Body Composition (15%):** Fasted Waist-to-Height Ratio (`WHtR`, 0.560 → ≤ 0.455). Other circumferences are trend-only and unscored.
-- **7-Tier Rank Ladder + Weakest-Link Rule:** `Untrained` → `Active II` → `Active I` → `Athlete II` → `Athlete I` → `Elite II` → `Elite I`, enforcing `min(pillars) >= rank_threshold - 15` from 60.0 pts upward.
+- **7-Tier Rank Ladder + Weakest-Link Rule:** `Untrained` → `Foundation I` → `Foundation II` → `Athlete I` → `Athlete II` → `Elite I` → `Elite II`, enforcing `min(pillars) >= rank_threshold - 15` from 60.0 pts upward.
 
 ## Connect Your Google Sheet (2-way Read + Write)
 

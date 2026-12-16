@@ -353,12 +353,12 @@
             <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBar" style="width: 0%;"></div></div>
             <div class="tier-ticks" id="tierTicks">
               <span>Untr.<br>0</span>
-              <span>Act II<br>30</span>
-              <span>Act I<br>45</span>
-              <span>Ath II<br>60</span>
-              <span>Ath I<br>73</span>
-              <span>Elt II<br>85</span>
-              <span>Elt I<br>93</span>
+              <span>Fnd I<br>30</span>
+              <span>Fnd II<br>45</span>
+              <span>Ath I<br>60</span>
+              <span>Ath II<br>73</span>
+              <span>Elt I<br>85</span>
+              <span>Elt II<br>93</span>
             </div>
           </div>
           <div class="pillars-mini">
@@ -606,8 +606,8 @@
         <div id="rdlModeWrap" style="display:none;">
           <label>RDL Mode</label>
           <select id="strRdlMode" onchange="previewStrength()">
-            <option value="dumbbell">Dumbbell RDL (Floor 0.50 → Ceiling 1.45)</option>
-            <option value="trap_bar">Trap Bar RDL (Floor 0.85 → Ceiling 2.10)</option>
+            <option value="dumbbell">Dumbbell RDL (Floor 0.50 → Ceiling 1.85)</option>
+            <option value="trap_bar">Trap Bar RDL (Floor 0.85 → Ceiling 2.25)</option>
           </select>
         </div>
 
@@ -800,18 +800,22 @@
   // =========================================================================
   const AthleticEngineV2 = (() => {
     const RANK_LADDER = [
-      { name: "Untrained",  threshold: 0,  minPillar: null, profile: "Detrained or baseline starting point." },
-      { name: "Active II",  threshold: 30, minPillar: null, profile: "Early conditioning and foundational habit building." },
-      { name: "Active I",   threshold: 45, minPillar: null, profile: "Solid general fitness and above-average capacity." },
-      { name: "Athlete II", threshold: 60, minPillar: 45,   profile: "Well-rounded hybrid fitness across strength, engine, and lean mass." },
-      { name: "Athlete I",  threshold: 73, minPillar: 58,   profile: "Competitive amateur hybrid standard with strong relative output." },
-      { name: "Elite II",   threshold: 85, minPillar: 70,   profile: "High-performance natural athlete; advanced strength and aerobic/anaerobic capacity." },
-      { name: "Elite I",    threshold: 93, minPillar: 78,   profile: "Natural physiological ceiling achievable on 1–2 h/day of disciplined training." }
+      { name: "Untrained",     threshold: 0,  minPillar: null, profile: "Detrained or baseline starting point." },
+      { name: "Foundation I",  threshold: 30, minPillar: null, profile: "Early conditioning and foundational habit building." },
+      { name: "Foundation II", threshold: 45, minPillar: null, profile: "Solid general fitness and above-average capacity." },
+      { name: "Athlete I",     threshold: 60, minPillar: 45,   profile: "Well-rounded hybrid fitness across strength, engine, and lean mass." },
+      { name: "Athlete II",    threshold: 73, minPillar: 58,   profile: "Competitive amateur hybrid standard with strong relative output." },
+      { name: "Elite I",       threshold: 85, minPillar: 70,   profile: "High-performance natural athlete; strong muscular density and high aerobic/anaerobic capacity." },
+      { name: "Elite II",      threshold: 93, minPillar: 78,   profile: "Natural physiological ceiling achievable on 1–2 h/day of disciplined training." }
     ];
 
     function linearScore(value, floor0, ceiling100) {
       if (value === null || value === undefined || !Number.isFinite(value)) return null;
       return Math.min(100, Math.max(0, ((value - floor0) / (ceiling100 - floor0)) * 100));
+    }
+
+    function valueForScore(targetScore, floor0, ceiling100) {
+      return floor0 + (Math.min(100, Math.max(0, targetScore)) / 100) * (ceiling100 - floor0);
     }
 
     function computeHrMax(age = 32, sustained5sPeakHr = null) {
@@ -846,7 +850,7 @@
         return { status: calc.status, valid: false, score: 0, e1RM: null, ratio: null, reason: calc.reason };
       }
       const ratio = calc.e1RM / bw;
-      const score = linearScore(ratio, 0.45, 1.25);
+      const score = linearScore(ratio, 0.45, 1.50);
       return { status: "valid", valid: true, score, e1RM: calc.e1RM, ratio, reason: null };
     }
 
@@ -862,7 +866,7 @@
         return { status: calc.status, valid: false, score: 0, e1RM: null, ratio: null, totalLoadKg, reason: calc.reason };
       }
       const ratio = calc.e1RM / bw;
-      const score = linearScore(ratio, 0.65, 1.55);
+      const score = linearScore(ratio, 0.65, 1.85);
       return { status: "valid", valid: true, score, e1RM: calc.e1RM, ratio, totalLoadKg, reason: null };
     }
 
@@ -884,7 +888,7 @@
       const asymmetryPct = ((repsMax - repsMin) / repsMax) * 100;
       const e1RM = load * (1 + repsMin / 30);
       const ratio = e1RM / bw;
-      const baseScore = linearScore(ratio, 0.25, 0.95);
+      const baseScore = linearScore(ratio, 0.25, 1.25);
       const asymmetryAlert = asymmetryPct > 10;
       const score = asymmetryAlert ? Math.max(0, baseScore - 5) : baseScore;
       return { status: "valid", valid: true, score, baseScore, e1RM, ratio, repsMin, repsMax, asymmetryPct, asymmetryAlert, reason: null };
@@ -901,8 +905,8 @@
       }
       const ratio = calc.e1RM / bw;
       const score = mode === "trap_bar"
-        ? linearScore(ratio, 0.85, 2.10)
-        : linearScore(ratio, 0.50, 1.45);
+        ? linearScore(ratio, 0.85, 2.25)
+        : linearScore(ratio, 0.50, 1.85);
       return { status: "valid", valid: true, score, e1RM: calc.e1RM, ratio, mode, reason: null };
     }
 
@@ -1001,6 +1005,7 @@
       }
 
       const achievedRank = RANK_LADDER[achievedTierIdx];
+      const nextRank = achievedTierIdx < RANK_LADDER.length - 1 ? RANK_LADDER[achievedTierIdx + 1] : null;
       const globalQualifyingRank = RANK_LADDER[globalTierIdx];
       let bottleneck = null;
 
@@ -1024,7 +1029,71 @@
         };
       }
 
-      return { achievedRank, achievedTierIdx, globalQualifyingRank, bottleneck, minPillarScore };
+      return { achievedRank, achievedTierIdx, nextRank, globalQualifyingRank, bottleneck, minPillarScore };
+    }
+
+    function computeNextRankGaps(tests, rank, bw, heightCm) {
+      const next = rank.nextRank;
+      if (!next) return null;
+      const targetScore = next.threshold;
+
+      const ratioGap = (test, floor0, ceil100) => {
+        const targetRatio = valueForScore(targetScore, floor0, ceil100);
+        const targetKg = targetRatio * bw;
+        if (test.valid && test.score >= targetScore) {
+          return { met: true, text: `✓ Meets ${next.name} (${targetScore} pts)` };
+        }
+        if (!test.valid || test.ratio === null) {
+          return { met: false, text: `Target for ${next.name} (${targetScore} pts): ${targetRatio.toFixed(2)}× BW (${targetKg.toFixed(1)} kg e1RM)` };
+        }
+        const dRatio = Math.max(0, targetRatio - test.ratio);
+        const dKg = Math.max(0, targetKg - test.e1RM);
+        return { met: false, text: `Next (${next.name} · ${targetScore} pts): ${targetRatio.toFixed(2)}× BW (+${dRatio.toFixed(2)}× / +${dKg.toFixed(1)} kg e1RM)` };
+      };
+
+      const wattsGap = (test, floor0, ceil100, unitLabel) => {
+        const targetRatio = valueForScore(targetScore, floor0, ceil100);
+        const targetW = targetRatio * bw;
+        if (test.valid && test.score >= targetScore) {
+          return { met: true, text: `✓ Meets ${next.name} (${targetScore} pts)` };
+        }
+        if (!test.valid || test.ratio === null) {
+          return { met: false, text: `Target for ${next.name} (${targetScore} pts): ${targetRatio.toFixed(2)} W/kg (${Math.round(targetW)} ${unitLabel})` };
+        }
+        const dRatio = Math.max(0, targetRatio - test.ratio);
+        const dW = Math.max(0, targetW - test.ratio * bw);
+        return { met: false, text: `Next (${next.name} · ${targetScore} pts): ${targetRatio.toFixed(2)} W/kg (+${dRatio.toFixed(2)} W/kg / +${Math.round(dW)} ${unitLabel})` };
+      };
+
+      const hrrTarget = Math.ceil(valueForScore(targetScore, 10, 36));
+      const hrrGap = (tests.hrr60.valid && tests.hrr60.score >= targetScore)
+        ? { met: true, text: `✓ Meets ${next.name} (${targetScore} pts)` }
+        : (!tests.hrr60.valid || tests.hrr60.hrr60 === null)
+          ? { met: false, text: `Target for ${next.name} (${targetScore} pts): -${hrrTarget} bpm in 60s` }
+          : { met: false, text: `Next (${next.name} · ${targetScore} pts): -${hrrTarget} bpm (+${Math.max(0, hrrTarget - tests.hrr60.hrr60)} bpm drop)` };
+
+      const targetWhtr = 0.560 - (targetScore / 100) * 0.105;
+      const targetWaist = targetWhtr * heightCm;
+      const bodyCompGap = (tests.bodyComp.valid && tests.bodyComp.score >= targetScore)
+        ? { met: true, text: `✓ Meets ${next.name} (${targetScore} pts)` }
+        : (!tests.bodyComp.valid || tests.bodyComp.whtr === null)
+          ? { met: false, text: `Target for ${next.name} (${targetScore} pts): WHtR ≤ ${targetWhtr.toFixed(3)} (≤ ${targetWaist.toFixed(1)} cm)` }
+          : { met: false, text: `Next (${next.name} · ${targetScore} pts): WHtR ≤ ${targetWhtr.toFixed(3)} (≤ ${targetWaist.toFixed(1)} cm · -${Math.max(0, tests.bodyComp.whtr * heightCm - targetWaist).toFixed(1)} cm)` };
+
+      return {
+        nextRankName: next.name,
+        targetScore,
+        bench: ratioGap(tests.bench, 0.45, 1.50),
+        pullup: ratioGap(tests.pullup, 0.65, 1.85),
+        bss: ratioGap(tests.bss, 0.25, 1.25),
+        rdl: tests.rdl.mode === "trap_bar"
+          ? ratioGap(tests.rdl, 0.85, 2.25)
+          : ratioGap(tests.rdl, 0.50, 1.85),
+        aerobic: wattsGap(tests.aerobic, 1.20, 2.95, "W eff."),
+        anaerobic: wattsGap(tests.anaerobic, 2.20, 4.50, "W norm."),
+        hrr60: hrrGap,
+        bodyComp: bodyCompGap
+      };
     }
 
     function evaluateAll(state) {
@@ -1052,22 +1121,26 @@
       const globalScore = (0.40 * strengthScore) + (0.45 * conditioningScore) + (0.15 * bodyCompScore);
 
       const rank = evaluateRank(globalScore, strengthScore, conditioningScore, bodyCompScore);
+      const tests = { bench, pullup, bss, rdl, aerobic, anaerobic, hrr60, bodyComp };
+      const nextRankGaps = computeNextRankGaps(tests, rank, bw, heightCm);
 
       return {
         hrInfo,
         bw,
         heightCm,
         restingHr,
-        tests: { bench, pullup, bss, rdl, aerobic, anaerobic, hrr60, bodyComp },
+        tests,
         pillars: { strength: strengthScore, conditioning: conditioningScore, bodyComp: bodyCompScore },
         globalScore,
-        rank
+        rank,
+        nextRankGaps
       };
     }
 
     return {
       RANK_LADDER,
       linearScore,
+      valueForScore,
       computeHrMax,
       computeE1RM,
       evaluateBench,
@@ -1079,6 +1152,7 @@
       evaluateHRR60,
       evaluateBodyComp,
       evaluateRank,
+      computeNextRankGaps,
       evaluateAll
     };
   })();
@@ -1425,39 +1499,45 @@
 
   function renderBenchmarks(ev) {
     const t = ev.tests;
+    const g = ev.nextRankGaps;
     const rows = [
       {
         title: "1. Flat Dumbbell Bench Press (10% Global)",
         test: t.bench,
+        gap: g ? g.bench : null,
         valText: t.bench.valid ? `${t.bench.e1RM.toFixed(1)} kg e1RM (${t.bench.ratio.toFixed(2)}× BW)` : t.bench.reason,
-        note: "Scale: 0.45× BW (0) → 1.25× BW (100) · 5–10 clean reps"
+        note: "Scale: 0.45× BW (0) → 1.50× BW (100) · 5–10 clean reps"
       },
       {
         title: "2. Strict Pull-Ups (10% Global)",
         test: t.pullup,
+        gap: g ? g.pullup : null,
         valText: t.pullup.valid ? `${t.pullup.e1RM.toFixed(1)} kg e1RM (${t.pullup.ratio.toFixed(2)}× BW)` : t.pullup.reason,
-        note: "Total = BW + added - assist · Scale: 0.65× → 1.55× BW"
+        note: "Total = BW + added - assist · Scale: 0.65× → 1.85× BW"
       },
       {
         title: "3. Bulgarian Split Squats — Unilateral (10% Global)",
         test: t.bss,
+        gap: g ? g.bss : null,
         valText: t.bss.valid ? `${t.bss.e1RM.toFixed(1)} kg weak-leg e1RM (${t.bss.ratio.toFixed(2)}× BW)` : t.bss.reason,
         extraBadge: t.bss.asymmetryAlert ? `<span class="badge red" style="margin-right:4px;">ASYMMETRY ${t.bss.asymmetryPct.toFixed(1)}% (-5 PTS)</span>` : "",
         note: t.bss.valid
-          ? `L/R Asymmetry: ${t.bss.asymmetryPct.toFixed(1)}% (${t.bss.asymmetryAlert ? "Bilateral imbalance alert > 10%" : "Balanced ≤ 10%"}) · Scale: 0.25× → 0.95×`
+          ? `L/R Asymmetry: ${t.bss.asymmetryPct.toFixed(1)}% (${t.bss.asymmetryAlert ? "Bilateral imbalance alert > 10%" : "Balanced ≤ 10%"}) · Scale: 0.25× → 1.25×`
           : "Both legs must be 5–10 clean reps · Penalty -5 pts if asymmetry > 10%"
       },
       {
         title: `4. Romanian Deadlift — ${t.rdl.mode === "trap_bar" ? "Trap Bar" : "Dumbbell"} (10% Global)`,
         test: t.rdl,
+        gap: g ? g.rdl : null,
         valText: t.rdl.valid ? `${t.rdl.e1RM.toFixed(1)} kg e1RM (${t.rdl.ratio.toFixed(2)}× BW)` : t.rdl.reason,
         note: t.rdl.mode === "trap_bar"
-          ? "Trap Bar scale: 0.85× BW (0) → 2.10× BW (100) · 5–10 clean reps"
-          : "Dumbbell scale: 0.50× BW (0) → 1.45× BW (100) · 5–10 clean reps"
+          ? "Trap Bar scale: 0.85× BW (0) → 2.25× BW (100) · 5–10 clean reps"
+          : "Dumbbell scale: 0.50× BW (0) → 1.85× BW (100) · 5–10 clean reps"
       },
       {
         title: "5. Aerobic Engine — 45 min Concept2 BikeErg (20% Global)",
         test: t.aerobic,
+        gap: g ? g.aerobic : null,
         valText: t.aerobic.valid ? `${t.aerobic.ratio.toFixed(2)} W/kg eff. (${t.aerobic.effectiveWatts.toFixed(0)} W · HRR×${t.aerobic.hrrFactor.toFixed(2)})` : t.aerobic.reason,
         extraBadge: t.aerobic.driftPct !== null
           ? `<span class="badge ${t.aerobic.driftStable ? "green" : "amber"}" style="margin-right:4px;">${t.aerobic.driftStable ? "STABLE" : "ELEVATED DRIFT"} ${t.aerobic.driftPct.toFixed(1)}%</span>`
@@ -1467,18 +1547,21 @@
       {
         title: `6. Anaerobic Power — 3×2 min AirBike (${t.anaerobic.model === "echo" ? "Rogue Echo 1.11×" : "Assault/Schwinn 1.00×"}) (15% Global)`,
         test: t.anaerobic,
+        gap: g ? g.anaerobic : null,
         valText: t.anaerobic.valid ? `${t.anaerobic.ratio.toFixed(2)} W/kg (${t.anaerobic.avgWatts3.toFixed(0)} W avg × ${t.anaerobic.kModel.toFixed(2)})` : t.anaerobic.reason,
         note: "3×2 min max sustainable / 1 min passive rest · Scale: 2.20 → 4.50 W/kg"
       },
       {
         title: "7. Post-Anaerobic HRR-60s (10% Global)",
         test: t.hrr60,
+        gap: g ? g.hrr60 : null,
         valText: t.hrr60.valid ? `-${t.hrr60.hrr60} bpm in 60s` : t.hrr60.reason,
         note: `Effort gate: Peak HR ≥ ${t.hrr60.minEffortHr.toFixed(0)} bpm (85% HR_max) · Scale: 10 → 36 bpm`
       },
       {
         title: "8. Body Composition — Waist-to-Height Ratio (15% Global)",
         test: t.bodyComp,
+        gap: g ? g.bodyComp : null,
         valText: t.bodyComp.valid ? `WHtR ${t.bodyComp.whtr.toFixed(3)}` : t.bodyComp.reason,
         note: "Fasted waist / height · Scale: 0.560 (0) → ≤ 0.455 (100) · Other measures unscored"
       }
@@ -1487,6 +1570,9 @@
     document.getElementById("disciplinesContainer").innerHTML = rows.map(r => {
       const pct = Math.round(r.test.score || 0);
       const cls = r.test.status === "invalid" ? "invalid" : pct >= 85 ? "elite" : pct >= 60 ? "good" : "";
+      const gapHtml = r.gap
+        ? `<div style="font-size:0.7rem; font-family:var(--font-mono); margin-top:5px; color:${r.gap.met ? "var(--accent-green)" : "var(--accent-amber)"};">${r.gap.text}</div>`
+        : `<div style="font-size:0.7rem; font-family:var(--font-mono); margin-top:5px; color:var(--accent-purple);">✓ Elite II standard reached</div>`;
       return `
         <div class="disc-item ${r.test.status === "invalid" ? "invalid" : ""}">
           <div class="disc-top">
@@ -1496,11 +1582,12 @@
           <div class="disc-val" style="margin-bottom:4px;">${r.valText}</div>
           <div class="bar-wrap">
             <div class="bar-fill ${cls}" style="width:${pct}%;"></div>
-            <div class="marker" style="left:45%;"><span class="marker-tag">ACT I</span></div>
-            <div class="marker" style="left:60%;"><span class="marker-tag">ATH II</span></div>
-            <div class="marker" style="left:85%;"><span class="marker-tag">ELT II</span></div>
+            <div class="marker" style="left:45%;"><span class="marker-tag">FND II</span></div>
+            <div class="marker" style="left:60%;"><span class="marker-tag">ATH I</span></div>
+            <div class="marker" style="left:85%;"><span class="marker-tag">ELT I</span></div>
           </div>
           <div class="disc-meta"><span>${r.note}</span><strong>Score: ${(r.test.score || 0).toFixed(1)} / 100</strong></div>
+          ${gapHtml}
         </div>
       `;
     }).join("");
