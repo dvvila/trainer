@@ -719,12 +719,8 @@
             </select>
           </div>
           <div>
-            <label>3-Round Average Watts (R1 / R2 / R3)</label>
-            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
-              <input type="number" id="abW1" placeholder="R1 W" oninput="previewAirBike()" />
-              <input type="number" id="abW2" placeholder="R2 W" oninput="previewAirBike()" />
-              <input type="number" id="abW3" placeholder="R3 W" oninput="previewAirBike()" />
-            </div>
+            <label>3-Round Average Watts (W)</label>
+            <input type="number" id="abAvgWatts" placeholder="e.g. 262" oninput="previewAirBike()" />
           </div>
           <div>
             <label>Round 3 Peak HR (≥ 85% HR_max Gate)</label>
@@ -735,7 +731,7 @@
             <input type="number" id="hrrPost60" placeholder="e.g. 148" oninput="previewAirBike()" />
           </div>
         </div>
-        <div id="airbikePreview" class="live-out" style="margin-top:8px;">Enter 3-round AirBike watts and Round 3 peak / post-60s HR...</div>
+        <div id="airbikePreview" class="live-out" style="margin-top:8px;">Enter 3-round average AirBike watts and Round 3 peak / post-60s HR...</div>
         <div style="margin-top:8px;">
           <button class="btn sm secondary" onclick="logAirBikeEntry()">Save AirBike &amp; HRR-60s Test</button>
         </div>
@@ -966,18 +962,28 @@
     }
 
     function evaluateAnaerobic(input, bw) {
-      if (!input || (input.wattsR1 === null && input.wattsR2 === null && input.wattsR3 === null)) {
+      const hasAvg = input && input.avgWatts !== undefined && input.avgWatts !== null && input.avgWatts !== "";
+      const hasLegacy3 = input && (input.wattsR1 !== null && input.wattsR1 !== undefined || input.wattsR2 !== null && input.wattsR2 !== undefined || input.wattsR3 !== null && input.wattsR3 !== undefined);
+      if (!input || (!hasAvg && !hasLegacy3)) {
         return { status: "pending", valid: false, score: 0, avgWatts3: null, ratio: null, kModel: 1.0, model: "assault", reason: "Pending 3×2 min AirBike test" };
       }
-      const w1 = toNum(input.wattsR1);
-      const w2 = toNum(input.wattsR2);
-      const w3 = toNum(input.wattsR3);
       const model = input.model === "echo" ? "echo" : "assault";
       const kModel = model === "echo" ? 1.11 : 1.00;
-      if (w1 === null || w2 === null || w3 === null || w1 <= 0 || w2 <= 0 || w3 <= 0) {
-        return { status: "invalid", valid: false, score: 0, avgWatts3: null, ratio: null, kModel, model, reason: "Provide positive watts for all 3 rounds" };
+      let avgWatts3 = null;
+      if (hasAvg) {
+        avgWatts3 = toNum(input.avgWatts);
+        if (avgWatts3 === null || avgWatts3 <= 0) {
+          return { status: "invalid", valid: false, score: 0, avgWatts3: null, ratio: null, kModel, model, reason: "Provide positive average watts" };
+        }
+      } else {
+        const w1 = toNum(input.wattsR1);
+        const w2 = toNum(input.wattsR2);
+        const w3 = toNum(input.wattsR3);
+        if (w1 === null || w2 === null || w3 === null || w1 <= 0 || w2 <= 0 || w3 <= 0) {
+          return { status: "invalid", valid: false, score: 0, avgWatts3: null, ratio: null, kModel, model, reason: "Provide positive average watts" };
+        }
+        avgWatts3 = (w1 + w2 + w3) / 3;
       }
-      const avgWatts3 = (w1 + w2 + w3) / 3;
       const ratio = (avgWatts3 * kModel) / bw;
       const score = linearScore(ratio, 2.20, 4.50);
       return { status: "valid", valid: true, score, avgWatts3, ratio, kModel, model, reason: null };
@@ -1237,6 +1243,14 @@
     return `${prefix}-S${n}`;
   }
 
+  function getAnaerobicAvgWatts(an) {
+    if (!an) return null;
+    if (toNum(an.avgWatts) !== null) return toNum(an.avgWatts);
+    const w1 = toNum(an.wattsR1), w2 = toNum(an.wattsR2), w3 = toNum(an.wattsR3);
+    if (w1 !== null && w2 !== null && w3 !== null) return (w1 + w2 + w3) / 3;
+    return null;
+  }
+
   const realState = {
     config: {
       age: 32,
@@ -1256,7 +1270,7 @@
       bss: { totalLoadKg: null, repsLeft: null, repsRight: null },
       rdl: { totalLoadKg: null, cleanReps: null, mode: "dumbbell" },
       aerobic: { avgWatts: null, avgHrTotal: null, avgHrFirstHalf: null, avgHrSecondHalf: null },
-      anaerobic: { model: "assault", wattsR1: null, wattsR2: null, wattsR3: null },
+      anaerobic: { model: "assault", avgWatts: null },
       hrr60: { peakHrR3: null, hrAfter60s: null }
     },
     stepLogs: {},
@@ -1280,7 +1294,7 @@
       bss: { totalLoadKg: 44, repsLeft: 8, repsRight: 9 },
       rdl: { totalLoadKg: 72, cleanReps: 8, mode: "dumbbell" },
       aerobic: { avgWatts: 186, avgHrTotal: 138, avgHrFirstHalf: 136, avgHrSecondHalf: 140 },
-      anaerobic: { model: "echo", wattsR1: 270, wattsR2: 262, wattsR3: 254 },
+      anaerobic: { model: "echo", avgWatts: 262 },
       hrr60: { peakHrR3: 178, hrAfter60s: 150 }
     },
     stepLogs: {
@@ -1293,7 +1307,7 @@
         bss: { totalLoadKg: 44, repsLeft: 8, repsRight: 9 },
         rdl: { totalLoadKg: 72, cleanReps: 8, mode: "dumbbell" },
         aerobic: { avgWatts: 186, avgHrTotal: 138 },
-        anaerobic: { model: "echo", wattsR1: 270, wattsR2: 262, wattsR3: 254 },
+        anaerobic: { model: "echo", avgWatts: 262 },
         hrr60: { peakHrR3: 178, hrAfter60s: 150 }
       }
     },
@@ -1658,9 +1672,9 @@
       if (logs.aerobic && toNum(logs.aerobic.avgWatts) !== null) {
         recordDelta(sid, "aerobic", toNum(logs.aerobic.avgWatts));
       }
-      if (logs.anaerobic && toNum(logs.anaerobic.wattsR1) !== null && toNum(logs.anaerobic.wattsR2) !== null && toNum(logs.anaerobic.wattsR3) !== null) {
-        const avgW = (toNum(logs.anaerobic.wattsR1) + toNum(logs.anaerobic.wattsR2) + toNum(logs.anaerobic.wattsR3)) / 3;
-        recordDelta(sid, "anaerobic", avgW);
+      const anAvgW = getAnaerobicAvgWatts(logs.anaerobic);
+      if (anAvgW !== null) {
+        recordDelta(sid, "anaerobic", anAvgW);
       }
       if (logs.hrr60 && toNum(logs.hrr60.peakHrR3) !== null && toNum(logs.hrr60.hrAfter60s) !== null) {
         recordDelta(sid, "hrr60", toNum(logs.hrr60.peakHrR3) - toNum(logs.hrr60.hrAfter60s));
@@ -2067,10 +2081,9 @@
 
       const an = logs.anaerobic || null;
       const hr = logs.hrr60 || null;
+      const anAvg = getAnaerobicAvgWatts(an);
       document.getElementById("abModel").value = an && an.model === "echo" ? "echo" : "assault";
-      document.getElementById("abW1").value = an && toNum(an.wattsR1) !== null ? an.wattsR1 : "";
-      document.getElementById("abW2").value = an && toNum(an.wattsR2) !== null ? an.wattsR2 : "";
-      document.getElementById("abW3").value = an && toNum(an.wattsR3) !== null ? an.wattsR3 : "";
+      document.getElementById("abAvgWatts").value = anAvg !== null ? anAvg : "";
       document.getElementById("hrrPeakR3").value = hr && toNum(hr.peakHrR3) !== null ? hr.peakHrR3 : "";
       document.getElementById("hrrPost60").value = hr && toNum(hr.hrAfter60s) !== null ? hr.hrAfter60s : "";
       previewAirBike();
@@ -2205,8 +2218,8 @@
     }
     if (stepAccepts(type, "anaerobic")) {
       const parts = [];
-      if (logs.anaerobic && toNum(logs.anaerobic.wattsR1) !== null && toNum(logs.anaerobic.wattsR2) !== null && toNum(logs.anaerobic.wattsR3) !== null) {
-        const avgW = (toNum(logs.anaerobic.wattsR1) + toNum(logs.anaerobic.wattsR2) + toNum(logs.anaerobic.wattsR3)) / 3;
+      const avgW = getAnaerobicAvgWatts(logs.anaerobic);
+      if (avgW !== null) {
         parts.push(`AirBike ${Math.round(avgW)}W${fmtD(d.anaerobic, 0)}`);
       }
       if (logs.hrr60 && toNum(logs.hrr60.peakHrR3) !== null && toNum(logs.hrr60.hrAfter60s) !== null) {
@@ -2665,21 +2678,19 @@
 
   function previewAirBike() {
     const model = document.getElementById("abModel").value;
-    const wattsR1 = toNum(document.getElementById("abW1").value);
-    const wattsR2 = toNum(document.getElementById("abW2").value);
-    const wattsR3 = toNum(document.getElementById("abW3").value);
+    const avgWatts = toNum(document.getElementById("abAvgWatts").value);
     const peakHrR3 = toNum(document.getElementById("hrrPeakR3").value);
     const hrAfter60s = toNum(document.getElementById("hrrPost60").value);
 
     const bw = realState.body.weight || 82.5;
     const hrMax = AthleticEngineV2.computeHrMax(realState.config.age ?? 32, realState.config.sustained5sPeakHr).hrMax;
-    const an = AthleticEngineV2.evaluateAnaerobic({ model, wattsR1, wattsR2, wattsR3 }, bw);
+    const an = AthleticEngineV2.evaluateAnaerobic({ model, avgWatts }, bw);
     const hr = AthleticEngineV2.evaluateHRR60({ peakHrR3, hrAfter60s }, hrMax);
 
     const out = document.getElementById("airbikePreview");
     if (an.status === "pending" && hr.status === "pending") {
       out.className = "live-out";
-      out.textContent = "Enter 3-round AirBike watts and Round 3 peak / post-60s HR...";
+      out.textContent = "Enter 3-round average AirBike watts and Round 3 peak / post-60s HR...";
       return;
     }
     const parts = [];
@@ -2700,21 +2711,19 @@
     if (!stepAccepts(stepType, "anaerobic")) { showToast(`Active step (${active.stepId}) does not accept anaerobic tests`, "err"); return; }
 
     const model = document.getElementById("abModel").value;
-    const wattsR1 = toNum(document.getElementById("abW1").value);
-    const wattsR2 = toNum(document.getElementById("abW2").value);
-    const wattsR3 = toNum(document.getElementById("abW3").value);
+    const avgWatts = toNum(document.getElementById("abAvgWatts").value);
     const peakHrR3 = toNum(document.getElementById("hrrPeakR3").value);
     const hrAfter60s = toNum(document.getElementById("hrrPost60").value);
 
     const testBw = realState.body.weight || 82.5;
     const updatedAt = new Date().toISOString();
     const hrMax = AthleticEngineV2.computeHrMax(realState.config.age ?? 32, realState.config.sustained5sPeakHr).hrMax;
-    const an = AthleticEngineV2.evaluateAnaerobic({ model, wattsR1, wattsR2, wattsR3 }, testBw);
+    const an = AthleticEngineV2.evaluateAnaerobic({ model, avgWatts }, testBw);
     const hr = AthleticEngineV2.evaluateHRR60({ peakHrR3, hrAfter60s }, hrMax);
     const stepId = active.stepId;
 
     if (an.status !== "pending") {
-      const anPayload = { model, wattsR1, wattsR2, wattsR3, bodyweight: testBw, updatedAt };
+      const anPayload = { model, avgWatts, bodyweight: testBw, updatedAt };
       realState.metrics.anaerobic = anPayload;
       if (an.valid) recordStepLog(stepId, "anaerobic", anPayload);
     }
@@ -2734,9 +2743,9 @@
       const ok = await postToAppsScript("addConditioning", {
         protocol: "AirBike 3x2 min",
         model,
-        watts1: wattsR1,
-        watts2: wattsR2,
-        watts3: wattsR3,
+        watts1: avgWatts,
+        watts2: null,
+        watts3: null,
         peakHrR3,
         hrAfter60s,
         bodyweight: testBw,
@@ -2828,7 +2837,7 @@
         : k === "bss" ? { totalLoadKg: null, repsLeft: null, repsRight: null }
         : k === "rdl" ? { totalLoadKg: null, cleanReps: null, mode: "dumbbell" }
         : k === "aerobic" ? { avgWatts: null, avgHrTotal: null, avgHrFirstHalf: null, avgHrSecondHalf: null }
-        : k === "anaerobic" ? { model: "assault", wattsR1: null, wattsR2: null, wattsR3: null }
+        : k === "anaerobic" ? { model: "assault", avgWatts: null }
         : k === "hrr60" ? { peakHrR3: null, hrAfter60s: null }
         : { totalLoadKg: null, cleanReps: null }
       );
@@ -3161,7 +3170,7 @@
     // 4. Conditioning (pick latest test per protocol by Updated_At / Date timestamp)
     if (Array.isArray(tabs.Conditioning)) {
       realState.metrics.aerobic = { avgWatts: null, avgHrTotal: null, avgHrFirstHalf: null, avgHrSecondHalf: null };
-      realState.metrics.anaerobic = { model: "assault", wattsR1: null, wattsR2: null, wattsR3: null };
+      realState.metrics.anaerobic = { model: "assault", avgWatts: null };
       realState.metrics.hrr60 = { peakHrR3: null, hrAfter60s: null };
     }
     const condHeaders = buildHeaderIndex(headers.Conditioning);
@@ -3189,12 +3198,14 @@
         realState.metrics.aerobic = val;
         if (sid) recordStepLog(sid, "aerobic", val);
       } else if (proto.includes("airbike") || proto.includes("3x2")) {
-        if (toNum(r[4]) !== null && toNum(r[5]) !== null && toNum(r[6]) !== null) {
+        const w1 = toNum(r[4]);
+        const w2 = toNum(r[5]);
+        const w3 = toNum(r[6]);
+        const avgWatts = (w1 !== null && w2 !== null && w3 !== null) ? (w1 + w2 + w3) / 3 : w1;
+        if (avgWatts !== null) {
           const val = {
             model: String(r[3] || "").toLowerCase().includes("echo") ? "echo" : "assault",
-            wattsR1: toNum(r[4]),
-            wattsR2: toNum(r[5]),
-            wattsR3: toNum(r[6]),
+            avgWatts,
             bodyweight: testBw,
             updatedAt
           };
