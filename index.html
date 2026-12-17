@@ -1457,7 +1457,7 @@
       if (Array.isArray(parsed.emptyChallenges)) {
         realState.emptyChallenges = parsed.emptyChallenges;
       }
-      if (Array.isArray(parsed.campaigns) && parsed.campaigns.length) {
+      if (Array.isArray(parsed.campaigns)) {
         realState.campaigns = parsed.campaigns.map((c, idx) => ({
           ...c,
           stepId: c.stepId || `STEP-${idx + 1}`,
@@ -3287,6 +3287,8 @@
         const status = ["active", "done", "pending"].includes(rawSt) ? rawSt : "pending";
         return { stepId: `STEP-${rowIdx + 1}`, campaign: "", title: String(r[0]), stepType: "info", goal: String(r[1] || ""), start: r[2] || "", end: r[3] || "", desc, status, targetWeight: null, targetWaist: null, targets: {} };
       });
+    } else if (Array.isArray(tabs.Challenges)) {
+      realState.campaigns = [];
     }
     syncLabToActiveStep(true);
   }

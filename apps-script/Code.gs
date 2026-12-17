@@ -425,7 +425,8 @@ function doPost(e) {
       const deletedStepIds = [];
 
       for (let i = vals.length - 1; i >= 0; i--) {
-        if (String(vals[i][0]).trim().toLowerCase() === target) {
+        const cellCampaign = String(vals[i][0] || "").trim().toLowerCase();
+        if (cellCampaign === target || (target === "general" && cellCampaign === "")) {
           if (ids && ids[i][0]) deletedStepIds.push(String(ids[i][0]).trim());
           sheet.deleteRow(i + 2);
         }
