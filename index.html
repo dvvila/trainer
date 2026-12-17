@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Athletic Evaluation Engine V2 — Performance Lab</title>
+  <title>Performance Lab</title>
   <style>
     :root {
       --bg-base: #090d14;
@@ -195,8 +195,9 @@
     .disc-list { display: grid; gap: 12px; }
     .disc-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
     .disc-item.invalid { border-color: rgba(255, 82, 82, 0.55); }
-    .disc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
-    .disc-name { font-weight: 700; font-size: 0.88rem; }
+    .disc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: nowrap; margin-bottom: 6px; }
+    .disc-name { font-weight: 700; font-size: 0.88rem; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .disc-badges { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .disc-val { font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent-cyan); font-weight: 700; }
 
     .bar-wrap { position: relative; height: 14px; background: #090d14; border-radius: 99px; border: 1px solid var(--border); margin: 16px 0 8px; }
@@ -375,7 +376,6 @@
   <div class="brand">
     <div class="pulse-dot" id="statusDot"></div>
     <div>
-      <h1>Athletic Eval Engine V2</h1>
       <span id="headerSub">MODE: LIVE DATA · LOCAL</span>
     </div>
   </div>
@@ -389,9 +389,6 @@
   <!-- TAB 1: OVERVIEW & RADAR -->
   <section id="tab-resumen" class="tab-view active">
     <div class="card">
-      <div class="card-header">
-        <span class="card-title">Athletic Evaluation Engine (V2)</span>
-      </div>
       <div class="rpg-grid">
         <div class="rank-box">
           <div class="rank-top">
@@ -411,8 +408,8 @@
             <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBar" style="width: 0%;"></div></div>
             <div class="tier-ticks" id="tierTicks">
               <span>Untr.<br>0</span>
-              <span>Fnd I<br>30</span>
-              <span>Fnd II<br>45</span>
+              <span>Cnt I<br>30</span>
+              <span>Cnt II<br>45</span>
               <span>Ath I<br>60</span>
               <span>Ath II<br>73</span>
               <span>Elt I<br>85</span>
@@ -420,9 +417,9 @@
             </div>
           </div>
           <div class="pillars-mini">
-            <div class="pillar-item" id="boxPillarStrength"><span>STRENGTH (40%)</span><strong id="pStrength">0.0</strong></div>
-            <div class="pillar-item" id="boxPillarCond"><span>CONDITIONING (45%)</span><strong id="pCond">0.0</strong></div>
-            <div class="pillar-item" id="boxPillarComp"><span>BODY COMP (15%)</span><strong id="pComp">0.0</strong></div>
+            <div class="pillar-item" id="boxPillarStrength"><span>STRENGTH</span><strong id="pStrength">0.0</strong></div>
+            <div class="pillar-item" id="boxPillarCond"><span>CONDITIONING</span><strong id="pCond">0.0</strong></div>
+            <div class="pillar-item" id="boxPillarComp"><span>BODY COMP</span><strong id="pComp">0.0</strong></div>
           </div>
         </div>
 
@@ -609,17 +606,17 @@
     <!-- Pillar 1: Relative Strength Test Logger (5-10 clean reps, no RIR) -->
     <div class="card" id="card-log-strength">
       <div class="card-header">
-        <span class="card-title">Pillar 1 — Relative Strength Test (40% Global)</span>
+        <span class="card-title">Relative Strength Test</span>
         <span class="badge">5–10 CLEAN REPS · NO RIR</span>
       </div>
       <div class="form-grid">
         <div>
-          <label>Benchmark Lift (10% Global Each)</label>
+          <label>Benchmark Lift</label>
           <select id="strLift" onchange="updateStrengthFormUI(); prefillStrengthForLift(); previewStrength();">
-            <option value="bench">1. Flat Dumbbell Bench Press (total both DBs)</option>
-            <option value="pullup">2. Strict Pull-Ups (BW + added - assistance)</option>
-            <option value="bss">3. Bulgarian Split Squats (Unilateral L/R)</option>
-            <option value="rdl">4. Bilateral Romanian Deadlift (RDL)</option>
+            <option value="bench">1. Dumbbell Bench Press</option>
+            <option value="pullup">2. Strict Pull-Ups</option>
+            <option value="bss">3. Bulgarian Split Squat</option>
+            <option value="rdl">4. Romanian Deadlift (RDL)</option>
           </select>
         </div>
 
@@ -670,7 +667,7 @@
     <!-- Pillar 2: Conditioning Session Logger (BikeErg -> 5m Rest -> AirBike + 60s HRR) -->
     <div class="card" id="card-log-conditioning">
       <div class="card-header">
-        <span class="card-title">Pillar 2 — Conditioning Session (45% Global)</span>
+        <span class="card-title">Conditioning Session</span>
         <span class="badge">POLAR H10 ECG</span>
       </div>
       <p class="hint" style="margin-top:0; margin-bottom:10px;">
@@ -680,7 +677,7 @@
       <!-- 2A: 45 min BikeErg -->
       <div id="condAerobicSection">
         <div style="font-size:0.74rem; color:var(--accent-cyan); font-family:var(--font-mono); font-weight:700; margin-bottom:6px;">
-          1. AEROBIC ENGINE — 45 MIN CONCEPT2 BIKEERG (20% GLOBAL · HR GATE 133–142 BPM)
+          1. AEROBIC ENGINE · HR GATE 133–142 BPM
         </div>
         <div class="form-grid-4">
           <div>
@@ -711,7 +708,7 @@
       <!-- 2B + 2C: AirBike 3x2 min + Post-Anaerobic HRR-60s -->
       <div id="condAnaerobicSection">
         <div style="font-size:0.74rem; color:var(--accent-cyan); font-family:var(--font-mono); font-weight:700; margin-bottom:6px;">
-          2. ANAEROBIC POWER (15%) &amp; HRR-60S (10%) — 3×2 MIN AIRBIKE + 60S STILLNESS
+          2. ANAEROBIC POWER &amp; HRR-60S
         </div>
         <div class="form-grid">
           <div>
@@ -832,8 +829,8 @@
   const AthleticEngineV2 = (() => {
     const RANK_LADDER = [
       { name: "Untrained",     threshold: 0,  minPillar: null, profile: "Detrained or baseline starting point." },
-      { name: "Foundation I",  threshold: 30, minPillar: null, profile: "Early conditioning and foundational habit building." },
-      { name: "Foundation II", threshold: 45, minPillar: null, profile: "Solid general fitness and above-average capacity." },
+      { name: "Contender I",   threshold: 30, minPillar: null, profile: "Early conditioning and foundational habit building." },
+      { name: "Contender II",  threshold: 45, minPillar: null, profile: "Solid general fitness and above-average capacity." },
       { name: "Athlete I",     threshold: 60, minPillar: 45,   profile: "Well-rounded hybrid fitness across strength, engine, and lean mass." },
       { name: "Athlete II",    threshold: 73, minPillar: 58,   profile: "Competitive amateur hybrid standard with strong relative output." },
       { name: "Elite I",       threshold: 85, minPillar: 70,   profile: "High-performance natural athlete; strong muscular density and high aerobic/anaerobic capacity." },
@@ -1697,31 +1694,31 @@
     };
     const rows = [
       {
-        title: "1. Flat Dumbbell Bench Press (10% Global)",
+        title: "Bench Press",
         test: t.bench,
         gap: g ? g.bench : null,
         valText: t.bench.valid ? `${t.bench.e1RM.toFixed(1)} kg e1RM (${t.bench.ratio.toFixed(2)}× BW)${deltaTag(latestDeltas.bench, "kg", 1)}` : t.bench.reason,
         note: "Scale: 0.45× BW (0) → 1.50× BW (100) · 5–10 clean reps"
       },
       {
-        title: "2. Strict Pull-Ups (10% Global)",
+        title: "Pull-Ups",
         test: t.pullup,
         gap: g ? g.pullup : null,
         valText: t.pullup.valid ? `${t.pullup.e1RM.toFixed(1)} kg e1RM (${t.pullup.ratio.toFixed(2)}× BW)${deltaTag(latestDeltas.pullup, "kg", 1)}` : t.pullup.reason,
         note: "Total = BW + added - assist · Scale: 0.65× → 1.85× BW"
       },
       {
-        title: "3. Bulgarian Split Squats — Unilateral (10% Global)",
+        title: "Split Squat",
         test: t.bss,
         gap: g ? g.bss : null,
         valText: t.bss.valid ? `${t.bss.e1RM.toFixed(1)} kg weak-leg e1RM (${t.bss.ratio.toFixed(2)}× BW)${deltaTag(latestDeltas.bss, "kg", 1)}` : t.bss.reason,
-        extraBadge: t.bss.asymmetryAlert ? `<span class="badge red" style="margin-right:4px;">ASYMMETRY ${t.bss.asymmetryPct.toFixed(1)}% (-5 PTS)</span>` : "",
+        extraBadge: t.bss.asymmetryAlert ? `<span class="badge red">ASYM ${t.bss.asymmetryPct.toFixed(0)}%</span>` : "",
         note: t.bss.valid
           ? `L/R Asymmetry: ${t.bss.asymmetryPct.toFixed(1)}% (${t.bss.asymmetryAlert ? "Bilateral imbalance alert > 10%" : "Balanced ≤ 10%"}) · Scale: 0.25× → 1.25×`
           : "Both legs must be 5–10 clean reps · Penalty -5 pts if asymmetry > 10%"
       },
       {
-        title: `4. Romanian Deadlift — ${t.rdl.mode === "trap_bar" ? "Trap Bar" : "Dumbbell"} (10% Global)`,
+        title: "Romanian Deadlift",
         test: t.rdl,
         gap: g ? g.rdl : null,
         valText: t.rdl.valid ? `${t.rdl.e1RM.toFixed(1)} kg e1RM (${t.rdl.ratio.toFixed(2)}× BW)${deltaTag(latestDeltas.rdl, "kg", 1)}` : t.rdl.reason,
@@ -1730,31 +1727,31 @@
           : "Dumbbell scale: 0.50× BW (0) → 1.85× BW (100) · 5–10 clean reps"
       },
       {
-        title: "5. Aerobic Engine — 45 min Concept2 BikeErg (20% Global)",
+        title: "Aerobic Engine",
         test: t.aerobic,
         gap: g ? g.aerobic : null,
         valText: t.aerobic.valid ? `${t.aerobic.ratio.toFixed(2)} W/kg eff. (${t.aerobic.effectiveWatts.toFixed(0)} W · HRR×${t.aerobic.hrrFactor.toFixed(2)})${deltaTag(latestDeltas.aerobic, "W", 0)}` : t.aerobic.reason,
         extraBadge: t.aerobic.driftPct !== null
-          ? `<span class="badge ${t.aerobic.driftStable ? "green" : "amber"}" style="margin-right:4px;">${t.aerobic.driftStable ? "STABLE" : "ELEVATED DRIFT"} ${t.aerobic.driftPct.toFixed(1)}%</span>`
+          ? `<span class="badge ${t.aerobic.driftStable ? "green" : "amber"}">${t.aerobic.driftStable ? "STABLE" : "DRIFT"} ${t.aerobic.driftPct.toFixed(1)}%</span>`
           : "",
         note: "HR gate: 133–142 bpm · Scale: 1.20 → 2.95 W/kg · Drift is diagnostic (unscored)"
       },
       {
-        title: `6. Anaerobic Power — 3×2 min AirBike (${t.anaerobic.model === "echo" ? "Rogue Echo 1.11×" : "Assault/Schwinn 1.00×"}) (15% Global)`,
+        title: "Anaerobic Power",
         test: t.anaerobic,
         gap: g ? g.anaerobic : null,
         valText: t.anaerobic.valid ? `${t.anaerobic.ratio.toFixed(2)} W/kg (${t.anaerobic.avgWatts3.toFixed(0)} W avg × ${t.anaerobic.kModel.toFixed(2)})${deltaTag(latestDeltas.anaerobic, "W", 0)}` : t.anaerobic.reason,
-        note: "3×2 min max sustainable / 1 min passive rest · Scale: 2.20 → 4.50 W/kg"
+        note: `3×2 min AirBike (${t.anaerobic.model === "echo" ? "Rogue Echo 1.11×" : "Assault/Schwinn 1.00×"}) · Scale: 2.20 → 4.50 W/kg`
       },
       {
-        title: "7. Post-Anaerobic HRR-60s (10% Global)",
+        title: "HRR-60s",
         test: t.hrr60,
         gap: g ? g.hrr60 : null,
         valText: t.hrr60.valid ? `-${t.hrr60.hrr60} bpm in 60s${deltaTag(latestDeltas.hrr60, "bpm", 0)}` : t.hrr60.reason,
         note: `Effort gate: Peak HR ≥ ${t.hrr60.minEffortHr.toFixed(0)} bpm (85% HR_max) · Scale: 10 → 36 bpm`
       },
       {
-        title: "8. Body Composition — Waist-to-Height Ratio (15% Global)",
+        title: "Body Composition",
         test: t.bodyComp,
         gap: g ? g.bodyComp : null,
         valText: t.bodyComp.valid ? `WHtR ${t.bodyComp.whtr.toFixed(3)}${deltaTag(latestDeltas.waist, "cm", 1, true)}` : t.bodyComp.reason,
@@ -1772,12 +1769,12 @@
         <div class="disc-item ${r.test.status === "invalid" ? "invalid" : ""}">
           <div class="disc-top">
             <span class="disc-name">${r.title}</span>
-            <div>${statusBadgeHtml(r.test, r.extraBadge || "")}</div>
+            <div class="disc-badges">${statusBadgeHtml(r.test, r.extraBadge || "")}</div>
           </div>
           <div class="disc-val" style="margin-bottom:4px;">${r.valText}</div>
           <div class="bar-wrap">
             <div class="bar-fill ${cls}" style="width:${pct}%;"></div>
-            <div class="marker" style="left:45%;"><span class="marker-tag">FND II</span></div>
+            <div class="marker" style="left:45%;"><span class="marker-tag">CNT II</span></div>
             <div class="marker" style="left:60%;"><span class="marker-tag">ATH I</span></div>
             <div class="marker" style="left:85%;"><span class="marker-tag">ELT I</span></div>
           </div>
