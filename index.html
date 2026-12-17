@@ -467,6 +467,7 @@
           <div class="chart-seg" role="tablist" aria-label="Body trajectory metric">
             <button id="chartTabWeight" class="active" onclick="setTrajectoryMetric('weight')">Weight</button>
             <button id="chartTabWaist" onclick="setTrajectoryMetric('waist')">Waist</button>
+            <button id="chartTabOther" onclick="setTrajectoryMetric('other')">Other</button>
           </div>
           <div style="display:flex; align-items:center;">
             <span class="chart-seg-label">LAST</span>
@@ -1281,11 +1282,11 @@
   const simState = {
     config: { age: 32, heightCm: 174, restingHr: 58, sustained5sPeakHr: 188, refWeight: 79.8, refWeightDate: "27/11", defaultWaistTarget: 87 },
     weightHistory: [
-      { date: "06/11", w: 81.8, waist: 96.5, label: "Start" },
-      { date: "27/11", w: 79.8, waist: 94.0, label: "Block" },
-      { date: "14/12", w: 82.5, waist: 95.0, label: "Base" },
-      { date: "10/01", w: 79.4, waist: 89.5, label: "Mid" },
-      { date: "20/01", w: 77.0, waist: 84.5, label: "Finish" }
+      { date: "06/11", w: 81.8, waist: 96.5, chest: 100.5, arm: 36.8, thigh: 55.8, label: "Start" },
+      { date: "27/11", w: 79.8, waist: 94.0, chest: 100.8, arm: 37.0, thigh: 56.0, label: "Block" },
+      { date: "14/12", w: 82.5, waist: 95.0, chest: 101.0, arm: 37.0, thigh: 56.0, label: "Base" },
+      { date: "10/01", w: 79.4, waist: 89.5, chest: 101.2, arm: 37.3, thigh: 56.3, label: "Mid" },
+      { date: "20/01", w: 77.0, waist: 84.5, chest: 101.5, arm: 37.5, thigh: 56.5, label: "Finish" }
     ],
     body: { weight: 77.0, waist: 84.5, chest: 101.5, arm: 37.5, thigh: 56.5, lastDate: "20/01/2027" },
     metrics: {
@@ -1389,7 +1390,7 @@
   if (![5, 10, 15].includes(trajectoryLimit)) trajectoryLimit = 5;
 
   function setTrajectoryMetric(metric) {
-    trajectoryMetric = metric === "waist" ? "waist" : "weight";
+    trajectoryMetric = ["weight", "waist", "other"].includes(metric) ? metric : "weight";
     renderAll();
   }
 
@@ -1570,17 +1571,21 @@
     }
 
     const isWaistTab = trajectoryMetric === "waist";
-    const chartGoal = isWaistTab ? ctx.finalWaistTarget : ctx.finalWeightTarget;
+    const isOtherTab = trajectoryMetric === "other";
+    const chartGoal = isOtherTab ? null : (isWaistTab ? ctx.finalWaistTarget : ctx.finalWeightTarget);
     const chartUnit = isWaistTab ? "CM" : "KG";
-    document.getElementById("weightChartTitle").textContent = isWaistTab ? "Waist Progress" : "Weight Progress";
+    document.getElementById("weightChartTitle").textContent =
+      isOtherTab ? "Other Measurements" : (isWaistTab ? "Waist Progress" : "Weight Progress");
     document.getElementById("weightChartBadge").textContent =
-      chartGoal !== null ? `GOAL ${chartGoal.toFixed(1)} ${chartUnit}` : "NO GOAL";
+      isOtherTab ? "CHEST · THIGH · ARM" : (chartGoal !== null ? `GOAL ${chartGoal.toFixed(1)} ${chartUnit}` : "NO GOAL");
     document.getElementById("activeCampaignTitle").textContent = `Active Campaign: ${ctx.campaignName}`;
 
     const tabW = document.getElementById("chartTabWeight");
     const tabWa = document.getElementById("chartTabWaist");
-    if (tabW) tabW.classList.toggle("active", !isWaistTab);
+    const tabOt = document.getElementById("chartTabOther");
+    if (tabW) tabW.classList.toggle("active", !isWaistTab && !isOtherTab);
     if (tabWa) tabWa.classList.toggle("active", isWaistTab);
+    if (tabOt) tabOt.classList.toggle("active", isOtherTab);
     [5, 10, 15].forEach(n => {
       const btn = document.getElementById(`chartLim${n}`);
       if (btn) btn.classList.toggle("active", trajectoryLimit === n);
@@ -1821,7 +1826,98 @@
     svg.innerHTML = grid + axes + activePoly;
   }
 
+  function renderOtherTapeChart(historyPoints = [], limit = 5) {
+    const svg = document.getElementById("weightSvg");
+    const maxN = Math.max(1, Number(limit) || 5);
+    const seriesDef = [
+      { key: "chest", label: "Chest", color: "#b388ff" },
+      { key: "thigh", label: "Thigh", color: "#ffb300" },
+      { key: "arm",   label: "Arm",   color: "#00e5ff" }
+    ];
+
+    const slots = (historyPoints || [])
+      .map(p => ({
+        date: p.date || "",
+        chest: toNum(p.chest),
+        thigh: toNum(p.thigh),
+        arm: toNum(p.arm)
+      }))
+      .filter(s => s.chest !== null || s.thigh !== null || s.arm !== null)
+      .slice(-maxN);
+
+    if (!slots.length) {
+      svg.innerHTML = `<text x="170" y="150" fill="#8a9bb5" font-size="10.5" font-family="monospace" text-anchor="middle">No chest, thigh or arm measurements yet</text>`;
+      return;
+    }
+
+    const padL = 38, padR = 20, padT = 30, padB = 36;
+    const w = 340 - padL - padR, h = 295 - padT - padB;
+    const allVals = [];
+    slots.forEach(s => seriesDef.forEach(sd => { if (s[sd.key] !== null) allVals.push(s[sd.key]); }));
+    const minV = Math.floor(Math.min(...allVals) - 2);
+    const maxV = Math.ceil(Math.max(...allVals) + 2);
+    const span = Math.max(4, maxV - minV);
+    const step = Math.max(2, Math.round(span / 4));
+
+    const yFor = val => padT + h - ((val - minV) / span) * h;
+    const xFor = idx => slots.length <= 1 ? padL + w / 2 : padL + (idx / (slots.length - 1)) * w;
+
+    let grid = "";
+    for (let val = minV; val <= maxV; val += step) {
+      const y = yFor(val);
+      grid += `<line x1="${padL}" y1="${y}" x2="${340 - padR}" y2="${y}" stroke="#243249" stroke-width="1"/>`;
+      grid += `<text x="${padL - 6}" y="${y + 3}" fill="#8a9bb5" font-size="9" font-family="monospace" text-anchor="end">${val}</text>`;
+    }
+
+    // Legend with each color and latest recorded value
+    let legend = "";
+    seriesDef.forEach((sd, i) => {
+      const lx = padL + i * 96;
+      const lastPt = [...slots].reverse().find(s => s[sd.key] !== null);
+      const valTxt = lastPt ? ` ${lastPt[sd.key].toFixed(1)}` : "";
+      legend += `
+        <line x1="${lx}" y1="12" x2="${lx + 12}" y2="12" stroke="${sd.color}" stroke-width="2.2"/>
+        <text x="${lx + 16}" y="15" fill="${sd.color}" font-size="8.2" font-weight="bold" font-family="monospace">${sd.label}${valTxt}</text>
+      `;
+    });
+
+    const dense = slots.length > 10;
+    const dotR = dense ? 2.8 : 3.6;
+    let linesSvg = "";
+    let dotsSvg = "";
+
+    seriesDef.forEach(sd => {
+      const coords = [];
+      slots.forEach((s, idx) => {
+        if (s[sd.key] !== null) coords.push({ x: xFor(idx), y: yFor(s[sd.key]), v: s[sd.key] });
+      });
+      for (let i = 0; i < coords.length - 1; i++) {
+        linesSvg += `<line x1="${coords[i].x}" y1="${coords[i].y}" x2="${coords[i + 1].x}" y2="${coords[i + 1].y}" stroke="${sd.color}" stroke-width="2"/>`;
+      }
+      coords.forEach((c, idx) => {
+        const showVal = coords.length <= 5 ? true : (idx === 0 || idx === coords.length - 1);
+        const valY = c.y > padT + 14 ? c.y - 7 : c.y + 12;
+        dotsSvg += `<circle cx="${c.x}" cy="${c.y}" r="${dotR}" fill="${sd.color}" stroke="#090d14" stroke-width="1.2"/>`;
+        if (showVal) {
+          dotsSvg += `<text x="${c.x}" y="${valY}" fill="${sd.color}" font-size="${dense ? 7.6 : 8.2}" font-weight="bold" font-family="monospace" text-anchor="middle">${c.v.toFixed(1)}</text>`;
+        }
+      });
+    });
+
+    const labelStep = slots.length > 10 ? 3 : (slots.length > 6 ? 2 : 1);
+    const xLabels = slots.map((s, idx) => {
+      if (!(idx === 0 || idx === slots.length - 1 || idx % labelStep === 0)) return "";
+      return `<text x="${xFor(idx)}" y="${295 - 12}" fill="#8a9bb5" font-size="${dense ? 8 : 9}" font-family="monospace" text-anchor="middle">${s.date}</text>`;
+    }).join("");
+
+    svg.innerHTML = grid + legend + linesSvg + dotsSvg + xLabels;
+  }
+
   function renderWeightChart(historyPoints = [], goalValue = null, metric = "weight", limit = 5) {
+    if (metric === "other") {
+      renderOtherTapeChart(historyPoints, limit);
+      return;
+    }
     const svg = document.getElementById("weightSvg");
     const isWaist = metric === "waist";
     const unit = isWaist ? "cm" : "kg";
@@ -1942,25 +2038,32 @@
     return (realState.campaigns || []).find(c => c.status === "active") || null;
   }
 
-  function upsertWeightHistoryForStep(dateShort, weight, label, stepId, waist = null, updatedAt = "") {
+  function upsertWeightHistoryForStep(dateShort, weight, label, stepId, waist = null, updatedAt = "", chest = null, arm = null, thigh = null) {
     const nonTargets = realState.weightHistory.filter(p => !p.target);
     if (stepId) {
       const idx = nonTargets.findIndex(p => p.stepId && p.stepId === stepId);
       if (idx >= 0) {
-        const prevWaist = nonTargets[idx].waist !== undefined ? nonTargets[idx].waist : null;
+        const prev = nonTargets[idx];
         nonTargets[idx] = {
           date: dateShort,
           w: weight,
-          waist: waist !== null && waist !== undefined ? waist : prevWaist,
+          waist: waist !== null && waist !== undefined ? waist : (prev.waist ?? null),
+          chest: chest !== null && chest !== undefined ? chest : (prev.chest ?? null),
+          arm: arm !== null && arm !== undefined ? arm : (prev.arm ?? null),
+          thigh: thigh !== null && thigh !== undefined ? thigh : (prev.thigh ?? null),
           label,
           stepId,
-          updatedAt: updatedAt || nonTargets[idx].updatedAt || ""
+          updatedAt: updatedAt || prev.updatedAt || ""
         };
         realState.weightHistory = nonTargets;
         return;
       }
     }
-    nonTargets.push({ date: dateShort, w: weight, waist: waist ?? null, label, stepId: stepId || "", updatedAt: updatedAt || "" });
+    nonTargets.push({
+      date: dateShort, w: weight, waist: waist ?? null,
+      chest: chest ?? null, arm: arm ?? null, thigh: thigh ?? null,
+      label, stepId: stepId || "", updatedAt: updatedAt || ""
+    });
     realState.weightHistory = nonTargets;
   }
 
@@ -2785,7 +2888,7 @@
     if (arm) realState.body.arm = arm;
     if (thigh) realState.body.thigh = thigh;
 
-    upsertWeightHistoryForStep(todayShort, weight, note || active.title || "Fasted", stepId, waist, updatedAt);
+    upsertWeightHistoryForStep(todayShort, weight, note || active.title || "Fasted", stepId, waist, updatedAt, chest, arm, thigh);
     recordStepLog(stepId, "body", { date: todayShort, weight, waist, chest, arm, thigh, note, updatedAt });
     saveCache();
     setMode("real");
@@ -3066,7 +3169,7 @@
     const pesoUpdIdx = pesoHeaders.updated_at !== undefined ? pesoHeaders.updated_at : 10;
     const pesoRows = (tabs.Peso_Medidas || [])
       .map((r, rowIdx) => ({ r, ts: parseTimestampMs(r[pesoUpdIdx], r[0], rowIdx) }))
-      .filter(x => x.r[0] && (toNum(x.r[2]) !== null || toNum(x.r[5]) !== null))
+      .filter(x => x.r[0] && [2, 5, 6, 7, 8].some(ci => toNum(x.r[ci]) !== null))
       .sort((a, b) => a.ts - b.ts);
 
     if (pesoRows.length) {
@@ -3105,6 +3208,9 @@
           date: shortDate(r[0]),
           w: toNum(r[2]),
           waist: toNum(r[5]),
+          chest: toNum(r[6]),
+          arm: toNum(r[7]),
+          thigh: toNum(r[8]),
           label: r[1] ? String(r[1]) : "",
           stepId: sid,
           updatedAt: upd
