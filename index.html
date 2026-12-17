@@ -1205,8 +1205,8 @@
   // =========================================================================
   const STEP_PRESETS = {
     info:         { label: "Informative (No measures)",              badge: "INFO",         accepts: [] },
-    weight:       { label: "Weight Only",                            badge: "WEIGHT ONLY",  accepts: ["weight"] },
-    body:         { label: "Body & Tape (Weight + Measures)",        badge: "BODY & TAPE",  accepts: ["weight", "body"] },
+    weight:       { label: "Weight & Waist",                         badge: "WEIGHT & WAIST", accepts: ["weight"] },
+    body:         { label: "Full Body Measures (Weight + Tape)",     badge: "BODY & TAPE",  accepts: ["weight", "body"] },
     strength:     { label: "Strength Only (4 Lifts)",                badge: "STRENGTH",     accepts: ["strength"] },
     aerobic:      { label: "Aerobic Only (BikeErg 45m)",             badge: "AEROBIC",      accepts: ["aerobic"] },
     anaerobic:    { label: "Anaerobic & HRR (AirBike 3×2m)",         badge: "ANAEROBIC",    accepts: ["anaerobic"] },
@@ -2154,10 +2154,12 @@
     const bodyTitleEl = document.getElementById("cardLogBodyTitle");
     if (bodyTitleEl) {
       bodyTitleEl.textContent = stepType === "weight"
-        ? "Fasted Bodyweight Check-In (Weight Only)"
-        : "Pillar 3 — Fasted Weight & WHtR (Body Comp 15%)";
+        ? "Fasted Weight & Waist"
+        : "Fasted Weight & Full Measures";
     }
-    ["logWaistWrap", "logChestWrap", "logArmWrap", "logThighWrap"].forEach(id => {
+    const waistWrapEl = document.getElementById("logWaistWrap");
+    if (waistWrapEl) waistWrapEl.style.display = showBody ? "block" : "none";
+    ["logChestWrap", "logArmWrap", "logThighWrap"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.style.display = showBodyTape ? "block" : "none";
     });
@@ -2218,7 +2220,9 @@
       return;
     }
     const inp = document.getElementById(`quickWeightInput-${idx}`);
+    const waistInp = document.getElementById(`quickWaistInput-${idx}`);
     const weight = toNum(inp ? inp.value : null);
+    const waist = toNum(waistInp ? waistInp.value : null);
     if (!weight) { showToast("Enter fasted weight in kg", "err"); return; }
 
     const todayShort = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit" });
@@ -2227,19 +2231,26 @@
     const note = ch.title || ch.stepId;
 
     realState.body.weight = weight;
+    if (waist !== null) realState.body.waist = waist;
     realState.body.lastDate = todayFull;
 
-    upsertWeightHistoryForStep(todayShort, weight, note, ch.stepId, null, updatedAt);
-    recordStepLog(ch.stepId, "body", { date: todayShort, weight, waist: null, chest: null, arm: null, thigh: null, note, updatedAt });
+    const prevLog = (realState.stepLogs && realState.stepLogs[ch.stepId] && realState.stepLogs[ch.stepId].body) || {};
+    upsertWeightHistoryForStep(todayShort, weight, note, ch.stepId, waist, updatedAt);
+    recordStepLog(ch.stepId, "body", {
+      date: todayShort, weight, waist,
+      chest: prevLog.chest ?? null, arm: prevLog.arm ?? null, thigh: prevLog.thigh ?? null,
+      note, updatedAt
+    });
     saveCache();
     setMode("real");
     syncLabToActiveStep(true);
 
+    const summary = waist !== null ? `${weight.toFixed(1)} kg · ${waist.toFixed(1)} cm` : `${weight.toFixed(1)} kg`;
     if (getScriptUrl()) {
-      const ok = await postToAppsScript("addWeight", { weight, note, stepId: ch.stepId, updatedAt });
-      if (ok) showToast(`Saved ${weight.toFixed(1)} kg to ${ch.stepId} ✓`, "ok");
+      const ok = await postToAppsScript("addWeight", { weight, waist, note, stepId: ch.stepId, updatedAt });
+      if (ok) showToast(`Saved ${summary} to ${ch.stepId} ✓`, "ok");
     } else {
-      showToast(`Saved ${weight.toFixed(1)} kg locally (${ch.stepId})`);
+      showToast(`Saved ${summary} locally (${ch.stepId})`);
     }
   }
 
@@ -2252,19 +2263,28 @@
 
     if (type === "weight") {
       const b = logs.body;
-      const chip = b && toNum(b.weight) !== null
-        ? `<span class="cp-chip logged">✓ ${toNum(b.weight).toFixed(1)} kg${fmtD(d.weight, 1)}${b.date ? " · " + escapeHtml(b.date) : ""}</span>`
-        : `<span class="cp-chip">Weight pending</span>`;
-      const btnLabel = b && toNum(b.weight) !== null ? "Edit Weight" : "+ Log Weight";
+      const chips = [];
+      if (b && toNum(b.weight) !== null) {
+        chips.push(`<span class="cp-chip logged">✓ ${toNum(b.weight).toFixed(1)} kg${fmtD(d.weight, 1)}${b.date ? " · " + escapeHtml(b.date) : ""}</span>`);
+      } else {
+        chips.push(`<span class="cp-chip">Weight pending</span>`);
+      }
+      if (b && toNum(b.waist) !== null) {
+        chips.push(`<span class="cp-chip logged">✓ Waist ${toNum(b.waist).toFixed(1)} cm${fmtD(d.waist, 1)}</span>`);
+      } else {
+        chips.push(`<span class="cp-chip">Waist pending</span>`);
+      }
+      const btnLabel = (b && (toNum(b.weight) !== null || toNum(b.waist) !== null)) ? "Edit" : "+ Log";
       const quickBox = canEdit ? `
         <div class="cp-quick-log" id="quickWeightBox-${idx}" style="display:none;">
-          <input type="number" id="quickWeightInput-${idx}" step="0.1" placeholder="Fasted kg (e.g. 80.2)" value="${b && toNum(b.weight) !== null ? toNum(b.weight) : ""}" />
+          <input type="number" id="quickWeightInput-${idx}" step="0.1" placeholder="Weight kg" value="${b && toNum(b.weight) !== null ? toNum(b.weight) : ""}" />
+          <input type="number" id="quickWaistInput-${idx}" step="0.1" placeholder="Waist cm" value="${b && toNum(b.waist) !== null ? toNum(b.waist) : ""}" />
           <button class="btn sm green" onclick="saveQuickWeightForStep(${idx})">Save</button>
           <button class="btn sm secondary" onclick="toggleQuickWeight(${idx})">Cancel</button>
         </div>` : "";
       return `
         <div class="cp-measures">
-          <div class="cp-chips">${chip}</div>
+          <div class="cp-chips">${chips.join("")}</div>
           ${canEdit ? `<button class="btn sm secondary" onclick="toggleQuickWeight(${idx})">${btnLabel}</button>` : ""}
         </div>
         ${quickBox}
@@ -2303,7 +2323,9 @@
     const slots = [];
     if (stepAccepts(type, "weight")) {
       const hasW = !!(logs.body && toNum(logs.body.weight) !== null);
-      slots.push({ key: "body", label: hasW ? `Body ${toNum(logs.body.weight).toFixed(1)}kg${fmtD(d.weight, 1)}` : "Body", done: hasW });
+      const hasWaist = !!(logs.body && toNum(logs.body.waist) !== null);
+      slots.push({ key: "body", label: hasW ? `Weight ${toNum(logs.body.weight).toFixed(1)}kg${fmtD(d.weight, 1)}` : "Weight", done: hasW });
+      slots.push({ key: "waist", label: hasWaist ? `Waist ${toNum(logs.body.waist).toFixed(1)}cm${fmtD(d.waist, 1)}` : "Waist", done: hasWaist });
     }
     if (stepAccepts(type, "strength")) {
       slots.push(
@@ -2378,7 +2400,7 @@
       const met = cur !== null && cur <= tw;
       chips.push(`<span class="cp-target-chip ${met ? "met" : ""}">${met ? "✓ " : "🎯 "}Target Weight: ${tw.toFixed(1)} kg</span>`);
     }
-    if (stepAccepts(stepType, "body") && toNum(c.targetWaist) !== null) {
+    if (stepAccepts(stepType, "weight") && toNum(c.targetWaist) !== null) {
       const twa = toNum(c.targetWaist);
       const cur = logs.body ? toNum(logs.body.waist) : null;
       const met = cur !== null && cur <= twa;
@@ -2401,10 +2423,11 @@
     const typeEl = document.getElementById("inlineStepType");
     if (!typeEl) return;
     const type = typeEl.value;
+    const showBodyGoal = stepAccepts(type, "weight");
     const wWrap = document.getElementById("inlineTargetWeightWrap");
-    if (wWrap) wWrap.style.display = stepAccepts(type, "weight") ? "block" : "none";
+    if (wWrap) wWrap.style.display = showBodyGoal ? "block" : "none";
     const waistWrap = document.getElementById("inlineTargetWaistWrap");
-    if (waistWrap) waistWrap.style.display = stepAccepts(type, "body") ? "block" : "none";
+    if (waistWrap) waistWrap.style.display = showBodyGoal ? "block" : "none";
   }
 
   function renderInlineAddStepForm(campaignName) {
@@ -2423,8 +2446,8 @@
             <label>Step Measures Preset</label>
             <select id="inlineStepType" onchange="updateInlineStepFormUI()">
               <option value="info">Informative (No measures)</option>
-              <option value="weight">Weight Only (Bodyweight)</option>
-              <option value="body">Body &amp; Tape (Weight + Measures)</option>
+              <option value="weight">Weight &amp; Waist</option>
+              <option value="body">Full Body Measures (Weight + Tape)</option>
               <option value="strength">Strength Only (4 Lifts)</option>
               <option value="aerobic">Aerobic Only (BikeErg 45m)</option>
               <option value="anaerobic">Anaerobic &amp; HRR (AirBike 3×2m)</option>
@@ -2870,7 +2893,7 @@
     const weight = toNum(document.getElementById("logWeight").value);
     if (!weight) { showToast("Enter fasted weight in kg", "err"); return; }
     const includeTape = stepAccepts(stepType, "body");
-    const waist = includeTape ? toNum(document.getElementById("logWaist").value) : null;
+    const waist = toNum(document.getElementById("logWaist").value);
     const chest = includeTape ? toNum(document.getElementById("logChest").value) : null;
     const arm = includeTape ? toNum(document.getElementById("logArm").value) : null;
     const thigh = includeTape ? toNum(document.getElementById("logThigh").value) : null;
@@ -3053,7 +3076,7 @@
     const s = (document.getElementById("inlineStepStart") || {}).value || "";
     const e = (document.getElementById("inlineStepEnd") || {}).value || "";
     const targetWeight = stepAccepts(stepType, "weight") ? toNum((document.getElementById("inlineTargetWeight") || {}).value) : null;
-    const targetWaist = stepAccepts(stepType, "body") ? toNum((document.getElementById("inlineTargetWaist") || {}).value) : null;
+    const targetWaist = stepAccepts(stepType, "weight") ? toNum((document.getElementById("inlineTargetWaist") || {}).value) : null;
     const targets = {};
 
     if (!title || !goal) { showToast("Enter both a step name and a goal", "err"); return; }
