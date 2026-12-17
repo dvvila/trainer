@@ -414,8 +414,8 @@
             <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBar" style="width: 0%;"></div></div>
             <div class="tier-ticks" id="tierTicks">
               <span>Untr.<br>0</span>
-              <span>Cnt I<br>30</span>
-              <span>Cnt II<br>45</span>
+              <span>Fnd I<br>30</span>
+              <span>Fnd II<br>45</span>
               <span>Ath I<br>60</span>
               <span>Ath II<br>73</span>
               <span>Elt I<br>85</span>
@@ -538,7 +538,7 @@
     <div class="card">
       <div class="card-header">
         <span class="card-title">Athlete Profile &amp; Physiology (Config)</span>
-        <span class="badge" id="profileHrMaxInfo">TANAKA HR_MAX: 186 BPM</span>
+        <span class="badge" id="profileHrMaxInfo">5S PEAK OVERRIDE HR_MAX: 191 BPM</span>
       </div>
       <div class="form-grid-4">
         <div>
@@ -554,13 +554,13 @@
           <input type="number" id="cfgRestingHr" value="58" min="30" max="110" oninput="previewProfileConfig()" />
         </div>
         <div>
-          <label>Sustained 5s Peak HR</label>
-          <input type="number" id="cfgSustainedPeakHr" placeholder="Optional override" min="140" max="220" oninput="previewProfileConfig()" />
+          <label>Confirmed 5s Peak HR</label>
+          <input type="number" id="cfgConfirmedPeakHr" value="191" placeholder="Default 191" min="140" max="220" oninput="previewProfileConfig()" />
         </div>
       </div>
       <div style="margin-top:10px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
         <button class="btn sm green" onclick="saveProfileConfig()">Save Profile to Config</button>
-        <span class="hint" style="margin:0;">Polar H10 peak only overrides Tanaka if sustained ≥ 5s.</span>
+        <span class="hint" style="margin:0;">Default 191 bpm. Updates only if a higher Polar H10 peak is sustained ≥ 5s.</span>
       </div>
     </div>
 
@@ -623,15 +623,7 @@
             <option value="bench">1. Dumbbell Bench Press</option>
             <option value="pullup">2. Strict Pull-Ups</option>
             <option value="bss">3. Bulgarian Split Squat</option>
-            <option value="rdl">4. Romanian Deadlift (RDL)</option>
-          </select>
-        </div>
-
-        <div id="rdlModeWrap" style="display:none;">
-          <label>RDL Mode</label>
-          <select id="strRdlMode" onchange="previewStrength()">
-            <option value="dumbbell">Dumbbell RDL (Floor 0.50 → Ceiling 1.85)</option>
-            <option value="trap_bar">Trap Bar RDL (Floor 0.85 → Ceiling 2.25)</option>
+            <option value="trap_bar">4. Trap Bar Deadlift (High Handles)</option>
           </select>
         </div>
 
@@ -671,20 +663,20 @@
       </div>
     </div>
 
-    <!-- Pillar 2: Conditioning Session Logger (BikeErg -> 5m Rest -> AirBike + 60s HRR) -->
+    <!-- Pillar 2: Conditioning Session Logger (BikeErg 22% / AirBike 18% / HRR-60s 5%) -->
     <div class="card" id="card-log-conditioning">
       <div class="card-header">
         <span class="card-title">Conditioning Session</span>
         <span class="badge">POLAR H10 ECG</span>
       </div>
       <p class="hint" style="margin-top:0; margin-bottom:10px;">
-        Strict order: 45 min Concept2 BikeErg → 5 min rest &amp; hydration → 3×2 min AirBike + 60s stillness.
+        Ideally performed on separate days so aerobic fatigue does not depress anaerobic wattage (keep stimulant/medication timing consistent across monthly re-tests).
       </p>
 
       <!-- 2A: 45 min BikeErg -->
       <div id="condAerobicSection">
         <div style="font-size:0.74rem; color:var(--accent-cyan); font-family:var(--font-mono); font-weight:700; margin-bottom:6px;">
-          1. AEROBIC ENGINE · HR GATE 133–142 BPM
+          1. AEROBIC ENGINE (22% GLOBAL) · HR GATE 133–142 BPM
         </div>
         <div class="form-grid-4">
           <div>
@@ -715,30 +707,40 @@
       <!-- 2B + 2C: AirBike 3x2 min + Post-Anaerobic HRR-60s -->
       <div id="condAnaerobicSection">
         <div style="font-size:0.74rem; color:var(--accent-cyan); font-family:var(--font-mono); font-weight:700; margin-bottom:6px;">
-          2. ANAEROBIC POWER &amp; HRR-60S
+          2. ANAEROBIC POWER (18% GLOBAL) &amp; HRR-60S (5% GLOBAL)
         </div>
-        <div class="form-grid">
+        <div class="form-grid-4">
           <div>
-            <label>AirBike Model (Multiplier k)</label>
+            <label>AirBike Model (k)</label>
             <select id="abModel" onchange="previewAirBike()">
-              <option value="assault">Assault Bike / Schwinn Airdyne (1.00×)</option>
-              <option value="echo">Rogue Echo Bike (1.11×)</option>
+              <option value="assault">Assault / Schwinn (1.00×)</option>
+              <option value="echo">Rogue Echo (1.11×)</option>
             </select>
           </div>
           <div>
-            <label>3-Round Average Watts (W)</label>
-            <input type="number" id="abAvgWatts" placeholder="e.g. 262" oninput="previewAirBike()" />
+            <label>Round 1 (W) *</label>
+            <input type="number" id="abWatts1" placeholder="e.g. 270" oninput="previewAirBike()" />
           </div>
           <div>
+            <label>Round 2 (W) *</label>
+            <input type="number" id="abWatts2" placeholder="e.g. 262" oninput="previewAirBike()" />
+          </div>
+          <div>
+            <label>Round 3 (W) *</label>
+            <input type="number" id="abWatts3" placeholder="e.g. 254" oninput="previewAirBike()" />
+          </div>
+        </div>
+        <div class="form-grid" style="margin-top:10px;">
+          <div>
             <label>Round 3 Peak HR (≥ 85% HR_max Gate)</label>
-            <input type="number" id="hrrPeakR3" placeholder="e.g. 176" oninput="previewAirBike()" />
+            <input type="number" id="hrrPeakR3" placeholder="e.g. 176 (≥ 162 @ 191 max)" oninput="previewAirBike()" />
           </div>
           <div>
             <label>HR After 60s Complete Stillness (9:00 mark)</label>
             <input type="number" id="hrrPost60" placeholder="e.g. 148" oninput="previewAirBike()" />
           </div>
         </div>
-        <div id="airbikePreview" class="live-out" style="margin-top:8px;">Enter 3-round average AirBike watts and Round 3 peak / post-60s HR...</div>
+        <div id="airbikePreview" class="live-out" style="margin-top:8px;">Enter 3×2 min AirBike watts (R1/R2/R3) and Round 3 peak / post-60s HR...</div>
         <div style="margin-top:8px;">
           <button class="btn sm secondary" onclick="logAirBikeEntry()">Save AirBike &amp; HRR-60s Test</button>
         </div>
@@ -774,7 +776,7 @@
       </p>
 
       <details class="setup-guide">
-        <summary>How to connect your Google Sheet (V2 5-tab schema)</summary>
+        <summary>How to connect your Google Sheet (V3 5-tab schema)</summary>
         <ol>
           <li>Open your Google Sheet → <strong>Extensions → Apps Script</strong>.</li>
           <li>Paste <code>apps-script/Code.gs</code> from the repo and save.</li>
@@ -808,403 +810,20 @@
   </button>
 </nav>
 
+<script src="engine.js"></script>
 <script>
   const SHEET_ID_DEFAULT = "1DeJ1IMu87GXyeE3u2Hy6gBxxT0lmXMf794eMkwEISiw";
   const STORAGE_KEYS = {
     scriptUrl: "lab_apps_script_url",
     token: "lab_api_token",
     sheetId: "lab_sheet_id",
-    cache: "lab_v2_real_state_cache",
+    cache: "lab_v3_real_state_cache",
+    legacyCache: "lab_v2_real_state_cache",
     lastSync: "lab_last_sync"
   };
 
   let currentMode = "real";
-
-  function toNum(v) {
-    if (v === null || v === undefined || v === "") return null;
-    const n = Number(String(v).replace(",", "."));
-    return Number.isFinite(n) ? n : null;
-  }
-
-  // =========================================================================
-  // ATHLETIC EVALUATION ENGINE (V2) — PURE SCORING & VALIDATION FUNCTIONS
-  // =========================================================================
-  const AthleticEngineV2 = (() => {
-    const RANK_LADDER = [
-      { name: "Untrained",     threshold: 0,  minPillar: null, profile: "Detrained or baseline starting point." },
-      { name: "Contender I",   threshold: 30, minPillar: null, profile: "Early conditioning and foundational habit building." },
-      { name: "Contender II",  threshold: 45, minPillar: null, profile: "Solid general fitness and above-average capacity." },
-      { name: "Athlete I",     threshold: 60, minPillar: 45,   profile: "Well-rounded hybrid fitness across strength, engine, and lean mass." },
-      { name: "Athlete II",    threshold: 73, minPillar: 58,   profile: "Competitive amateur hybrid standard with strong relative output." },
-      { name: "Elite I",       threshold: 85, minPillar: 70,   profile: "High-performance natural athlete; strong muscular density and high aerobic/anaerobic capacity." },
-      { name: "Elite II",      threshold: 93, minPillar: 78,   profile: "Natural physiological ceiling achievable on 1–2 h/day of disciplined training." }
-    ];
-
-    function linearScore(value, floor0, ceiling100) {
-      if (value === null || value === undefined || !Number.isFinite(value)) return null;
-      return Math.min(100, Math.max(0, ((value - floor0) / (ceiling100 - floor0)) * 100));
-    }
-
-    function valueForScore(targetScore, floor0, ceiling100) {
-      return floor0 + (Math.min(100, Math.max(0, targetScore)) / 100) * (ceiling100 - floor0);
-    }
-
-    function computeHrMax(age = 32, sustained5sPeakHr = null) {
-      const safeAge = toNum(age) ?? 32;
-      const tanaka = Math.round(208 - 0.7 * safeAge);
-      const peak = toNum(sustained5sPeakHr);
-      const hrMax = peak !== null ? Math.max(tanaka, peak) : tanaka;
-      return { hrMax, tanaka, overridden: peak !== null && peak > tanaka };
-    }
-
-    function computeE1RM(totalLoadKg, cleanReps) {
-      const load = toNum(totalLoadKg);
-      const reps = toNum(cleanReps);
-      if (load === null || reps === null) {
-        return { status: "pending", valid: false, e1RM: null, reason: "Pending test" };
-      }
-      if (load <= 0) {
-        return { status: "invalid", valid: false, e1RM: null, reason: "Total load must be > 0 kg" };
-      }
-      if (reps < 5 || reps > 10) {
-        return { status: "invalid", valid: false, e1RM: null, reason: `Invalid reps (${reps}): re-test within 5–10 clean reps` };
-      }
-      return { status: "valid", valid: true, e1RM: load * (1 + reps / 30), reason: null };
-    }
-
-    function evaluateBench(input, bw) {
-      if (!input || (input.totalLoadKg === null && input.cleanReps === null)) {
-        return { status: "pending", valid: false, score: 0, e1RM: null, ratio: null, reason: "Pending 5–10 rep test" };
-      }
-      const calc = computeE1RM(input.totalLoadKg, input.cleanReps);
-      if (!calc.valid) {
-        return { status: calc.status, valid: false, score: 0, e1RM: null, ratio: null, reason: calc.reason };
-      }
-      const ratio = calc.e1RM / bw;
-      const score = linearScore(ratio, 0.45, 1.50);
-      return { status: "valid", valid: true, score, e1RM: calc.e1RM, ratio, reason: null };
-    }
-
-    function evaluatePullUp(input, bw) {
-      if (!input || input.cleanReps === null || input.cleanReps === undefined) {
-        return { status: "pending", valid: false, score: 0, e1RM: null, ratio: null, totalLoadKg: null, reason: "Pending 5–10 rep test" };
-      }
-      const added = toNum(input.addedWeightKg) || 0;
-      const assist = toNum(input.assistanceKg) || 0;
-      const totalLoadKg = bw + added - assist;
-      const calc = computeE1RM(totalLoadKg, input.cleanReps);
-      if (!calc.valid) {
-        return { status: calc.status, valid: false, score: 0, e1RM: null, ratio: null, totalLoadKg, reason: calc.reason };
-      }
-      const ratio = calc.e1RM / bw;
-      const score = linearScore(ratio, 0.65, 1.85);
-      return { status: "valid", valid: true, score, e1RM: calc.e1RM, ratio, totalLoadKg, reason: null };
-    }
-
-    function evaluateBSS(input, bw) {
-      if (!input || (input.totalLoadKg === null && input.repsLeft === null && input.repsRight === null)) {
-        return { status: "pending", valid: false, score: 0, baseScore: 0, e1RM: null, ratio: null, asymmetryPct: null, asymmetryAlert: false, reason: "Pending L/R 5–10 rep test" };
-      }
-      const load = toNum(input.totalLoadKg);
-      const rL = toNum(input.repsLeft);
-      const rR = toNum(input.repsRight);
-      if (load === null || rL === null || rR === null) {
-        return { status: "invalid", valid: false, score: 0, baseScore: 0, e1RM: null, ratio: null, asymmetryPct: null, asymmetryAlert: false, reason: "Provide load, left reps, and right reps" };
-      }
-      if (load <= 0 || rL < 5 || rL > 10 || rR < 5 || rR > 10) {
-        return { status: "invalid", valid: false, score: 0, baseScore: 0, e1RM: null, ratio: null, asymmetryPct: null, asymmetryAlert: false, reason: `Invalid reps (L:${rL}, R:${rR}): both legs must be 5–10 clean reps` };
-      }
-      const repsMin = Math.min(rL, rR);
-      const repsMax = Math.max(rL, rR);
-      const asymmetryPct = ((repsMax - repsMin) / repsMax) * 100;
-      const e1RM = load * (1 + repsMin / 30);
-      const ratio = e1RM / bw;
-      const baseScore = linearScore(ratio, 0.25, 1.25);
-      const asymmetryAlert = asymmetryPct > 10;
-      const score = asymmetryAlert ? Math.max(0, baseScore - 5) : baseScore;
-      return { status: "valid", valid: true, score, baseScore, e1RM, ratio, repsMin, repsMax, asymmetryPct, asymmetryAlert, reason: null };
-    }
-
-    function evaluateRDL(input, bw) {
-      if (!input || (input.totalLoadKg === null && input.cleanReps === null)) {
-        return { status: "pending", valid: false, score: 0, e1RM: null, ratio: null, mode: "dumbbell", reason: "Pending 5–10 rep test" };
-      }
-      const mode = input.mode === "trap_bar" ? "trap_bar" : "dumbbell";
-      const calc = computeE1RM(input.totalLoadKg, input.cleanReps);
-      if (!calc.valid) {
-        return { status: calc.status, valid: false, score: 0, e1RM: null, ratio: null, mode, reason: calc.reason };
-      }
-      const ratio = calc.e1RM / bw;
-      const score = mode === "trap_bar"
-        ? linearScore(ratio, 0.85, 2.25)
-        : linearScore(ratio, 0.50, 1.85);
-      return { status: "valid", valid: true, score, e1RM: calc.e1RM, ratio, mode, reason: null };
-    }
-
-    function evaluateAerobic(input, bw, restingHr = 58) {
-      if (!input || (input.avgWatts === null && input.avgHrTotal === null)) {
-        return { status: "pending", valid: false, score: 0, effectiveWatts: null, ratio: null, hrrFactor: null, driftPct: null, driftStable: null, reason: "Pending 45-min BikeErg test" };
-      }
-      const watts = toNum(input.avgWatts);
-      const hr = toNum(input.avgHrTotal);
-      const hr1 = toNum(input.avgHrFirstHalf);
-      const hr2 = toNum(input.avgHrSecondHalf);
-      const driftPct = (hr1 && hr2 && hr1 > 0) ? ((hr2 - hr1) / hr1) * 100 : null;
-      const driftStable = driftPct !== null ? driftPct < 5 : null;
-
-      if (watts === null || hr === null || watts <= 0) {
-        return { status: "invalid", valid: false, score: 0, effectiveWatts: null, ratio: null, hrrFactor: null, driftPct, driftStable, reason: "Provide average watts and average HR" };
-      }
-      if (hr < 133 || hr > 142) {
-        return { status: "invalid", valid: false, score: 0, effectiveWatts: null, ratio: null, hrrFactor: null, driftPct, driftStable, reason: `Invalid avg HR (${hr} bpm): must be strictly 133–142 bpm` };
-      }
-      if (hr <= restingHr) {
-        return { status: "invalid", valid: false, score: 0, effectiveWatts: null, ratio: null, hrrFactor: null, driftPct, driftStable, reason: "Avg HR must exceed resting HR" };
-      }
-      const hrrFactor = (140 - restingHr) / (hr - restingHr);
-      const effectiveWatts = watts * hrrFactor;
-      const ratio = effectiveWatts / bw;
-      const score = linearScore(ratio, 1.20, 2.95);
-      return { status: "valid", valid: true, score, effectiveWatts, ratio, hrrFactor, driftPct, driftStable, reason: null };
-    }
-
-    function evaluateAnaerobic(input, bw) {
-      const hasAvg = input && input.avgWatts !== undefined && input.avgWatts !== null && input.avgWatts !== "";
-      const hasLegacy3 = input && (input.wattsR1 !== null && input.wattsR1 !== undefined || input.wattsR2 !== null && input.wattsR2 !== undefined || input.wattsR3 !== null && input.wattsR3 !== undefined);
-      if (!input || (!hasAvg && !hasLegacy3)) {
-        return { status: "pending", valid: false, score: 0, avgWatts3: null, ratio: null, kModel: 1.0, model: "assault", reason: "Pending 3×2 min AirBike test" };
-      }
-      const model = input.model === "echo" ? "echo" : "assault";
-      const kModel = model === "echo" ? 1.11 : 1.00;
-      let avgWatts3 = null;
-      if (hasAvg) {
-        avgWatts3 = toNum(input.avgWatts);
-        if (avgWatts3 === null || avgWatts3 <= 0) {
-          return { status: "invalid", valid: false, score: 0, avgWatts3: null, ratio: null, kModel, model, reason: "Provide positive average watts" };
-        }
-      } else {
-        const w1 = toNum(input.wattsR1);
-        const w2 = toNum(input.wattsR2);
-        const w3 = toNum(input.wattsR3);
-        if (w1 === null || w2 === null || w3 === null || w1 <= 0 || w2 <= 0 || w3 <= 0) {
-          return { status: "invalid", valid: false, score: 0, avgWatts3: null, ratio: null, kModel, model, reason: "Provide positive average watts" };
-        }
-        avgWatts3 = (w1 + w2 + w3) / 3;
-      }
-      const ratio = (avgWatts3 * kModel) / bw;
-      const score = linearScore(ratio, 2.20, 4.50);
-      return { status: "valid", valid: true, score, avgWatts3, ratio, kModel, model, reason: null };
-    }
-
-    function evaluateHRR60(input, hrMax) {
-      if (!input || (input.peakHrR3 === null && input.hrAfter60s === null)) {
-        return { status: "pending", valid: false, score: 0, hrr60: null, minEffortHr: Math.ceil(0.85 * hrMax), reason: "Pending post-R3 HRR-60s test" };
-      }
-      const peak = toNum(input.peakHrR3);
-      const post = toNum(input.hrAfter60s);
-      const minEffortHr = 0.85 * hrMax;
-      if (peak === null || post === null) {
-        return { status: "invalid", valid: false, score: 0, hrr60: null, minEffortHr, reason: "Provide Round 3 peak HR and 60s HR" };
-      }
-      if (peak < minEffortHr) {
-        return { status: "invalid", valid: false, score: 0, hrr60: peak - post, minEffortHr, reason: `Effort gate failed (${peak} bpm < ${minEffortHr.toFixed(1)} bpm / 85% HR_max)` };
-      }
-      const hrr60 = peak - post;
-      const score = linearScore(hrr60, 10, 36);
-      return { status: "valid", valid: true, score, hrr60, minEffortHr, reason: null };
-    }
-
-    function evaluateBodyComp(waistCm, heightCm = 174) {
-      const w = toNum(waistCm);
-      const h = toNum(heightCm) || 174;
-      if (w === null || w <= 0) {
-        return { status: "pending", valid: false, score: 0, whtr: null, reason: "Pending fasted waist measurement" };
-      }
-      const whtr = w / h;
-      const score = Math.min(100, Math.max(0, ((0.560 - whtr) / 0.105) * 100));
-      return { status: "valid", valid: true, score, whtr, reason: null };
-    }
-
-    function evaluateRank(globalScore, strengthScore, conditioningScore, bodyCompScore) {
-      const pillars = [
-        { key: "strength", label: "Relative Strength", score: strengthScore },
-        { key: "conditioning", label: "Conditioning", score: conditioningScore },
-        { key: "bodyComp", label: "Body Composition", score: bodyCompScore }
-      ];
-      const minPillarScore = Math.min(strengthScore, conditioningScore, bodyCompScore);
-
-      let globalTierIdx = 0;
-      let achievedTierIdx = 0;
-      for (let i = 0; i < RANK_LADDER.length; i++) {
-        const tier = RANK_LADDER[i];
-        if (globalScore >= tier.threshold) {
-          globalTierIdx = i;
-          if (tier.minPillar === null || minPillarScore >= tier.minPillar) {
-            achievedTierIdx = i;
-          }
-        }
-      }
-
-      const achievedRank = RANK_LADDER[achievedTierIdx];
-      const nextRank = achievedTierIdx < RANK_LADDER.length - 1 ? RANK_LADDER[achievedTierIdx + 1] : null;
-      const globalQualifyingRank = RANK_LADDER[globalTierIdx];
-      let bottleneck = null;
-
-      if (achievedTierIdx < globalTierIdx) {
-        const nextBlockedRank = RANK_LADDER[achievedTierIdx + 1];
-        const blockers = pillars
-          .filter(p => p.score < nextBlockedRank.minPillar)
-          .map(p => ({
-            key: p.key,
-            label: p.label,
-            current: p.score,
-            required: nextBlockedRank.minPillar,
-            pointsNeeded: +(nextBlockedRank.minPillar - p.score).toFixed(1)
-          }));
-        bottleneck = {
-          cappedAt: achievedRank.name,
-          qualifiesByGlobalFor: globalQualifyingRank.name,
-          nextRank: nextBlockedRank.name,
-          requiredMinPillar: nextBlockedRank.minPillar,
-          blockers
-        };
-      }
-
-      return { achievedRank, achievedTierIdx, nextRank, globalQualifyingRank, bottleneck, minPillarScore };
-    }
-
-    function computeNextRankGaps(tests, rank, bw, heightCm) {
-      const next = rank.nextRank;
-      if (!next) return null;
-      const targetScore = next.threshold;
-
-      const ratioGap = (test, floor0, ceil100) => {
-        const targetRatio = valueForScore(targetScore, floor0, ceil100);
-        const targetKg = targetRatio * bw;
-        if (test.valid && test.score >= targetScore) {
-          return { met: true, text: `✓ Meets ${next.name} (${targetScore} pts)` };
-        }
-        if (!test.valid || test.ratio === null) {
-          return { met: false, text: `Target for ${next.name} (${targetScore} pts): ${targetRatio.toFixed(2)}× BW (${targetKg.toFixed(1)} kg e1RM)` };
-        }
-        const dRatio = Math.max(0, targetRatio - test.ratio);
-        const dKg = Math.max(0, targetKg - test.e1RM);
-        return { met: false, text: `Next (${next.name} · ${targetScore} pts): ${targetRatio.toFixed(2)}× BW (+${dRatio.toFixed(2)}× / +${dKg.toFixed(1)} kg e1RM)` };
-      };
-
-      const wattsGap = (test, floor0, ceil100, unitLabel) => {
-        const targetRatio = valueForScore(targetScore, floor0, ceil100);
-        const targetW = targetRatio * bw;
-        if (test.valid && test.score >= targetScore) {
-          return { met: true, text: `✓ Meets ${next.name} (${targetScore} pts)` };
-        }
-        if (!test.valid || test.ratio === null) {
-          return { met: false, text: `Target for ${next.name} (${targetScore} pts): ${targetRatio.toFixed(2)} W/kg (${Math.round(targetW)} ${unitLabel})` };
-        }
-        const dRatio = Math.max(0, targetRatio - test.ratio);
-        const dW = Math.max(0, targetW - test.ratio * bw);
-        return { met: false, text: `Next (${next.name} · ${targetScore} pts): ${targetRatio.toFixed(2)} W/kg (+${dRatio.toFixed(2)} W/kg / +${Math.round(dW)} ${unitLabel})` };
-      };
-
-      const hrrTarget = Math.ceil(valueForScore(targetScore, 10, 36));
-      const hrrGap = (tests.hrr60.valid && tests.hrr60.score >= targetScore)
-        ? { met: true, text: `✓ Meets ${next.name} (${targetScore} pts)` }
-        : (!tests.hrr60.valid || tests.hrr60.hrr60 === null)
-          ? { met: false, text: `Target for ${next.name} (${targetScore} pts): -${hrrTarget} bpm in 60s` }
-          : { met: false, text: `Next (${next.name} · ${targetScore} pts): -${hrrTarget} bpm (+${Math.max(0, hrrTarget - tests.hrr60.hrr60)} bpm drop)` };
-
-      const targetWhtr = 0.560 - (targetScore / 100) * 0.105;
-      const targetWaist = targetWhtr * heightCm;
-      const bodyCompGap = (tests.bodyComp.valid && tests.bodyComp.score >= targetScore)
-        ? { met: true, text: `✓ Meets ${next.name} (${targetScore} pts)` }
-        : (!tests.bodyComp.valid || tests.bodyComp.whtr === null)
-          ? { met: false, text: `Target for ${next.name} (${targetScore} pts): WHtR ≤ ${targetWhtr.toFixed(3)} (≤ ${targetWaist.toFixed(1)} cm)` }
-          : { met: false, text: `Next (${next.name} · ${targetScore} pts): WHtR ≤ ${targetWhtr.toFixed(3)} (≤ ${targetWaist.toFixed(1)} cm · -${Math.max(0, tests.bodyComp.whtr * heightCm - targetWaist).toFixed(1)} cm)` };
-
-      return {
-        nextRankName: next.name,
-        targetScore,
-        bench: ratioGap(tests.bench, 0.45, 1.50),
-        pullup: ratioGap(tests.pullup, 0.65, 1.85),
-        bss: ratioGap(tests.bss, 0.25, 1.25),
-        rdl: tests.rdl.mode === "trap_bar"
-          ? ratioGap(tests.rdl, 0.85, 2.25)
-          : ratioGap(tests.rdl, 0.50, 1.85),
-        aerobic: wattsGap(tests.aerobic, 1.20, 2.95, "W eff."),
-        anaerobic: wattsGap(tests.anaerobic, 2.20, 4.50, "W norm."),
-        hrr60: hrrGap,
-        bodyComp: bodyCompGap
-      };
-    }
-
-    function evaluateAll(state) {
-      const cfg = state.config || {};
-      const bw = toNum(state.body && state.body.weight) || 82.5;
-      const heightCm = toNum(cfg.heightCm) || 174;
-      const restingHr = toNum(cfg.restingHr) || 58;
-      const hrInfo = computeHrMax(cfg.age ?? 32, cfg.sustained5sPeakHr);
-
-      const m = state.metrics || {};
-      const bwFor = item => toNum(item && item.bodyweight) || bw;
-      const benchBw = bwFor(m.bench);
-      const pullupBw = bwFor(m.pullup);
-      const bssBw = bwFor(m.bss);
-      const rdlBw = bwFor(m.rdl);
-      const aerobicBw = bwFor(m.aerobic);
-      const anaerobicBw = bwFor(m.anaerobic);
-
-      const bench = { ...evaluateBench(m.bench, benchBw), bwUsed: benchBw };
-      const pullup = { ...evaluatePullUp(m.pullup, pullupBw), bwUsed: pullupBw };
-      const bss = { ...evaluateBSS(m.bss, bssBw), bwUsed: bssBw };
-      const rdl = { ...evaluateRDL(m.rdl, rdlBw), bwUsed: rdlBw };
-
-      const aerobic = { ...evaluateAerobic(m.aerobic, aerobicBw, restingHr), bwUsed: aerobicBw };
-      const anaerobic = { ...evaluateAnaerobic(m.anaerobic, anaerobicBw), bwUsed: anaerobicBw };
-      const hrr60 = evaluateHRR60(m.hrr60, hrInfo.hrMax);
-
-      const bodyComp = evaluateBodyComp(state.body && state.body.waist, heightCm);
-
-      const strengthScore = (bench.score + pullup.score + bss.score + rdl.score) / 4;
-      const conditioningScore = (20 * aerobic.score + 15 * anaerobic.score + 10 * hrr60.score) / 45;
-      const bodyCompScore = bodyComp.score;
-      const globalScore = (0.40 * strengthScore) + (0.45 * conditioningScore) + (0.15 * bodyCompScore);
-
-      const rank = evaluateRank(globalScore, strengthScore, conditioningScore, bodyCompScore);
-      const tests = { bench, pullup, bss, rdl, aerobic, anaerobic, hrr60, bodyComp };
-      const nextRankGaps = computeNextRankGaps(tests, rank, bw, heightCm);
-
-      return {
-        hrInfo,
-        bw,
-        heightCm,
-        restingHr,
-        tests,
-        pillars: { strength: strengthScore, conditioning: conditioningScore, bodyComp: bodyCompScore },
-        globalScore,
-        rank,
-        nextRankGaps
-      };
-    }
-
-    return {
-      RANK_LADDER,
-      linearScore,
-      valueForScore,
-      computeHrMax,
-      computeE1RM,
-      evaluateBench,
-      evaluatePullUp,
-      evaluateBSS,
-      evaluateRDL,
-      evaluateAerobic,
-      evaluateAnaerobic,
-      evaluateHRR60,
-      evaluateBodyComp,
-      evaluateRank,
-      computeNextRankGaps,
-      evaluateAll
-    };
-  })();
+  const { toNum } = AthleticEngineV3;
 
   // =========================================================================
   // APPLICATION STATE (LIVE & DEMO)
@@ -1263,7 +882,7 @@
       age: 32,
       heightCm: 174,
       restingHr: 58,
-      sustained5sPeakHr: null,
+      confirmed5sPeakHr: 191,
       refWeight: null,
       refWeightDate: "",
       defaultWaistTarget: 87
@@ -1275,18 +894,18 @@
       bench: { totalLoadKg: null, cleanReps: null },
       pullup: { addedWeightKg: 0, assistanceKg: 0, cleanReps: null },
       bss: { totalLoadKg: null, repsLeft: null, repsRight: null },
-      rdl: { totalLoadKg: null, cleanReps: null, mode: "dumbbell" },
+      trap_bar: { totalLoadKg: null, cleanReps: null },
       aerobic: { avgWatts: null, avgHrTotal: null, avgHrFirstHalf: null, avgHrSecondHalf: null },
-      anaerobic: { model: "assault", avgWatts: null },
+      anaerobic: { model: "assault", wattsR1: null, wattsR2: null, wattsR3: null, avgWatts: null },
       hrr60: { peakHrR3: null, hrAfter60s: null }
     },
     stepLogs: {},
     campaigns: []
   };
 
-  // Demo state demonstrating Athlete II / Weakest-Link & full V2 telemetry
+  // Demo state demonstrating V3 telemetry (Trap Bar, confirmed HR_max=191, 22/18/5 conditioning)
   const simState = {
-    config: { age: 32, heightCm: 174, restingHr: 58, sustained5sPeakHr: 188, refWeight: 79.8, refWeightDate: "27/11", defaultWaistTarget: 87 },
+    config: { age: 32, heightCm: 174, restingHr: 58, confirmed5sPeakHr: 191, refWeight: 79.8, refWeightDate: "27/11", defaultWaistTarget: 87 },
     weightHistory: [
       { date: "06/11", w: 81.8, waist: 96.5, chest: 100.5, arm: 36.8, thigh: 55.8, label: "Start" },
       { date: "27/11", w: 79.8, waist: 94.0, chest: 100.8, arm: 37.0, thigh: 56.0, label: "Block" },
@@ -1299,10 +918,10 @@
       bench: { totalLoadKg: 64, cleanReps: 8 },
       pullup: { addedWeightKg: 10, assistanceKg: 0, cleanReps: 7 },
       bss: { totalLoadKg: 44, repsLeft: 8, repsRight: 9 },
-      rdl: { totalLoadKg: 72, cleanReps: 8, mode: "dumbbell" },
-      aerobic: { avgWatts: 186, avgHrTotal: 138, avgHrFirstHalf: 136, avgHrSecondHalf: 140 },
-      anaerobic: { model: "echo", avgWatts: 262 },
-      hrr60: { peakHrR3: 178, hrAfter60s: 150 }
+      trap_bar: { totalLoadKg: 115, cleanReps: 8 },
+      aerobic: { avgWatts: 180, avgHrTotal: 138, avgHrFirstHalf: 136, avgHrSecondHalf: 140 },
+      anaerobic: { model: "echo", wattsR1: 270, wattsR2: 262, wattsR3: 254, avgWatts: 262 },
+      hrr60: { peakHrR3: 178, hrAfter60s: 144 }
     },
     stepLogs: {
       "CH01-S1": { body: { date: "14/12", weight: 82.5, waist: 95.0 } },
@@ -1312,10 +931,10 @@
         bench: { totalLoadKg: 64, cleanReps: 8 },
         pullup: { addedWeightKg: 10, assistanceKg: 0, cleanReps: 7 },
         bss: { totalLoadKg: 44, repsLeft: 8, repsRight: 9 },
-        rdl: { totalLoadKg: 72, cleanReps: 8, mode: "dumbbell" },
-        aerobic: { avgWatts: 186, avgHrTotal: 138 },
-        anaerobic: { model: "echo", avgWatts: 262 },
-        hrr60: { peakHrR3: 178, hrAfter60s: 150 }
+        trap_bar: { totalLoadKg: 115, cleanReps: 8 },
+        aerobic: { avgWatts: 180, avgHrTotal: 138 },
+        anaerobic: { model: "echo", wattsR1: 270, wattsR2: 262, wattsR3: 254, avgWatts: 262 },
+        hrr60: { peakHrR3: 178, hrAfter60s: 144 }
       }
     },
     get campaigns() { return realState.campaigns; }
@@ -1417,7 +1036,7 @@
   function updateHeaderSub() {
     const lastSync = localStorage.getItem(STORAGE_KEYS.lastSync);
     if (currentMode === "sim") {
-      document.getElementById("headerSub").textContent = "MODE: V2 DEMO SIMULATION";
+      document.getElementById("headerSub").textContent = "MODE: V3 DEMO SIMULATION";
     } else if (lastSync) {
       document.getElementById("headerSub").textContent = `MODE: LIVE DATA · SYNC ${lastSync}`;
     } else {
@@ -1443,21 +1062,44 @@
 
   function loadCache() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEYS.cache);
+      const raw = localStorage.getItem(STORAGE_KEYS.cache) || localStorage.getItem(STORAGE_KEYS.legacyCache);
       if (!raw) return;
       const parsed = JSON.parse(raw);
-      if (parsed.config) Object.assign(realState.config, parsed.config);
+      if (parsed.config) {
+        const cfg = { ...parsed.config };
+        if (cfg.confirmed5sPeakHr === undefined && cfg.sustained5sPeakHr !== undefined) {
+          cfg.confirmed5sPeakHr = cfg.sustained5sPeakHr !== null ? cfg.sustained5sPeakHr : AthleticEngineV3.DEFAULTS.confirmed5sPeakHr;
+        }
+        delete cfg.sustained5sPeakHr;
+        Object.assign(realState.config, cfg);
+      }
       if (parsed.body) Object.assign(realState.body, parsed.body);
       if (parsed.metrics) {
         Object.keys(realState.metrics).forEach(k => {
           if (parsed.metrics[k]) Object.assign(realState.metrics[k], parsed.metrics[k]);
         });
+        if (!parsed.metrics.trap_bar && parsed.metrics.rdl) {
+          const { mode, ...rest } = parsed.metrics.rdl;
+          Object.assign(realState.metrics.trap_bar, rest);
+        }
       }
       if (Array.isArray(parsed.weightHistory)) {
         realState.weightHistory = parsed.weightHistory.filter(p => !p.target);
       }
       if (parsed.stepLogs && typeof parsed.stepLogs === "object") {
-        realState.stepLogs = parsed.stepLogs;
+        const migratedLogs = {};
+        Object.entries(parsed.stepLogs).forEach(([sid, entry]) => {
+          if (entry && typeof entry === "object") {
+            const copy = { ...entry };
+            if (!copy.trap_bar && copy.rdl) {
+              const { mode, ...rest } = copy.rdl;
+              copy.trap_bar = rest;
+            }
+            delete copy.rdl;
+            migratedLogs[sid] = copy;
+          }
+        });
+        realState.stepLogs = migratedLogs;
       }
       if (Array.isArray(parsed.emptyChallenges)) {
         realState.emptyChallenges = parsed.emptyChallenges;
@@ -1495,7 +1137,7 @@
   function renderAll() {
     const data = getActiveData();
     const cfg = data.config || realState.config;
-    const ev = AthleticEngineV2.evaluateAll(data);
+    const ev = AthleticEngineV3.evaluateAll(data);
     const ctx = getActiveCampaignContext(data);
 
     // Rank card, emblem & 7-tier progression bar
@@ -1605,7 +1247,7 @@
       ev.tests.bench.score,
       ev.tests.pullup.score,
       ev.tests.bss.score,
-      ev.tests.rdl.score,
+      ev.tests.trap_bar.score,
       ev.tests.aerobic.score,
       ev.tests.anaerobic.score,
       ev.tests.hrr60.score
@@ -1633,7 +1275,7 @@
     const byStep = {};
     const prev = {
       weight: null, waist: null,
-      bench: null, pullup: null, bss: null, rdl: null,
+      bench: null, pullup: null, bss: null, trap_bar: null,
       aerobic: null, anaerobic: null, hrr60: null
     };
     const latest = { ...prev };
@@ -1665,20 +1307,20 @@
         if (toNum(logs.body.waist) !== null) recordDelta(sid, "waist", toNum(logs.body.waist));
       }
       if (logs.bench) {
-        const r = AthleticEngineV2.evaluateBench(logs.bench, toNum(logs.bench.bodyweight) || stepBw);
+        const r = AthleticEngineV3.evaluateBench(logs.bench, toNum(logs.bench.bodyweight) || stepBw);
         if (r.valid) recordDelta(sid, "bench", r.e1RM);
       }
       if (logs.pullup) {
-        const r = AthleticEngineV2.evaluatePullUp(logs.pullup, toNum(logs.pullup.bodyweight) || stepBw);
+        const r = AthleticEngineV3.evaluatePullUp(logs.pullup, toNum(logs.pullup.bodyweight) || stepBw);
         if (r.valid) recordDelta(sid, "pullup", r.e1RM);
       }
       if (logs.bss) {
-        const r = AthleticEngineV2.evaluateBSS(logs.bss, toNum(logs.bss.bodyweight) || stepBw);
+        const r = AthleticEngineV3.evaluateBSS(logs.bss, toNum(logs.bss.bodyweight) || stepBw);
         if (r.valid) recordDelta(sid, "bss", r.e1RM);
       }
-      if (logs.rdl) {
-        const r = AthleticEngineV2.evaluateRDL(logs.rdl, toNum(logs.rdl.bodyweight) || stepBw);
-        if (r.valid) recordDelta(sid, "rdl", r.e1RM);
+      if (logs.trap_bar) {
+        const r = AthleticEngineV3.evaluateTrapBar(logs.trap_bar, toNum(logs.trap_bar.bodyweight) || stepBw);
+        if (r.valid) recordDelta(sid, "trap_bar", r.e1RM);
       }
       if (logs.aerobic && toNum(logs.aerobic.avgWatts) !== null) {
         recordDelta(sid, "aerobic", toNum(logs.aerobic.avgWatts));
@@ -1710,14 +1352,14 @@
         test: t.bench,
         gap: g ? g.bench : null,
         valText: t.bench.valid ? `${t.bench.e1RM.toFixed(1)} kg e1RM (${t.bench.ratio.toFixed(2)}× BW)${deltaTag(latestDeltas.bench, "kg", 1)}` : t.bench.reason,
-        note: "Scale: 0.45× BW (0) → 1.50× BW (100) · 5–10 clean reps"
+        note: "10% global · Scale: 0.45× BW (0) → 1.38× BW (100) · 5–10 clean reps"
       },
       {
         title: "Pull-Ups",
         test: t.pullup,
         gap: g ? g.pullup : null,
         valText: t.pullup.valid ? `${t.pullup.e1RM.toFixed(1)} kg e1RM (${t.pullup.ratio.toFixed(2)}× BW)${deltaTag(latestDeltas.pullup, "kg", 1)}` : t.pullup.reason,
-        note: "Total = BW + added - assist · Scale: 0.65× → 1.85× BW"
+        note: "10% global · Total = BW + added - assist · Scale: 0.65× → 1.65× BW"
       },
       {
         title: "Split Squat",
@@ -1726,17 +1368,15 @@
         valText: t.bss.valid ? `${t.bss.e1RM.toFixed(1)} kg weak-leg e1RM (${t.bss.ratio.toFixed(2)}× BW)${deltaTag(latestDeltas.bss, "kg", 1)}` : t.bss.reason,
         extraBadge: t.bss.asymmetryAlert ? `<span class="badge red">ASYM ${t.bss.asymmetryPct.toFixed(0)}%</span>` : "",
         note: t.bss.valid
-          ? `L/R Asymmetry: ${t.bss.asymmetryPct.toFixed(1)}% (${t.bss.asymmetryAlert ? "Bilateral imbalance alert > 10%" : "Balanced ≤ 10%"}) · Scale: 0.25× → 1.25×`
-          : "Both legs must be 5–10 clean reps · Penalty -5 pts if asymmetry > 10%"
+          ? `10% global · L/R Asymmetry: ${t.bss.asymmetryPct.toFixed(1)}% (${t.bss.asymmetryAlert ? "Bilateral imbalance alert > 10%" : "Balanced ≤ 10%"}) · Scale: 0.25× → 1.05×`
+          : "10% global · Both legs must be 5–10 clean reps · Penalty -5 pts if asymmetry > 10%"
       },
       {
-        title: "Romanian Deadlift",
-        test: t.rdl,
-        gap: g ? g.rdl : null,
-        valText: t.rdl.valid ? `${t.rdl.e1RM.toFixed(1)} kg e1RM (${t.rdl.ratio.toFixed(2)}× BW)${deltaTag(latestDeltas.rdl, "kg", 1)}` : t.rdl.reason,
-        note: t.rdl.mode === "trap_bar"
-          ? "Trap Bar scale: 0.85× BW (0) → 2.25× BW (100) · 5–10 clean reps"
-          : "Dumbbell scale: 0.50× BW (0) → 1.85× BW (100) · 5–10 clean reps"
+        title: "Trap Bar Deadlift",
+        test: t.trap_bar,
+        gap: g ? g.trap_bar : null,
+        valText: t.trap_bar.valid ? `${t.trap_bar.e1RM.toFixed(1)} kg e1RM (${t.trap_bar.ratio.toFixed(2)}× BW)${deltaTag(latestDeltas.trap_bar, "kg", 1)}` : t.trap_bar.reason,
+        note: "10% global · High handles, dead-stop · Scale: 0.85× BW (0) → 2.15× BW (100)"
       },
       {
         title: "Aerobic Engine",
@@ -1746,28 +1386,28 @@
         extraBadge: t.aerobic.driftPct !== null
           ? `<span class="badge ${t.aerobic.driftStable ? "green" : "amber"}">${t.aerobic.driftStable ? "STABLE" : "DRIFT"} ${t.aerobic.driftPct.toFixed(1)}%</span>`
           : "",
-        note: "HR gate: 133–142 bpm · Scale: 1.20 → 2.95 W/kg · Drift is diagnostic (unscored)"
+        note: "22% global · HR gate: 133–142 bpm · Scale: 1.20 → 2.60 W/kg · Drift unscored"
       },
       {
         title: "Anaerobic Power",
         test: t.anaerobic,
         gap: g ? g.anaerobic : null,
         valText: t.anaerobic.valid ? `${t.anaerobic.ratio.toFixed(2)} W/kg (${t.anaerobic.avgWatts3.toFixed(0)} W avg × ${t.anaerobic.kModel.toFixed(2)})${deltaTag(latestDeltas.anaerobic, "W", 0)}` : t.anaerobic.reason,
-        note: `3×2 min AirBike (${t.anaerobic.model === "echo" ? "Rogue Echo 1.11×" : "Assault/Schwinn 1.00×"}) · Scale: 2.20 → 4.50 W/kg`
+        note: `18% global · 3×2 min AirBike (${t.anaerobic.model === "echo" ? "Rogue Echo 1.11×" : "Assault/Schwinn 1.00×"}) · Scale: 2.20 → 5.15 W/kg`
       },
       {
         title: "HRR-60s",
         test: t.hrr60,
         gap: g ? g.hrr60 : null,
         valText: t.hrr60.valid ? `-${t.hrr60.hrr60} bpm in 60s${deltaTag(latestDeltas.hrr60, "bpm", 0)}` : t.hrr60.reason,
-        note: `Effort gate: Peak HR ≥ ${t.hrr60.minEffortHr.toFixed(0)} bpm (85% HR_max) · Scale: 10 → 36 bpm`
+        note: `5% global · Effort gate: Peak HR ≥ ${t.hrr60.minEffortHr} bpm (85% HR_max) · Scale: 12 → 48 bpm`
       },
       {
         title: "Body Composition",
         test: t.bodyComp,
         gap: g ? g.bodyComp : null,
         valText: t.bodyComp.valid ? `WHtR ${t.bodyComp.whtr.toFixed(3)}${deltaTag(latestDeltas.waist, "cm", 1, true)}` : t.bodyComp.reason,
-        note: "Fasted waist / height · Scale: 0.560 (0) → ≤ 0.455 (100) · Other measures unscored"
+        note: "15% global · Fasted waist / height · Scale: 0.560 (0) → ≤ 0.455 (100) · Other measures unscored"
       }
     ];
 
@@ -1786,7 +1426,7 @@
           <div class="disc-val" style="margin-bottom:4px;">${r.valText}</div>
           <div class="bar-wrap">
             <div class="bar-fill ${cls}" style="width:${pct}%;"></div>
-            <div class="marker" style="left:45%;"><span class="marker-tag">CNT II</span></div>
+            <div class="marker" style="left:45%;"><span class="marker-tag">FND II</span></div>
             <div class="marker" style="left:60%;"><span class="marker-tag">ATH I</span></div>
             <div class="marker" style="left:85%;"><span class="marker-tag">ELT I</span></div>
           </div>
@@ -1800,7 +1440,7 @@
   function renderRadar(values) {
     const svg = document.getElementById("radarSvg");
     const cx = 170, cy = 150, r = 92;
-    const labels = ["Bench", "Pull-Up", "BSS", "RDL", "BikeErg 45m", "AirBike", "HRR-60s"];
+    const labels = ["Bench", "Pull-Up", "BSS", "Trap Bar", "BikeErg 45m", "AirBike", "HRR-60s"];
 
     let grid = "";
     [0.33, 0.66, 1].forEach(lvl => {
@@ -2090,9 +1730,7 @@
       document.getElementById("strLoadKg").value = saved && toNum(saved.totalLoadKg) !== null ? saved.totalLoadKg : "";
       document.getElementById("strRepsLeft").value = saved && toNum(saved.repsLeft) !== null ? saved.repsLeft : "";
       document.getElementById("strRepsRight").value = saved && toNum(saved.repsRight) !== null ? saved.repsRight : "";
-    } else if (lift === "rdl") {
-      document.getElementById("strRdlMode").value = saved && saved.mode === "trap_bar" ? "trap_bar" : "dumbbell";
-      updateStrengthFormUI();
+    } else if (lift === "trap_bar") {
       document.getElementById("strLoadKg").value = saved && toNum(saved.totalLoadKg) !== null ? saved.totalLoadKg : "";
       document.getElementById("strCleanReps").value = saved && toNum(saved.cleanReps) !== null ? saved.cleanReps : "";
     }
@@ -2192,9 +1830,12 @@
 
       const an = logs.anaerobic || null;
       const hr = logs.hrr60 || null;
-      const anAvg = getAnaerobicAvgWatts(an);
+      const has3Rounds = an && toNum(an.wattsR1) !== null && toNum(an.wattsR2) !== null && toNum(an.wattsR3) !== null;
+      const legacyAvg = an && toNum(an.avgWatts) !== null ? toNum(an.avgWatts) : "";
       document.getElementById("abModel").value = an && an.model === "echo" ? "echo" : "assault";
-      document.getElementById("abAvgWatts").value = anAvg !== null ? anAvg : "";
+      document.getElementById("abWatts1").value = has3Rounds ? toNum(an.wattsR1) : legacyAvg;
+      document.getElementById("abWatts2").value = has3Rounds ? toNum(an.wattsR2) : legacyAvg;
+      document.getElementById("abWatts3").value = has3Rounds ? toNum(an.wattsR3) : legacyAvg;
       document.getElementById("hrrPeakR3").value = hr && toNum(hr.peakHrR3) !== null ? hr.peakHrR3 : "";
       document.getElementById("hrrPost60").value = hr && toNum(hr.hrAfter60s) !== null ? hr.hrAfter60s : "";
       previewAirBike();
@@ -2335,10 +1976,10 @@
     }
     if (stepAccepts(type, "strength")) {
       slots.push(
-        { key: "bench", label: liftLabel("bench", "Bench", AthleticEngineV2.evaluateBench), done: !!logs.bench },
-        { key: "pullup", label: liftLabel("pullup", "Pull-Up", AthleticEngineV2.evaluatePullUp), done: !!logs.pullup },
-        { key: "bss", label: liftLabel("bss", "BSS", AthleticEngineV2.evaluateBSS), done: !!logs.bss },
-        { key: "rdl", label: liftLabel("rdl", "RDL", AthleticEngineV2.evaluateRDL), done: !!logs.rdl }
+        { key: "bench", label: liftLabel("bench", "Bench", AthleticEngineV3.evaluateBench), done: !!logs.bench },
+        { key: "pullup", label: liftLabel("pullup", "Pull-Up", AthleticEngineV3.evaluatePullUp), done: !!logs.pullup },
+        { key: "bss", label: liftLabel("bss", "BSS", AthleticEngineV3.evaluateBSS), done: !!logs.bss },
+        { key: "trap_bar", label: liftLabel("trap_bar", "Trap Bar", AthleticEngineV3.evaluateTrapBar), done: !!logs.trap_bar }
       );
     }
     if (stepAccepts(type, "aerobic")) {
@@ -2802,14 +2443,15 @@
     document.getElementById("cfgAge").value = realState.config.age ?? 32;
     document.getElementById("cfgHeight").value = realState.config.heightCm ?? 174;
     document.getElementById("cfgRestingHr").value = realState.config.restingHr ?? 58;
-    document.getElementById("cfgSustainedPeakHr").value = realState.config.sustained5sPeakHr ?? "";
+    const peak = realState.config.confirmed5sPeakHr;
+    document.getElementById("cfgConfirmedPeakHr").value = peak === undefined ? 191 : (peak ?? "");
     previewProfileConfig();
   }
 
   function previewProfileConfig() {
     const age = toNum(document.getElementById("cfgAge").value) ?? 32;
-    const peak = toNum(document.getElementById("cfgSustainedPeakHr").value);
-    const info = AthleticEngineV2.computeHrMax(age, peak);
+    const peak = toNum(document.getElementById("cfgConfirmedPeakHr").value);
+    const info = AthleticEngineV3.computeHrMax(age, peak);
     document.getElementById("profileHrMaxInfo").textContent =
       `${info.overridden ? "5S PEAK OVERRIDE" : "TANAKA"} HR_MAX: ${info.hrMax} BPM`;
   }
@@ -2818,12 +2460,12 @@
     const age = toNum(document.getElementById("cfgAge").value) ?? 32;
     const heightCm = toNum(document.getElementById("cfgHeight").value) ?? 174;
     const restingHr = toNum(document.getElementById("cfgRestingHr").value) ?? 58;
-    const sustained5sPeakHr = toNum(document.getElementById("cfgSustainedPeakHr").value);
+    const confirmed5sPeakHr = toNum(document.getElementById("cfgConfirmedPeakHr").value);
 
     realState.config.age = age;
     realState.config.heightCm = heightCm;
     realState.config.restingHr = restingHr;
-    realState.config.sustained5sPeakHr = sustained5sPeakHr;
+    realState.config.confirmed5sPeakHr = confirmed5sPeakHr;
     saveCache();
     renderAll();
 
@@ -2833,7 +2475,7 @@
           { key: "age", value: age },
           { key: "height_cm", value: heightCm },
           { key: "resting_hr", value: restingHr },
-          { key: "sustained_5s_peak_hr", value: sustained5sPeakHr ?? "" }
+          { key: "confirmed_5s_peak_hr", value: confirmed5sPeakHr ?? "" }
         ]
       });
       if (ok) showToast("Athlete profile saved to Config ✓", "ok");
@@ -2844,17 +2486,14 @@
 
   function updateStrengthFormUI() {
     const lift = document.getElementById("strLift").value;
-    document.getElementById("rdlModeWrap").style.display = lift === "rdl" ? "block" : "none";
     document.getElementById("pullupLoadWrap").style.display = lift === "pullup" ? "block" : "none";
     document.getElementById("standardLoadWrap").style.display = lift === "pullup" ? "none" : "block";
     document.getElementById("bssRepsWrap").style.display = lift === "bss" ? "block" : "none";
     document.getElementById("standardRepsWrap").style.display = lift === "bss" ? "none" : "block";
 
     const loadLabel = document.getElementById("strLoadLabel");
-    if (lift === "rdl") {
-      loadLabel.textContent = document.getElementById("strRdlMode").value === "trap_bar"
-        ? "Total Trap Bar Load (kg)"
-        : "Total Load (kg, both dumbbells)";
+    if (lift === "trap_bar") {
+      loadLabel.textContent = "Total Load (kg, bar + plates)";
     } else {
       loadLabel.textContent = "Total Load (kg, both dumbbells)";
     }
@@ -2866,24 +2505,23 @@
     if (lift === "bench") {
       const totalLoadKg = toNum(document.getElementById("strLoadKg").value);
       const cleanReps = toNum(document.getElementById("strCleanReps").value);
-      return { lift, payload: { totalLoadKg, cleanReps }, res: AthleticEngineV2.evaluateBench({ totalLoadKg, cleanReps }, bw) };
+      return { lift, payload: { totalLoadKg, cleanReps }, res: AthleticEngineV3.evaluateBench({ totalLoadKg, cleanReps }, bw) };
     }
     if (lift === "pullup") {
       const addedWeightKg = toNum(document.getElementById("strAddedKg").value) || 0;
       const assistanceKg = toNum(document.getElementById("strAssistKg").value) || 0;
       const cleanReps = toNum(document.getElementById("strCleanReps").value);
-      return { lift, payload: { addedWeightKg, assistanceKg, cleanReps }, res: AthleticEngineV2.evaluatePullUp({ addedWeightKg, assistanceKg, cleanReps }, bw) };
+      return { lift, payload: { addedWeightKg, assistanceKg, cleanReps }, res: AthleticEngineV3.evaluatePullUp({ addedWeightKg, assistanceKg, cleanReps }, bw) };
     }
     if (lift === "bss") {
       const totalLoadKg = toNum(document.getElementById("strLoadKg").value);
       const repsLeft = toNum(document.getElementById("strRepsLeft").value);
       const repsRight = toNum(document.getElementById("strRepsRight").value);
-      return { lift, payload: { totalLoadKg, repsLeft, repsRight }, res: AthleticEngineV2.evaluateBSS({ totalLoadKg, repsLeft, repsRight }, bw) };
+      return { lift, payload: { totalLoadKg, repsLeft, repsRight }, res: AthleticEngineV3.evaluateBSS({ totalLoadKg, repsLeft, repsRight }, bw) };
     }
-    const mode = document.getElementById("strRdlMode").value;
     const totalLoadKg = toNum(document.getElementById("strLoadKg").value);
     const cleanReps = toNum(document.getElementById("strCleanReps").value);
-    return { lift: "rdl", payload: { totalLoadKg, cleanReps, mode }, res: AthleticEngineV2.evaluateRDL({ totalLoadKg, cleanReps, mode }, bw) };
+    return { lift: "trap_bar", payload: { totalLoadKg, cleanReps }, res: AthleticEngineV3.evaluateTrapBar({ totalLoadKg, cleanReps }, bw) };
   }
 
   function previewStrength() {
@@ -2939,7 +2577,7 @@
         e1RM: +res.e1RM.toFixed(1),
         meta: lift === "pullup"
           ? { addedWeightKg: payload.addedWeightKg, assistanceKg: payload.assistanceKg }
-          : (lift === "rdl" ? { mode: payload.mode } : null),
+          : (lift === "trap_bar" ? { handles: "high" } : null),
         stepId,
         updatedAt
       });
@@ -2954,7 +2592,7 @@
     const avgHrTotal = toNum(document.getElementById("bikeAvgHr").value);
     const avgHrFirstHalf = toNum(document.getElementById("bikeHr1").value);
     const avgHrSecondHalf = toNum(document.getElementById("bikeHr2").value);
-    const res = AthleticEngineV2.evaluateAerobic(
+    const res = AthleticEngineV3.evaluateAerobic(
       { avgWatts, avgHrTotal, avgHrFirstHalf, avgHrSecondHalf },
       realState.body.weight || 82.5,
       realState.config.restingHr || 58
@@ -2987,7 +2625,7 @@
     const avgHrSecondHalf = toNum(document.getElementById("bikeHr2").value);
     const testBw = realState.body.weight || 82.5;
     const updatedAt = new Date().toISOString();
-    const res = AthleticEngineV2.evaluateAerobic(
+    const res = AthleticEngineV3.evaluateAerobic(
       { avgWatts, avgHrTotal, avgHrFirstHalf, avgHrSecondHalf },
       testBw,
       realState.config.restingHr || 58
@@ -3023,23 +2661,25 @@
 
   function previewAirBike() {
     const model = document.getElementById("abModel").value;
-    const avgWatts = toNum(document.getElementById("abAvgWatts").value);
+    const wattsR1 = toNum(document.getElementById("abWatts1").value);
+    const wattsR2 = toNum(document.getElementById("abWatts2").value);
+    const wattsR3 = toNum(document.getElementById("abWatts3").value);
     const peakHrR3 = toNum(document.getElementById("hrrPeakR3").value);
     const hrAfter60s = toNum(document.getElementById("hrrPost60").value);
 
     const bw = realState.body.weight || 82.5;
-    const hrMax = AthleticEngineV2.computeHrMax(realState.config.age ?? 32, realState.config.sustained5sPeakHr).hrMax;
-    const an = AthleticEngineV2.evaluateAnaerobic({ model, avgWatts }, bw);
-    const hr = AthleticEngineV2.evaluateHRR60({ peakHrR3, hrAfter60s }, hrMax);
+    const hrMax = AthleticEngineV3.computeHrMax(realState.config.age ?? 32, realState.config.confirmed5sPeakHr).hrMax;
+    const an = AthleticEngineV3.evaluateAnaerobic({ model, wattsR1, wattsR2, wattsR3 }, bw);
+    const hr = AthleticEngineV3.evaluateHRR60({ peakHrR3, hrAfter60s }, hrMax);
 
     const out = document.getElementById("airbikePreview");
     if (an.status === "pending" && hr.status === "pending") {
       out.className = "live-out";
-      out.textContent = "Enter 3-round average AirBike watts and Round 3 peak / post-60s HR...";
+      out.textContent = "Enter 3×2 min AirBike watts (R1/R2/R3) and Round 3 peak / post-60s HR...";
       return;
     }
     const parts = [];
-    if (an.valid) parts.push(`AirBike: ${an.ratio.toFixed(2)} W/kg (${an.score.toFixed(1)} pts)`);
+    if (an.valid) parts.push(`AirBike: ${an.avgWatts3.toFixed(0)} W avg · ${an.ratio.toFixed(2)} W/kg (${an.score.toFixed(1)} pts)`);
     else if (an.status === "invalid") parts.push(`AirBike INVALID: ${an.reason}`);
 
     if (hr.valid) parts.push(`HRR-60s: -${hr.hrr60} bpm (${hr.score.toFixed(1)} pts)`);
@@ -3056,19 +2696,21 @@
     if (!stepAccepts(stepType, "anaerobic")) { showToast(`Active step (${active.stepId}) does not accept anaerobic tests`, "err"); return; }
 
     const model = document.getElementById("abModel").value;
-    const avgWatts = toNum(document.getElementById("abAvgWatts").value);
+    const wattsR1 = toNum(document.getElementById("abWatts1").value);
+    const wattsR2 = toNum(document.getElementById("abWatts2").value);
+    const wattsR3 = toNum(document.getElementById("abWatts3").value);
     const peakHrR3 = toNum(document.getElementById("hrrPeakR3").value);
     const hrAfter60s = toNum(document.getElementById("hrrPost60").value);
 
     const testBw = realState.body.weight || 82.5;
     const updatedAt = new Date().toISOString();
-    const hrMax = AthleticEngineV2.computeHrMax(realState.config.age ?? 32, realState.config.sustained5sPeakHr).hrMax;
-    const an = AthleticEngineV2.evaluateAnaerobic({ model, avgWatts }, testBw);
-    const hr = AthleticEngineV2.evaluateHRR60({ peakHrR3, hrAfter60s }, hrMax);
+    const hrMax = AthleticEngineV3.computeHrMax(realState.config.age ?? 32, realState.config.confirmed5sPeakHr).hrMax;
+    const an = AthleticEngineV3.evaluateAnaerobic({ model, wattsR1, wattsR2, wattsR3 }, testBw);
+    const hr = AthleticEngineV3.evaluateHRR60({ peakHrR3, hrAfter60s }, hrMax);
     const stepId = active.stepId;
 
     if (an.status !== "pending") {
-      const anPayload = { model, avgWatts, bodyweight: testBw, updatedAt };
+      const anPayload = { model, wattsR1, wattsR2, wattsR3, avgWatts: an.valid ? an.avgWatts3 : null, bodyweight: testBw, updatedAt };
       realState.metrics.anaerobic = anPayload;
       if (an.valid) recordStepLog(stepId, "anaerobic", anPayload);
     }
@@ -3088,9 +2730,9 @@
       const ok = await postToAppsScript("addConditioning", {
         protocol: "AirBike 3x2 min",
         model,
-        watts1: avgWatts,
-        watts2: null,
-        watts3: null,
+        watts1: wattsR1,
+        watts2: wattsR2,
+        watts3: wattsR3,
         peakHrR3,
         hrAfter60s,
         bodyweight: testBw,
@@ -3174,15 +2816,15 @@
       return best;
     };
 
-    const metricKeys = ["bench", "pullup", "bss", "rdl", "aerobic", "anaerobic", "hrr60"];
+    const metricKeys = ["bench", "pullup", "bss", "trap_bar", "aerobic", "anaerobic", "hrr60"];
     metricKeys.forEach(k => {
       const latest = pickLatest(e => e[k]);
       realState.metrics[k] = latest || (
         k === "pullup" ? { addedWeightKg: 0, assistanceKg: 0, cleanReps: null }
         : k === "bss" ? { totalLoadKg: null, repsLeft: null, repsRight: null }
-        : k === "rdl" ? { totalLoadKg: null, cleanReps: null, mode: "dumbbell" }
+        : k === "trap_bar" ? { totalLoadKg: null, cleanReps: null }
         : k === "aerobic" ? { avgWatts: null, avgHrTotal: null, avgHrFirstHalf: null, avgHrSecondHalf: null }
-        : k === "anaerobic" ? { model: "assault", avgWatts: null }
+        : k === "anaerobic" ? { model: "assault", wattsR1: null, wattsR2: null, wattsR3: null, avgWatts: null }
         : k === "hrr60" ? { peakHrR3: null, hrAfter60s: null }
         : { totalLoadKg: null, cleanReps: null }
       );
@@ -3396,7 +3038,11 @@
       if (toNum(map.age) !== null) realState.config.age = toNum(map.age);
       if (toNum(map.height_cm) !== null) realState.config.heightCm = toNum(map.height_cm);
       if (toNum(map.resting_hr) !== null) realState.config.restingHr = toNum(map.resting_hr);
-      if ("sustained_5s_peak_hr" in map) realState.config.sustained5sPeakHr = toNum(map.sustained_5s_peak_hr);
+      if ("confirmed_5s_peak_hr" in map) {
+        realState.config.confirmed5sPeakHr = toNum(map.confirmed_5s_peak_hr);
+      } else if ("sustained_5s_peak_hr" in map && toNum(map.sustained_5s_peak_hr) !== null) {
+        realState.config.confirmed5sPeakHr = toNum(map.sustained_5s_peak_hr);
+      }
       if ("ref_weight_kg" in map) realState.config.refWeight = toNum(map.ref_weight_kg);
       if ("ref_weight_date" in map) realState.config.refWeightDate = map.ref_weight_date ? String(map.ref_weight_date) : "";
       if (toNum(map.default_waist_target_cm) !== null) realState.config.defaultWaistTarget = toNum(map.default_waist_target_cm);
@@ -3469,7 +3115,7 @@
       realState.metrics.bench = { totalLoadKg: null, cleanReps: null };
       realState.metrics.pullup = { addedWeightKg: 0, assistanceKg: 0, cleanReps: null };
       realState.metrics.bss = { totalLoadKg: null, repsLeft: null, repsRight: null };
-      realState.metrics.rdl = { totalLoadKg: null, cleanReps: null, mode: "dumbbell" };
+      realState.metrics.trap_bar = { totalLoadKg: null, cleanReps: null };
     }
     const fuerzaHeaders = buildHeaderIndex(headers.Fuerza_Control);
     const fuerzaStepIdx = fuerzaHeaders.step_id !== undefined ? fuerzaHeaders.step_id : 10;
@@ -3509,17 +3155,17 @@
         const val = { totalLoadKg: load, repsLeft: rL, repsRight: rR, bodyweight: testBw, updatedAt };
         realState.metrics.bss = val;
         if (sid) recordStepLog(sid, "bss", val);
-      } else if (lift.includes("rdl") || lift.includes("romanian")) {
-        const val = { totalLoadKg: load, cleanReps: reps, mode: meta.mode === "trap_bar" ? "trap_bar" : "dumbbell", bodyweight: testBw, updatedAt };
-        realState.metrics.rdl = val;
-        if (sid) recordStepLog(sid, "rdl", val);
+      } else if (lift.includes("trap") || lift.includes("deadlift") || lift.includes("rdl") || lift.includes("romanian") || lift.includes("peso muerto")) {
+        const val = { totalLoadKg: load, cleanReps: reps, bodyweight: testBw, updatedAt };
+        realState.metrics.trap_bar = val;
+        if (sid) recordStepLog(sid, "trap_bar", val);
       }
     });
 
     // 4. Conditioning (pick latest test per protocol by Updated_At / Date timestamp)
     if (Array.isArray(tabs.Conditioning)) {
       realState.metrics.aerobic = { avgWatts: null, avgHrTotal: null, avgHrFirstHalf: null, avgHrSecondHalf: null };
-      realState.metrics.anaerobic = { model: "assault", avgWatts: null };
+      realState.metrics.anaerobic = { model: "assault", wattsR1: null, wattsR2: null, wattsR3: null, avgWatts: null };
       realState.metrics.hrr60 = { peakHrR3: null, hrAfter60s: null };
     }
     const condHeaders = buildHeaderIndex(headers.Conditioning);
@@ -3550,10 +3196,14 @@
         const w1 = toNum(r[4]);
         const w2 = toNum(r[5]);
         const w3 = toNum(r[6]);
-        const avgWatts = (w1 !== null && w2 !== null && w3 !== null) ? (w1 + w2 + w3) / 3 : w1;
+        const hasAll3 = w1 !== null && w2 !== null && w3 !== null;
+        const avgWatts = hasAll3 ? (w1 + w2 + w3) / 3 : w1;
         if (avgWatts !== null) {
           const val = {
             model: String(r[3] || "").toLowerCase().includes("echo") ? "echo" : "assault",
+            wattsR1: hasAll3 ? w1 : null,
+            wattsR2: hasAll3 ? w2 : null,
+            wattsR3: hasAll3 ? w3 : null,
             avgWatts,
             bodyweight: testBw,
             updatedAt

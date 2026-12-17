@@ -1,5 +1,5 @@
 /**
- * Athletic Evaluation Engine (V2) — Performance Lab
+ * Athletic Evaluation Engine (V3) — Performance Lab
  * Google Apps Script 2-way Web App
  *
  * Tabs managed:
@@ -186,7 +186,7 @@ function readTabRows(ss, name) {
 }
 
 /**
- * GET: returns all 5 V2 tabs (rows + headers) as JSON
+ * GET: returns all 5 V3 tabs (rows + headers) as JSON
  */
 function doGet(e) {
   try {
@@ -257,7 +257,7 @@ function doPost(e) {
       const stepId = d.stepId ? String(d.stepId).trim() : "";
       upsertByHeaders(sheet, {
         date: today,
-        note: d.note || "V2 Strength Test",
+        note: d.note || "V3 Strength Test",
         bodyweight_kg: d.bodyweight ? Number(d.bodyweight) : "",
         lift: d.lift || "",
         load_kg: d.totalLoadKg !== null && d.totalLoadKg !== undefined ? Number(d.totalLoadKg) : "",
@@ -277,7 +277,7 @@ function doPost(e) {
       const stepId = d.stepId ? String(d.stepId).trim() : "";
       upsertByHeaders(sheet, {
         date: today,
-        note: d.note || "V2 Conditioning Test",
+        note: d.note || "V3 Conditioning Test",
         protocol: d.protocol || "",
         model: d.model || "",
         watts_1: d.watts1 !== null && d.watts1 !== undefined ? Number(d.watts1) : "",
