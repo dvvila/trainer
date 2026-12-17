@@ -346,6 +346,75 @@ function doPost(e) {
       return jsonResponse({ ok: false, error: "Challenge step not found" });
     }
 
+    if (action === "updateChallengeStep") {
+      const sheet = ss.getSheetByName("Challenges");
+      if (!sheet) return jsonResponse({ ok: false, error: "Challenges tab not found" });
+      const lastRow = sheet.getLastRow();
+      if (lastRow < 2) return jsonResponse({ ok: false, error: "No challenges in sheet" });
+
+      const { map } = getHeaderMap(sheet);
+      const idCol = map["step_id"] !== undefined ? map["step_id"] + 1 : -1;
+      const titleCol = map["name"] !== undefined ? map["name"] + 1
+        : (map["nombre"] !== undefined ? map["nombre"] + 1 : 2);
+
+      let targetRow = -1;
+      if (d.stepId && idCol > 0) {
+        const ids = sheet.getRange(2, idCol, lastRow - 1, 1).getValues();
+        for (let i = 0; i < ids.length; i++) {
+          if (String(ids[i][0]).trim() === String(d.stepId).trim()) {
+            targetRow = i + 2;
+            break;
+          }
+        }
+      }
+      if (targetRow < 0 && d.oldTitle) {
+        const titles = sheet.getRange(2, titleCol, lastRow - 1, 1).getValues();
+        for (let i = 0; i < titles.length; i++) {
+          if (String(titles[i][0]).trim() === String(d.oldTitle).trim()) {
+            targetRow = i + 2;
+            break;
+          }
+        }
+      }
+      if (targetRow < 0) return jsonResponse({ ok: false, error: "Challenge step not found" });
+
+      const setIfCol = (key, val) => {
+        if (map[key] !== undefined) sheet.getRange(targetRow, map[key] + 1).setValue(val);
+      };
+      if (d.title !== undefined) setIfCol("name", d.title);
+      if (d.stepType !== undefined) setIfCol("step_type", d.stepType);
+      if (d.goal !== undefined) setIfCol("goal", d.goal);
+      if (d.start !== undefined) setIfCol("start", d.start);
+      if (d.end !== undefined) setIfCol("end", d.end);
+      setIfCol("target_weight_kg", d.targetWeight !== null && d.targetWeight !== undefined && d.targetWeight !== "" ? Number(d.targetWeight) : "");
+      setIfCol("target_waist_cm", d.targetWaist !== null && d.targetWaist !== undefined && d.targetWaist !== "" ? Number(d.targetWaist) : "");
+      return jsonResponse({ ok: true, action: action });
+    }
+
+    if (action === "renameChallenge") {
+      const sheet = ss.getSheetByName("Challenges");
+      if (!sheet) return jsonResponse({ ok: false, error: "Challenges tab not found" });
+      const lastRow = sheet.getLastRow();
+      const oldName = String(d.oldName || "").trim();
+      const newName = String(d.newName || "").trim();
+      if (!oldName || !newName) return jsonResponse({ ok: false, error: "Missing oldName or newName" });
+      if (lastRow < 2) return jsonResponse({ ok: true, action: action, updated: 0 });
+
+      const { map } = getHeaderMap(sheet);
+      const campCol = map["campaign"] !== undefined ? map["campaign"] + 1 : 2;
+      const oldKey = oldName.toLowerCase();
+      const vals = sheet.getRange(2, campCol, lastRow - 1, 1).getValues();
+      let updated = 0;
+      for (let i = 0; i < vals.length; i++) {
+        const cellCampaign = String(vals[i][0] || "").trim().toLowerCase();
+        if (cellCampaign === oldKey || (oldKey === "general" && cellCampaign === "")) {
+          sheet.getRange(i + 2, campCol).setValue(newName);
+          updated++;
+        }
+      }
+      return jsonResponse({ ok: true, action: action, updated: updated });
+    }
+
     if (action === "deleteChallengeStep") {
       const sheet = ss.getSheetByName("Challenges");
       if (!sheet) return jsonResponse({ ok: false, error: "Challenges tab not found" });
