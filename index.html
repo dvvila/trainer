@@ -170,6 +170,26 @@
     .charts-two { display: grid; grid-template-columns: 1fr; gap: 14px; }
     @media (min-width: 720px) { .charts-two { grid-template-columns: 1fr 1fr; } }
     svg.chart-svg { width: 100%; height: auto; display: block; }
+    .chart-controls {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+    }
+    .chart-seg {
+      display: inline-flex; background: #090d14; border: 1px solid var(--border);
+      border-radius: 8px; padding: 2px; gap: 2px;
+    }
+    .chart-seg button {
+      border: 0; background: transparent; color: var(--text-muted);
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+      padding: 4px 9px; border-radius: 6px; cursor: pointer;
+    }
+    .chart-seg button.active {
+      background: rgba(0, 229, 255, 0.16); color: var(--accent-cyan);
+    }
+    .chart-seg-label {
+      font-size: 0.68rem; color: var(--text-muted); font-family: var(--font-mono);
+      margin-right: 4px; align-self: center;
+    }
 
     /* Discipline Bars */
     .disc-list { display: grid; gap: 12px; }
@@ -445,6 +465,20 @@
         <div class="card-header">
           <span class="card-title" id="weightChartTitle">Weight Trajectory</span>
           <span class="badge green" id="weightChartBadge">GOAL 77.0 KG</span>
+        </div>
+        <div class="chart-controls">
+          <div class="chart-seg" role="tablist" aria-label="Body trajectory metric">
+            <button id="chartTabWeight" class="active" onclick="setTrajectoryMetric('weight')">Weight</button>
+            <button id="chartTabWaist" onclick="setTrajectoryMetric('waist')">Waist</button>
+          </div>
+          <div style="display:flex; align-items:center;">
+            <span class="chart-seg-label">LAST</span>
+            <div class="chart-seg" aria-label="Number of measurements">
+              <button id="chartLim5" class="active" onclick="setTrajectoryLimit(5)">5</button>
+              <button id="chartLim10" onclick="setTrajectoryLimit(10)">10</button>
+              <button id="chartLim15" onclick="setTrajectoryLimit(15)">15</button>
+            </div>
+          </div>
         </div>
         <svg id="weightSvg" class="chart-svg" viewBox="0 0 340 295"></svg>
       </div>
@@ -1217,9 +1251,9 @@
       defaultWaistTarget: 87
     },
     weightHistory: [
-      { date: "06/11", w: 81.8, label: "Start", stepId: "" },
-      { date: "27/11", w: 79.8, label: "Block", stepId: "" },
-      { date: "14/12", w: 82.5, label: "Fasted Base", stepId: "CH01-S1" }
+      { date: "06/11", w: 81.8, waist: 96.5, label: "Start", stepId: "" },
+      { date: "27/11", w: 79.8, waist: 95.5, label: "Block", stepId: "" },
+      { date: "14/12", w: 82.5, waist: 95.0, label: "Fasted Base", stepId: "CH01-S1" }
     ],
     body: { weight: 82.5, waist: 95.0, chest: 101.0, arm: 37.0, thigh: 56.0, lastDate: "14/12/2026" },
     emptyChallenges: [],
@@ -1249,11 +1283,11 @@
   const simState = {
     config: { age: 32, heightCm: 174, restingHr: 58, sustained5sPeakHr: 188, refWeight: 79.8, refWeightDate: "27/11", defaultWaistTarget: 87 },
     weightHistory: [
-      { date: "06/11", w: 81.8, label: "Start" },
-      { date: "27/11", w: 79.8, label: "Block" },
-      { date: "14/12", w: 82.5, label: "Base" },
-      { date: "10/01", w: 79.4, label: "Mid" },
-      { date: "20/01", w: 77.0, label: "Finish" }
+      { date: "06/11", w: 81.8, waist: 96.5, label: "Start" },
+      { date: "27/11", w: 79.8, waist: 94.0, label: "Block" },
+      { date: "14/12", w: 82.5, waist: 95.0, label: "Base" },
+      { date: "10/01", w: 79.4, waist: 89.5, label: "Mid" },
+      { date: "20/01", w: 77.0, waist: 84.5, label: "Finish" }
     ],
     body: { weight: 77.0, waist: 84.5, chest: 101.5, arm: 37.5, thigh: 56.5, lastDate: "20/01/2027" },
     metrics: {
@@ -1344,8 +1378,27 @@
     const waistItem = [...openInCampaign].reverse().find(c => toNum(c.targetWaist) !== null);
     const waistTarget = waistItem ? toNum(waistItem.targetWaist) : (toNum(cfg.defaultWaistTarget) || 87);
     const finalWeightTarget = allWeightTargets.length ? allWeightTargets[allWeightTargets.length - 1].w : null;
+    const allWaistTargets = inCampaign
+      .filter(c => toNum(c.targetWaist) !== null)
+      .map(c => toNum(c.targetWaist));
+    const finalWaistTarget = allWaistTargets.length ? allWaistTargets[allWaistTargets.length - 1] : null;
 
-    return { campaignName, weightMilestones, allWeightTargets, waistTarget, finalWeightTarget };
+    return { campaignName, weightMilestones, allWeightTargets, waistTarget, finalWeightTarget, finalWaistTarget };
+  }
+
+  let trajectoryMetric = "weight";
+  let trajectoryLimit = Number(localStorage.getItem("trainer_traj_limit")) || 5;
+  if (![5, 10, 15].includes(trajectoryLimit)) trajectoryLimit = 5;
+
+  function setTrajectoryMetric(metric) {
+    trajectoryMetric = metric === "waist" ? "waist" : "weight";
+    renderAll();
+  }
+
+  function setTrajectoryLimit(limit) {
+    trajectoryLimit = [5, 10, 15].includes(Number(limit)) ? Number(limit) : 5;
+    try { localStorage.setItem("trainer_traj_limit", String(trajectoryLimit)); } catch (_) {}
+    renderAll();
   }
 
   function setMode(mode) {
@@ -1518,14 +1571,25 @@
       document.getElementById("kpiTargetSub").textContent = "Add Target_Weight_kg in Challenges";
     }
 
-    document.getElementById("weightChartTitle").textContent = `Trajectory · ${ctx.campaignName}`;
+    const isWaistTab = trajectoryMetric === "waist";
+    const chartGoal = isWaistTab ? ctx.finalWaistTarget : ctx.finalWeightTarget;
+    const chartUnit = isWaistTab ? "CM" : "KG";
+    document.getElementById("weightChartTitle").textContent = isWaistTab ? "Waist Progress" : "Weight Progress";
     document.getElementById("weightChartBadge").textContent =
-      ctx.finalWeightTarget !== null ? `GOAL ${ctx.finalWeightTarget.toFixed(1)} KG` : "HISTORY";
+      chartGoal !== null ? `GOAL ${chartGoal.toFixed(1)} ${chartUnit}` : "NO GOAL";
     document.getElementById("activeCampaignTitle").textContent = `Active Campaign: ${ctx.campaignName}`;
 
+    const tabW = document.getElementById("chartTabWeight");
+    const tabWa = document.getElementById("chartTabWaist");
+    if (tabW) tabW.classList.toggle("active", !isWaistTab);
+    if (tabWa) tabWa.classList.toggle("active", isWaistTab);
+    [5, 10, 15].forEach(n => {
+      const btn = document.getElementById(`chartLim${n}`);
+      if (btn) btn.classList.toggle("active", trajectoryLimit === n);
+    });
+
     const deltas = computeMeasurementDeltas(data.campaigns || [], data.stepLogs || {}, data.weightHistory || []);
-    const actualWeightPoints = (data.weightHistory || []).filter(p => !p.target);
-    const targetWeightPoints = currentMode === "sim" ? [] : (ctx.allWeightTargets || []);
+    const actualBodyPoints = (data.weightHistory || []).filter(p => !p.target);
 
     renderBenchmarks(ev, deltas.latest);
     renderRadar([
@@ -1537,7 +1601,7 @@
       ev.tests.anaerobic.score,
       ev.tests.hrr60.score
     ]);
-    renderWeightChart(actualWeightPoints, targetWeightPoints);
+    renderWeightChart(actualBodyPoints, chartGoal, trajectoryMetric, trajectoryLimit);
     renderCampaigns(data.campaigns, data.stepLogs || {}, data.emptyChallenges || [], deltas.byStep);
     syncLabToActiveStep();
   }
@@ -1759,105 +1823,102 @@
     svg.innerHTML = grid + axes + activePoly;
   }
 
-  function renderWeightChart(actualPoints = [], targetPoints = []) {
+  function renderWeightChart(historyPoints = [], goalValue = null, metric = "weight", limit = 5) {
     const svg = document.getElementById("weightSvg");
-    if (!actualPoints.length && !targetPoints.length) {
-      svg.innerHTML = "";
-      return;
-    }
+    const isWaist = metric === "waist";
+    const unit = isWaist ? "cm" : "kg";
+    const goalNum = toNum(goalValue);
 
-    // Unified X-axis slots so a step with both actual and target weight shares one slot (no duplicates)
-    const slots = [];
-    actualPoints.forEach(p => {
-      slots.push({ key: p.stepId || "", date: p.date || "", actual: p.w, target: null });
-    });
-
-    targetPoints.forEach(tp => {
-      let existing = null;
-      if (tp.stepId) existing = slots.find(s => s.key && s.key === tp.stepId);
-      if (!existing && tp.date) existing = slots.find(s => !s.target && s.date === tp.date);
-      if (existing) {
-        existing.target = tp.w;
-      } else {
-        slots.push({ key: tp.stepId || "", date: tp.date || "Goal", actual: null, target: tp.w });
-      }
-    });
-
-    const firstTargetIdx = slots.findIndex(s => s.target !== null);
-    if (firstTargetIdx > 0 && slots[firstTargetIdx].target !== null) {
-      const anchorIdx = firstTargetIdx - 1;
-      if (slots[anchorIdx].actual !== null && slots[anchorIdx].target === null) {
-        slots[anchorIdx].targetAnchor = slots[anchorIdx].actual;
-      }
-    }
+    // Filter across all challenges in creation order, keeping the last N measurements
+    const validPoints = (historyPoints || [])
+      .map(p => ({
+        date: p.date || "",
+        val: toNum(isWaist ? p.waist : p.w),
+        stepId: p.stepId || ""
+      }))
+      .filter(p => p.val !== null)
+      .slice(-Math.max(1, Number(limit) || 5));
 
     const padL = 38, padR = 20, padT = 30, padB = 36;
     const w = 340 - padL - padR, h = 295 - padT - padB;
 
-    const allWeights = [];
-    slots.forEach(s => {
-      if (s.actual !== null) allWeights.push(s.actual);
-      if (s.target !== null) allWeights.push(s.target);
-    });
-    const minW = Math.floor(Math.min(...allWeights, 76) - 1);
-    const maxW = Math.ceil(Math.max(...allWeights, 83) + 1);
-    const step = Math.max(1, Math.round((maxW - minW) / 4));
+    if (!validPoints.length && goalNum === null) {
+      svg.innerHTML = `<text x="170" y="150" fill="#8a9bb5" font-size="11" font-family="monospace" text-anchor="middle">No ${isWaist ? "waist" : "weight"} measurements yet</text>`;
+      return;
+    }
 
-    const yFor = val => padT + h - ((val - minW) / Math.max(1, maxW - minW)) * h;
-    const denom = Math.max(1, slots.length - 1);
-    const xFor = idx => padL + (idx / denom) * w;
+    const allVals = validPoints.map(p => p.val);
+    if (goalNum !== null) allVals.push(goalNum);
+    const minV = Math.floor(Math.min(...allVals) - 1);
+    const maxV = Math.ceil(Math.max(...allVals) + 1);
+    const span = Math.max(2, maxV - minV);
+    const step = Math.max(1, Math.round(span / 4));
+
+    const yFor = val => padT + h - ((val - minV) / span) * h;
+    const xFor = idx => validPoints.length <= 1
+      ? padL + w / 2
+      : padL + (idx / (validPoints.length - 1)) * w;
 
     let grid = "";
-    for (let val = minW; val <= maxW; val += step) {
+    for (let val = minV; val <= maxV; val += step) {
       const y = yFor(val);
       grid += `<line x1="${padL}" y1="${y}" x2="${340 - padR}" y2="${y}" stroke="#243249" stroke-width="1"/>`;
       grid += `<text x="${padL - 6}" y="${y + 3}" fill="#8a9bb5" font-size="9" font-family="monospace" text-anchor="end">${val}</text>`;
     }
 
-    const hasTargetSeries = slots.some(s => s.target !== null);
     const legend = `
       <line x1="${padL}" y1="12" x2="${padL + 16}" y2="12" stroke="#00e5ff" stroke-width="2.2"/>
-      <text x="${padL + 20}" y="15" fill="#8a9bb5" font-size="8.5" font-family="monospace">Actual</text>
-      ${hasTargetSeries ? `
-        <line x1="${padL + 68}" y1="12" x2="${padL + 84}" y2="12" stroke="#00e676" stroke-width="2.2" stroke-dasharray="4 3"/>
-        <text x="${padL + 88}" y="15" fill="#8a9bb5" font-size="8.5" font-family="monospace">Target</text>
+      <text x="${padL + 20}" y="15" fill="#8a9bb5" font-size="8.5" font-family="monospace">${isWaist ? "Waist" : "Weight"} (${unit})</text>
+      ${goalNum !== null ? `
+        <line x1="${padL + 108}" y1="12" x2="${padL + 124}" y2="12" stroke="#00e676" stroke-width="2" stroke-dasharray="5 3"/>
+        <text x="${padL + 128}" y="15" fill="#00e676" font-size="8.5" font-family="monospace">Goal ${goalNum.toFixed(1)} ${unit}</text>
       ` : ""}
     `;
 
-    const targetCoords = [];
-    slots.forEach((s, idx) => {
-      if (s.targetAnchor !== undefined) targetCoords.push({ x: xFor(idx), y: yFor(s.targetAnchor), w: s.targetAnchor, isAnchor: true });
-      else if (s.target !== null) targetCoords.push({ x: xFor(idx), y: yFor(s.target), w: s.target, isAnchor: false });
-    });
-    let targetLines = "";
-    for (let i = 0; i < targetCoords.length - 1; i++) {
-      const a = targetCoords[i], b = targetCoords[i + 1];
-      targetLines += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#00e676" stroke-width="2" stroke-dasharray="5 4"/>`;
+    // Horizontal dashed goal reference line
+    let goalLine = "";
+    if (goalNum !== null) {
+      const gy = yFor(goalNum);
+      const labelY = gy > padT + 14 ? gy - 5 : gy + 12;
+      goalLine = `
+        <line x1="${padL}" y1="${gy}" x2="${340 - padR}" y2="${gy}" stroke="#00e676" stroke-width="1.9" stroke-dasharray="6 4"/>
+        <text x="${340 - padR}" y="${labelY}" fill="#00e676" font-size="8.5" font-weight="bold" font-family="monospace" text-anchor="end">GOAL ${goalNum.toFixed(1)} ${unit}</text>
+      `;
     }
-    const targetDots = targetCoords.filter(c => !c.isAnchor).map(c => `
-      <circle cx="${c.x}" cy="${c.y}" r="4.2" fill="#090d14" stroke="#00e676" stroke-width="2"/>
-      <text x="${c.x}" y="${c.y + 14}" fill="#00e676" font-size="8.8" font-weight="bold" font-family="monospace" text-anchor="middle">${c.w}</text>
-    `).join("");
 
-    const actualCoords = [];
-    slots.forEach((s, idx) => {
-      if (s.actual !== null) actualCoords.push({ x: xFor(idx), y: yFor(s.actual), w: s.actual });
-    });
+    if (!validPoints.length) {
+      svg.innerHTML = grid + legend + goalLine +
+        `<text x="170" y="155" fill="#8a9bb5" font-size="10.5" font-family="monospace" text-anchor="middle">No ${isWaist ? "waist" : "weight"} measurements yet</text>`;
+      return;
+    }
+
+    const coords = validPoints.map((p, idx) => ({ x: xFor(idx), y: yFor(p.val), v: p.val, date: p.date }));
     let actualLines = "";
-    for (let i = 0; i < actualCoords.length - 1; i++) {
-      const a = actualCoords[i], b = actualCoords[i + 1];
+    for (let i = 0; i < coords.length - 1; i++) {
+      const a = coords[i], b = coords[i + 1];
       actualLines += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#00e5ff" stroke-width="2.4"/>`;
     }
-    const actualDots = actualCoords.map(c => `
-      <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#00e5ff" stroke="#00e5ff" stroke-width="2"/>
-      <text x="${c.x}" y="${c.y - 9}" fill="#edf2f7" font-size="9.5" font-weight="bold" font-family="monospace" text-anchor="middle">${c.w}</text>
-    `).join("");
 
-    const xLabels = slots.map((s, idx) => `
-      <text x="${xFor(idx)}" y="${295 - 12}" fill="#8a9bb5" font-size="9" font-family="monospace" text-anchor="middle">${s.date}</text>
-    `).join("");
+    const dense = coords.length > 10;
+    const dotR = dense ? 3.3 : 4.2;
+    const valFont = dense ? 7.8 : 9.2;
+    const actualDots = coords.map((c, idx) => {
+      const showVal = !dense || idx === 0 || idx === coords.length - 1 || idx % 2 === 0;
+      const valY = c.y > padT + 16 ? c.y - 8 : c.y + 13;
+      return `
+        <circle cx="${c.x}" cy="${c.y}" r="${dotR}" fill="#00e5ff" stroke="#00e5ff" stroke-width="1.8"/>
+        ${showVal ? `<text x="${c.x}" y="${valY}" fill="#edf2f7" font-size="${valFont}" font-weight="bold" font-family="monospace" text-anchor="middle">${c.v.toFixed(1)}</text>` : ""}
+      `;
+    }).join("");
 
-    svg.innerHTML = grid + legend + targetLines + actualLines + targetDots + actualDots + xLabels;
+    const labelStep = coords.length > 10 ? 3 : (coords.length > 6 ? 2 : 1);
+    const xLabels = coords.map((c, idx) => {
+      const showLbl = idx === 0 || idx === coords.length - 1 || idx % labelStep === 0;
+      if (!showLbl) return "";
+      return `<text x="${c.x}" y="${295 - 12}" fill="#8a9bb5" font-size="${dense ? 8 : 9}" font-family="monospace" text-anchor="middle">${c.date}</text>`;
+    }).join("");
+
+    svg.innerHTML = grid + legend + goalLine + actualLines + actualDots + xLabels;
   }
 
   function escapeHtml(s) {
@@ -1883,17 +1944,25 @@
     return (realState.campaigns || []).find(c => c.status === "active") || null;
   }
 
-  function upsertWeightHistoryForStep(dateShort, weight, label, stepId) {
+  function upsertWeightHistoryForStep(dateShort, weight, label, stepId, waist = null, updatedAt = "") {
     const nonTargets = realState.weightHistory.filter(p => !p.target);
     if (stepId) {
       const idx = nonTargets.findIndex(p => p.stepId && p.stepId === stepId);
       if (idx >= 0) {
-        nonTargets[idx] = { date: dateShort, w: weight, label, stepId };
+        const prevWaist = nonTargets[idx].waist !== undefined ? nonTargets[idx].waist : null;
+        nonTargets[idx] = {
+          date: dateShort,
+          w: weight,
+          waist: waist !== null && waist !== undefined ? waist : prevWaist,
+          label,
+          stepId,
+          updatedAt: updatedAt || nonTargets[idx].updatedAt || ""
+        };
         realState.weightHistory = nonTargets;
         return;
       }
     }
-    nonTargets.push({ date: dateShort, w: weight, label, stepId: stepId || "" });
+    nonTargets.push({ date: dateShort, w: weight, waist: waist ?? null, label, stepId: stepId || "", updatedAt: updatedAt || "" });
     realState.weightHistory = nonTargets;
   }
 
@@ -2060,7 +2129,7 @@
     realState.body.weight = weight;
     realState.body.lastDate = todayFull;
 
-    upsertWeightHistoryForStep(todayShort, weight, note, ch.stepId);
+    upsertWeightHistoryForStep(todayShort, weight, note, ch.stepId, null, updatedAt);
     recordStepLog(ch.stepId, "body", { date: todayShort, weight, waist: null, chest: null, arm: null, thigh: null, note, updatedAt });
     saveCache();
     setMode("real");
@@ -2202,11 +2271,20 @@
   }
 
   function renderStepTargets(c, stepType, logs) {
-    if (!stepAccepts(stepType, "weight") || toNum(c.targetWeight) === null) return "";
-    const tw = toNum(c.targetWeight);
-    const cur = logs.body ? toNum(logs.body.weight) : null;
-    const met = cur !== null && cur <= tw;
-    return `<div class="cp-targets-row"><span class="cp-target-chip ${met ? "met" : ""}">${met ? "✓ " : "🎯 "}Target Weight: ${tw.toFixed(1)} kg</span></div>`;
+    const chips = [];
+    if (stepAccepts(stepType, "weight") && toNum(c.targetWeight) !== null) {
+      const tw = toNum(c.targetWeight);
+      const cur = logs.body ? toNum(logs.body.weight) : null;
+      const met = cur !== null && cur <= tw;
+      chips.push(`<span class="cp-target-chip ${met ? "met" : ""}">${met ? "✓ " : "🎯 "}Target Weight: ${tw.toFixed(1)} kg</span>`);
+    }
+    if (stepAccepts(stepType, "body") && toNum(c.targetWaist) !== null) {
+      const twa = toNum(c.targetWaist);
+      const cur = logs.body ? toNum(logs.body.waist) : null;
+      const met = cur !== null && cur <= twa;
+      chips.push(`<span class="cp-target-chip ${met ? "met" : ""}">${met ? "✓ " : "🎯 "}Target Waist: ${twa.toFixed(1)} cm</span>`);
+    }
+    return chips.length ? `<div class="cp-targets-row">${chips.join("")}</div>` : "";
   }
 
   function toggleInlineAddStep(campaignName) {
@@ -2225,6 +2303,8 @@
     const type = typeEl.value;
     const wWrap = document.getElementById("inlineTargetWeightWrap");
     if (wWrap) wWrap.style.display = stepAccepts(type, "weight") ? "block" : "none";
+    const waistWrap = document.getElementById("inlineTargetWaistWrap");
+    if (waistWrap) waistWrap.style.display = stepAccepts(type, "body") ? "block" : "none";
   }
 
   function renderInlineAddStepForm(campaignName) {
@@ -2271,6 +2351,10 @@
           <div id="inlineTargetWeightWrap" style="display:none;">
             <label>Target Weight (kg, optional)</label>
             <input type="number" id="inlineTargetWeight" step="0.1" placeholder="e.g. 78.0" />
+          </div>
+          <div id="inlineTargetWaistWrap" style="display:none;">
+            <label>Target Waist (cm, optional)</label>
+            <input type="number" id="inlineTargetWaist" step="0.1" placeholder="e.g. 87.0" />
           </div>
         </div>
 
@@ -2708,7 +2792,7 @@
     if (arm) realState.body.arm = arm;
     if (thigh) realState.body.thigh = thigh;
 
-    upsertWeightHistoryForStep(todayShort, weight, note || active.title || "Fasted", stepId);
+    upsertWeightHistoryForStep(todayShort, weight, note || active.title || "Fasted", stepId, waist, updatedAt);
     recordStepLog(stepId, "body", { date: todayShort, weight, waist, chest, arm, thigh, note, updatedAt });
     saveCache();
     setMode("real");
@@ -2873,7 +2957,7 @@
     const s = (document.getElementById("inlineStepStart") || {}).value || "";
     const e = (document.getElementById("inlineStepEnd") || {}).value || "";
     const targetWeight = stepAccepts(stepType, "weight") ? toNum((document.getElementById("inlineTargetWeight") || {}).value) : null;
-    const targetWaist = null;
+    const targetWaist = stepAccepts(stepType, "body") ? toNum((document.getElementById("inlineTargetWaist") || {}).value) : null;
     const targets = {};
 
     if (!title || !goal) { showToast("Enter both a step name and a goal", "err"); return; }
@@ -2989,14 +3073,13 @@
     const pesoUpdIdx = pesoHeaders.updated_at !== undefined ? pesoHeaders.updated_at : 10;
     const pesoRows = (tabs.Peso_Medidas || [])
       .map((r, rowIdx) => ({ r, ts: parseTimestampMs(r[pesoUpdIdx], r[0], rowIdx) }))
-      .filter(x => x.r[0] && toNum(x.r[2]) !== null)
+      .filter(x => x.r[0] && (toNum(x.r[2]) !== null || toNum(x.r[5]) !== null))
       .sort((a, b) => a.ts - b.ts);
 
     if (pesoRows.length) {
       const last = pesoRows[pesoRows.length - 1].r;
-      realState.body.weight = toNum(last[2]);
       realState.body.lastDate = String(last[0]);
-      // For each optional circumference, pick the most recent non-null measurement by timestamp
+      // For each measurement, pick the most recent non-null value by timestamp
       const latestCol = colIdx => {
         for (let i = pesoRows.length - 1; i >= 0; i--) {
           const v = toNum(pesoRows[i].r[colIdx]);
@@ -3004,6 +3087,7 @@
         }
         return null;
       };
+      const bwVal = latestCol(2); if (bwVal !== null) realState.body.weight = bwVal;
       const wVal = latestCol(5); if (wVal !== null) realState.body.waist = wVal;
       const cVal = latestCol(6); if (cVal !== null) realState.body.chest = cVal;
       const aVal = latestCol(7); if (aVal !== null) realState.body.arm = aVal;
@@ -3011,6 +3095,7 @@
 
       realState.weightHistory = pesoRows.map(({ r }) => {
         const sid = r[pesoStepIdx] ? String(r[pesoStepIdx]).trim() : "";
+        const upd = r[pesoUpdIdx] ? String(r[pesoUpdIdx]) : "";
         if (sid) {
           recordStepLog(sid, "body", {
             date: shortDate(r[0]),
@@ -3020,10 +3105,17 @@
             arm: toNum(r[7]),
             thigh: toNum(r[8]),
             note: r[1] ? String(r[1]) : "",
-            updatedAt: r[pesoUpdIdx] ? String(r[pesoUpdIdx]) : ""
+            updatedAt: upd
           });
         }
-        return { date: shortDate(r[0]), w: toNum(r[2]), label: r[1] ? String(r[1]) : "", stepId: sid };
+        return {
+          date: shortDate(r[0]),
+          w: toNum(r[2]),
+          waist: toNum(r[5]),
+          label: r[1] ? String(r[1]) : "",
+          stepId: sid,
+          updatedAt: upd
+        };
       });
     }
 
