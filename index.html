@@ -1243,16 +1243,12 @@
       heightCm: 174,
       restingHr: 58,
       sustained5sPeakHr: null,
-      refWeight: 79.8,
-      refWeightDate: "27/11",
+      refWeight: null,
+      refWeightDate: "",
       defaultWaistTarget: 87
     },
-    weightHistory: [
-      { date: "06/11", w: 81.8, waist: 96.5, label: "Start", stepId: "" },
-      { date: "27/11", w: 79.8, waist: 95.5, label: "Block", stepId: "" },
-      { date: "14/12", w: 82.5, waist: 95.0, label: "Fasted Base", stepId: "CH01-S1" }
-    ],
-    body: { weight: 82.5, waist: 95.0, chest: 101.0, arm: 37.0, thigh: 56.0, lastDate: "14/12/2026" },
+    weightHistory: [],
+    body: { weight: null, waist: null, chest: null, arm: null, thigh: null, lastDate: "" },
     emptyChallenges: [],
     metrics: {
       bench: { totalLoadKg: null, cleanReps: null },
@@ -1263,17 +1259,8 @@
       anaerobic: { model: "assault", wattsR1: null, wattsR2: null, wattsR3: null },
       hrr60: { peakHrR3: null, hrAfter60s: null }
     },
-    stepLogs: {
-      "CH01-S1": {
-        body: { date: "14/12", weight: 82.5, waist: 95.0, chest: 101.0, arm: 37.0, thigh: 56.0 }
-      }
-    },
-    campaigns: [
-      { stepId: "CH01-S1", campaign: "CH-01 Winter Block", title: "Checkpoint 1: V2 Baseline", stepType: "full_eval", goal: "Fasted weight/waist + 5–10 rep lifts + BikeErg/AirBike", start: "14/12", end: "16/12", desc: "14/12 → 16/12 · Fasted weight/waist + 5–10 rep lifts + BikeErg/AirBike", status: "active", targetWeight: null, targetWaist: null },
-      { stepId: "CH01-S2", campaign: "CH-01 Winter Block", title: "Phase 2: Holiday Maintenance", stepType: "info", goal: "3 strength sessions/wk + aerobic maintenance", start: "18/12", end: "10/01", desc: "18/12 → 10/01 · 3 strength sessions/wk + aerobic maintenance", status: "pending", targetWeight: null, targetWaist: null },
-      { stepId: "CH01-S3", campaign: "CH-01 Winter Block", title: "Mid-Block Weigh-In", stepType: "weight", goal: "Fasted bodyweight check after holidays", start: "10/01", end: "10/01", desc: "10/01 → 10/01 · Fasted bodyweight check after holidays", status: "pending", targetWeight: 80.0, targetWaist: null },
-      { stepId: "CH01-S4", campaign: "CH-01 Winter Block", title: "Checkpoint 3: Block Re-Test", stepType: "full_eval", goal: "Improve W/kg, e1RM/BW, and WHtR across all 3 pillars", start: "15/01", end: "20/01", desc: "15/01 → 20/01 · Improve W/kg, e1RM/BW, and WHtR across all 3 pillars", status: "pending", targetWeight: 77.0, targetWaist: 87 }
-    ]
+    stepLogs: {},
+    campaigns: []
   };
 
   // Demo state demonstrating Athlete II / Weakest-Link & full V2 telemetry
@@ -1445,7 +1432,7 @@
           if (parsed.metrics[k]) Object.assign(realState.metrics[k], parsed.metrics[k]);
         });
       }
-      if (Array.isArray(parsed.weightHistory) && parsed.weightHistory.length) {
+      if (Array.isArray(parsed.weightHistory)) {
         realState.weightHistory = parsed.weightHistory.filter(p => !p.target);
       }
       if (parsed.stepLogs && typeof parsed.stepLogs === "object") {
@@ -3084,11 +3071,11 @@
         }
         return null;
       };
-      const bwVal = latestCol(2); if (bwVal !== null) realState.body.weight = bwVal;
-      const wVal = latestCol(5); if (wVal !== null) realState.body.waist = wVal;
-      const cVal = latestCol(6); if (cVal !== null) realState.body.chest = cVal;
-      const aVal = latestCol(7); if (aVal !== null) realState.body.arm = aVal;
-      const tVal = latestCol(8); if (tVal !== null) realState.body.thigh = tVal;
+      realState.body.weight = latestCol(2);
+      realState.body.waist = latestCol(5);
+      realState.body.chest = latestCol(6);
+      realState.body.arm = latestCol(7);
+      realState.body.thigh = latestCol(8);
 
       realState.weightHistory = pesoRows.map(({ r }) => {
         const sid = r[pesoStepIdx] ? String(r[pesoStepIdx]).trim() : "";
@@ -3114,9 +3101,18 @@
           updatedAt: upd
         };
       });
+    } else if (Array.isArray(tabs.Peso_Medidas)) {
+      realState.body = { weight: null, waist: null, chest: null, arm: null, thigh: null, lastDate: "" };
+      realState.weightHistory = [];
     }
 
     // 3. Fuerza_Control (pick latest test per lift by Updated_At / Date timestamp)
+    if (Array.isArray(tabs.Fuerza_Control)) {
+      realState.metrics.bench = { totalLoadKg: null, cleanReps: null };
+      realState.metrics.pullup = { addedWeightKg: 0, assistanceKg: 0, cleanReps: null };
+      realState.metrics.bss = { totalLoadKg: null, repsLeft: null, repsRight: null };
+      realState.metrics.rdl = { totalLoadKg: null, cleanReps: null, mode: "dumbbell" };
+    }
     const fuerzaHeaders = buildHeaderIndex(headers.Fuerza_Control);
     const fuerzaStepIdx = fuerzaHeaders.step_id !== undefined ? fuerzaHeaders.step_id : 10;
     const fuerzaBwIdx = fuerzaHeaders.bodyweight_kg !== undefined ? fuerzaHeaders.bodyweight_kg : 2;
@@ -3163,6 +3159,11 @@
     });
 
     // 4. Conditioning (pick latest test per protocol by Updated_At / Date timestamp)
+    if (Array.isArray(tabs.Conditioning)) {
+      realState.metrics.aerobic = { avgWatts: null, avgHrTotal: null, avgHrFirstHalf: null, avgHrSecondHalf: null };
+      realState.metrics.anaerobic = { model: "assault", wattsR1: null, wattsR2: null, wattsR3: null };
+      realState.metrics.hrr60 = { peakHrR3: null, hrAfter60s: null };
+    }
     const condHeaders = buildHeaderIndex(headers.Conditioning);
     const condStepIdx = condHeaders.step_id !== undefined ? condHeaders.step_id : 12;
     const condBwIdx = condHeaders.bodyweight_kg !== undefined ? condHeaders.bodyweight_kg : 13;

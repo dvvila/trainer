@@ -21,41 +21,19 @@ const SECRET_TOKEN = "";
 
 const SCHEMAS = {
   Config: {
-    headers: ["Key", "Value", "Note"],
-    seedRows: [
-      ["age", 32, "Athlete age (years) for Tanaka HR_max"],
-      ["height_cm", 174, "Height in cm for Waist-to-Height Ratio (WHtR)"],
-      ["resting_hr", 58, "Resting heart rate (bpm) for HRR normalization"],
-      ["sustained_5s_peak_hr", "", "Optional Polar H10 peak HR sustained >= 5s (overrides Tanaka if higher)"],
-      ["ref_weight_kg", 79.8, "Reference bodyweight for KPI delta (blank = first entry)"],
-      ["ref_weight_date", "27/11", "Reference weight date label"],
-      ["default_waist_target_cm", 87, "Default waist target (cm) if not overridden by active challenge"]
-    ]
+    headers: ["Key", "Value", "Note"]
   },
   Challenges: {
-    headers: ["Step_ID", "Campaign", "Name", "Step_Type", "Goal", "Start", "End", "Status", "Target_Weight_kg", "Target_Waist_cm", "Targets_JSON"],
-    seedRows: [
-      ["CH01-S1", "CH-01 Winter Block", "Checkpoint 1: V2 Baseline", "full_eval", "Fasted weight/waist + Strength 5–10 rep test + BikeErg/AirBike", "14/12/2026", "16/12/2026", "active", "", "", ""],
-      ["CH01-S2", "CH-01 Winter Block", "Phase 2: Holiday Maintenance", "info", "3 strength sessions/wk + aerobic maintenance", "18/12/2026", "10/01/2027", "pending", "", "", ""],
-      ["CH01-S3", "CH-01 Winter Block", "Mid-Block Weigh-In", "weight", "Fasted bodyweight check after holidays", "10/01/2027", "10/01/2027", "pending", 80.0, "", ""],
-      ["CH01-S4", "CH-01 Winter Block", "Checkpoint 3: Block Re-Test", "full_eval", "Improve W/kg, e1RM/BW, and WHtR across all 3 pillars", "15/01/2027", "20/01/2027", "pending", 77.0, 87, ""]
-    ]
+    headers: ["Step_ID", "Campaign", "Name", "Step_Type", "Goal", "Start", "End", "Status", "Target_Weight_kg", "Target_Waist_cm", "Targets_JSON"]
   },
   Peso_Medidas: {
-    headers: ["Date", "Note", "Bodyweight_kg", "Delta", "Pct", "Waist_cm", "Chest_cm", "Arm_cm", "Thigh_cm", "Step_ID", "Updated_At"],
-    seedRows: [
-      ["06/11/2026", "Start", 81.8, "", "", "", "", "", "", "", "2026-11-06T08:00:00.000Z"],
-      ["27/11/2026", "Block", 79.8, "", "", "", "", "", "", "", "2026-11-27T08:00:00.000Z"],
-      ["14/12/2026", "Fasted Baseline", 82.5, "", "", 95.0, 101.0, 37.0, 56.0, "CH01-S1", "2026-12-14T08:00:00.000Z"]
-    ]
+    headers: ["Date", "Note", "Bodyweight_kg", "Delta", "Pct", "Waist_cm", "Chest_cm", "Arm_cm", "Thigh_cm", "Step_ID", "Updated_At"]
   },
   Fuerza_Control: {
-    headers: ["Date", "Note", "Bodyweight_kg", "Lift", "Load_kg", "Clean_Reps", "Reps_Left", "Reps_Right", "e1RM_kg", "Meta_JSON", "Step_ID", "Updated_At"],
-    seedRows: []
+    headers: ["Date", "Note", "Bodyweight_kg", "Lift", "Load_kg", "Clean_Reps", "Reps_Left", "Reps_Right", "e1RM_kg", "Meta_JSON", "Step_ID", "Updated_At"]
   },
   Conditioning: {
-    headers: ["Date", "Note", "Protocol", "Model", "Watts_1", "Watts_2", "Watts_3", "Avg_HR", "HR_First_Half", "HR_Second_Half", "Peak_HR_R3", "HR_After_60s", "Step_ID", "Bodyweight_kg", "Updated_At"],
-    seedRows: []
+    headers: ["Date", "Note", "Protocol", "Model", "Watts_1", "Watts_2", "Watts_3", "Avg_HR", "HR_First_Half", "HR_Second_Half", "Peak_HR_R3", "HR_After_60s", "Step_ID", "Bodyweight_kg", "Updated_At"]
   }
 };
 
@@ -145,7 +123,7 @@ function deleteRowsByStepIds(ss, stepIds) {
 }
 
 /**
- * Run once from Apps Script editor to create all 5 tabs with headers and default rows.
+ * Run once from Apps Script editor to create all 5 tabs with headers only (no seed data).
  * Safe to re-run: never overwrites existing data, and appends any newly added columns.
  */
 function setupDefaults() {
@@ -157,9 +135,6 @@ function setupDefaults() {
       sheet = ss.insertSheet(tabName);
     }
     ensureMissingHeaders(sheet, def.headers);
-    if (sheet.getLastRow() === 1 && def.seedRows.length) {
-      sheet.getRange(2, 1, def.seedRows.length, def.headers.length).setValues(def.seedRows);
-    }
   });
   return "setupDefaults completed for: " + Object.keys(SCHEMAS).join(", ");
 }
