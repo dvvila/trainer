@@ -71,8 +71,8 @@
   // Elite II is the maximum tier in the system (93-100 pts).
   const RANK_LADDER = Object.freeze([
     Object.freeze({ id: "untrained",     order: 0, name: "Untrained",     shortName: "Untr.",  threshold: 0,  minPillar: null, profile: "Detrained or baseline starting point." }),
-    Object.freeze({ id: "foundation_1",  order: 1, name: "Foundation I",  shortName: "Fnd I",  threshold: 30, minPillar: null, profile: "Early conditioning and foundational habit building." }),
-    Object.freeze({ id: "foundation_2",  order: 2, name: "Foundation II", shortName: "Fnd II", threshold: 45, minPillar: null, profile: "Solid general fitness and above-average capacity." }),
+    Object.freeze({ id: "contender_1",   order: 1, name: "Contender I",   shortName: "Cnt I",  threshold: 30, minPillar: null, profile: "Early conditioning and foundational habit building." }),
+    Object.freeze({ id: "contender_2",   order: 2, name: "Contender II",  shortName: "Cnt II", threshold: 45, minPillar: null, profile: "Solid general fitness and above-average capacity." }),
     Object.freeze({ id: "athlete_1",     order: 3, name: "Athlete I",     shortName: "Ath I",  threshold: 60, minPillar: 45,   profile: "Well-rounded hybrid fitness across strength, engine, and lean mass." }),
     Object.freeze({ id: "athlete_2",     order: 4, name: "Athlete II",    shortName: "Ath II", threshold: 73, minPillar: 58,   profile: "Competitive amateur hybrid standard with strong relative output." }),
     Object.freeze({ id: "elite_1",       order: 5, name: "Elite I",       shortName: "Elt I",  threshold: 85, minPillar: 70,   profile: "High-performance natural athlete; strong muscular density and high aerobic/anaerobic capacity." }),

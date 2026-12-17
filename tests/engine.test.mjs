@@ -27,8 +27,8 @@ describe("AthleticEngineV3 — Constants & Rank Ladder", () => {
     const names = Engine.RANK_LADDER.map(r => r.name);
     assert.deepEqual(names, [
       "Untrained",
-      "Foundation I",
-      "Foundation II",
+      "Contender I",
+      "Contender II",
       "Athlete I",
       "Athlete II",
       "Elite I",
@@ -244,7 +244,7 @@ describe("AthleticEngineV3 — Weakest-Link Rule & Rank Promotion", () => {
 
     // Below 60: no weakest-link cap
     const rLow = Engine.evaluateRank(50, 0, 80, 100);
-    assert.equal(rLow.achievedRank.name, "Foundation II");
+    assert.equal(rLow.achievedRank.name, "Contender II");
     assert.equal(rLow.bottleneck, null);
   });
 
@@ -288,7 +288,7 @@ describe("AthleticEngineV3 — Weakest-Link Rule & Rank Promotion", () => {
       metrics: {}
     });
     assert.equal(res.rank.achievedRank.name, "Untrained");
-    assert.equal(res.nextRankGaps.nextRankName, "Foundation I");
+    assert.equal(res.nextRankGaps.nextRankName, "Contender I");
     assert.equal(res.nextRankGaps.targetScore, 30);
     assert.ok(res.nextRankGaps.trap_bar.text.includes("1.24× BW")); // 0.85 + 0.30*(2.15-0.85) = 1.24
     assert.ok(res.nextRankGaps.aerobic.text.includes("1.62 W/kg")); // 1.20 + 0.30*(2.60-1.20) = 1.62

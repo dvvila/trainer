@@ -9,7 +9,7 @@ Objective athletic performance dashboard hosted on GitHub Pages with **2-way Goo
 - **Pillar 2 — Conditioning (45%):** 45-min Concept2 BikeErg with 133–142 bpm HR gate & HRR normalization (`1.20 → 2.60 W/kg`, **22%**), 3×2 min AirBike with model multiplier `1.00×` / `1.11×` (`2.20 → 5.15 W/kg`, **18%**), and post-Round 3 HRR-60s with 85% `HR_max` effort gate (`12 → 48 bpm`, **5%**).
 - **Pillar 3 — Body Composition (15%):** Fasted Waist-to-Height Ratio (`WHtR`, `0.560 → ≤ 0.455`). Other circumferences are trend-only and unscored.
 - **Dynamic `HR_max`:** `max(round(208 - 0.7 * age), confirmed_5s_peak_hr)` (defaults: `age = 32`, `confirmed_5s_peak_hr = 191` bpm → `HR_max = 191` bpm, 85% effort gate `≥ 162` bpm).
-- **7-Tier Rank Ladder + Weakest-Link Rule:** Strictly ascending (`Untrained` → `Foundation I` → `Foundation II` → `Athlete I` → `Athlete II` → `Elite I` → `Elite II`), enforcing `min(pillars) >= rank_threshold - 15` from 60.0 pts upward.
+- **7-Tier Rank Ladder + Weakest-Link Rule:** Strictly ascending (`Untrained` → `Contender I` → `Contender II` → `Athlete I` → `Athlete II` → `Elite I` → `Elite II`), enforcing `min(pillars) >= rank_threshold - 15` from 60.0 pts upward.
 
 ## Connect Your Google Sheet (2-way Read + Write)
 
